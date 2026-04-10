@@ -38,7 +38,7 @@ const SIZES     = [16, 32, 48, 128];
 
   for (const size of SIZES) {
     const outPath = path.join(ICONS_DIR, `icon-${size}.png`);
-    var img = sharp(svgBuffer).resize(size, size).png()
+    const img = sharp(svgBuffer).resize(size, size).png()
     await img.toFile(outPath);
     console.log(`✅ icon-${size}.png`);
   }

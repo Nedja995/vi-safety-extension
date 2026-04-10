@@ -1,5 +1,7 @@
 // ESLint configuration for VI Safety extension
 // Flat-config format (ESLint ≥8.21, default from v9+)
+import globals from "globals";
+
 export default [
   {
     files: ['src/**/*.js', 'scripts/**/*.js', 'tests/**/*.js'],
@@ -20,6 +22,8 @@ export default [
         // WebExtension globals
         chrome: 'readonly',
         browser: 'readonly',
+        // Node.js globals
+        ...globals.node,
       },
     },
     rules: {

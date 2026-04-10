@@ -7,9 +7,10 @@
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit"
   },
-  "editor.rulers": [100],
+  "editor.rulers": [
+    100
+  ],
   "editor.wordWrap": "off",
-
   // ── Files ────────────────────────────────────────────────────────────────────
   "files.eol": "\n",
   "files.encoding": "utf8",
@@ -19,25 +20,27 @@
     "node_modules": true,
     "dist": false
   },
-
   // ── JS / ESLint ──────────────────────────────────────────────────────────────
   "javascript.preferences.importModuleSpecifier": "relative",
   "javascript.suggest.autoImports": true,
-  "eslint.validate": ["javascript"],
-  "eslint.workingDirectories": [{ "mode": "auto" }],
-
+  "eslint.validate": [
+    "javascript"
+  ],
+  "eslint.workingDirectories": [
+    {
+      "mode": "auto"
+    }
+  ],
   // ── Prettier ─────────────────────────────────────────────────────────────────
   "prettier.singleQuote": true,
   "prettier.semi": true,
   "prettier.printWidth": 100,
   "prettier.trailingComma": "es5",
-
   // ── Search ───────────────────────────────────────────────────────────────────
   "search.exclude": {
     "dist/**": true,
     "node_modules/**": true
   },
-
   // ── Explorer ─────────────────────────────────────────────────────────────────
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.patterns": {
@@ -45,9 +48,14 @@
     "package.json": "package-lock.json, .eslintrc*, .prettierrc*, webpack.config.js",
     "*.js": "${capture}.test.js"
   },
-
   // ── Extension-specific ───────────────────────────────────────────────────────
-  "[json]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
-  "[css]":  { "editor.defaultFormatter": "esbenp.prettier-vscode" },
-  "[html]": { "editor.defaultFormatter": "esbenp.prettier-vscode" }
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
 }

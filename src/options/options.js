@@ -114,7 +114,7 @@ function bindEvents() {
   });
 
   $btnReset.addEventListener('click', async () => {
-    if (!confirm('Reset all settings to defaults?')) return;
+    if (!window.confirm('Reset all settings to defaults?')) return;
     await updateSettings(DEFAULTS);
     _settings = { ...DEFAULTS };
     render(_settings);
