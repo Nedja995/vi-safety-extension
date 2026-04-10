@@ -1,0 +1,152 @@
+/**
+ * @fileoverview Options page controller.
+ */
+
+import { STORAGE_KEYS, CATEGORIES, DEFAULTS, MSG } from '../shared/constants.js';
+import { getSettings, updateSettings } from '../shared/storage.js';
+import { addToList, removeFromList, normaliseHost } from '../shared/rules.js';
+
+const api = typeof browser !== 'undefined' ? browser : chrome;
+
+// ─── DOM refs ─────────────────────────────────────────────────────────────────
+
+const $enabled        = /** @type {HTMLInputElement} */ (document.getElementById('opt-enabled'));
+const $warnings       = /** @type {HTMLInputElement} */ (document.getElementById('opt-warnings'));
+const $categoriesList = document.getElementById('categories-list');
+const $allowInput     = /** @type {HTMLInputElement} */ (document.getElementById('allowlist-input'));
+const $allowAdd       = document.getElementById('allowlist-add');
+const $allowItems     = document.getElementById('allowlist-items');
+const $blockInput     = /** @type {HTMLInputElement} */ (document.getElementById('blocklist-input'));
+const $blockAdd       = document.getElementById('blocklist-add');
+const $blockItems     = document.getElementById('blocklist-items');
+const $saveStatus     = document.getElementById('save-status');
+const $btnReset       = document.getElementById('btn-reset');
+
+// Category display labels
+const CATEGORY_LABELS = {
+  [CATEGORIES.MALWARE]:   { label: 'Malware',   desc: 'Harmful software distribution' },
+  [CATEGORIES.PHISHING]:  { label: 'Phishing',  desc: 'Credential theft attempts' },
+  [CATEGORIES.ADULT]:     { label: 'Adult',      desc: 'Explicit content' },
+  [CATEGORIES.GAMBLING]:  { label: 'Gambling',   desc: 'Online gambling sites' },
+  [CATEGORIES.VIOLENCE]:  { label: 'Violence',   desc: 'Graphic violent content' },
+};
+
+let _settings = null;
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+
+(async () => {
+  _settings = await getSettings();
+  render(_settings);
+  bindEvents();
+})();
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+
+function render(s) {
+  $enabled.checked  = s[STORAGE_KEYS.ENABLED];
+  $warnings.checked = s[STORAGE_KEYS.SHOW_WARNINGS];
+
+  // Categories
+  $categoriesList.innerHTML = '';
+  const cats = s[STORAGE_KEYS.CATEGORIES];
+  for (const [id, { label, desc }] of Object.entries(CATEGORY_LABELS)) {
+    const row = document.createElement('label');
+    row.className = 'category-row';
+    row.innerHTML = `
+      <div class="category-info">
+        <span class="category-label">${label}</span>
+        <span class="category-desc">${desc}</span>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" data-cat="${id}" ${cats[id] ? 'checked' : ''} />
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      </label>`;
+    $categoriesList.appendChild(row);
+  }
+
+  renderList($allowItems, s[STORAGE_KEYS.ALLOWLIST], 'allowlist');
+  renderList($blockItems, s[STORAGE_KEYS.BLOCKLIST], 'blocklist');
+}
+
+function renderList(container, list, type) {
+  container.innerHTML = '';
+  if (!list.length) {
+    const li = document.createElement('li');
+    li.className = 'domain-list-empty';
+    li.textContent = 'No entries yet.';
+    container.appendChild(li);
+    return;
+  }
+  list.forEach((host) => {
+    const li = document.createElement('li');
+    li.className = 'domain-list-item';
+    li.innerHTML = `
+      <span class="domain-name">${host}</span>
+      <button class="btn-remove" data-host="${host}" data-type="${type}" aria-label="Remove ${host}">✕</button>`;
+    container.appendChild(li);
+  });
+}
+
+// ─── Events ───────────────────────────────────────────────────────────────────
+
+function bindEvents() {
+  $enabled.addEventListener('change', () => save({ [STORAGE_KEYS.ENABLED]: $enabled.checked }));
+  $warnings.addEventListener('change', () => save({ [STORAGE_KEYS.SHOW_WARNINGS]: $warnings.checked }));
+
+  $categoriesList.addEventListener('change', (e) => {
+    const input = /** @type {HTMLInputElement} */ (e.target);
+    const cat = input.dataset.cat;
+    if (!cat) return;
+    const cats = { ..._settings[STORAGE_KEYS.CATEGORIES], [cat]: input.checked };
+    save({ [STORAGE_KEYS.CATEGORIES]: cats });
+  });
+
+  $allowAdd.addEventListener('click', () => addEntry('allowlist'));
+  $allowInput.addEventListener('keydown', (e) => e.key === 'Enter' && addEntry('allowlist'));
+  $blockAdd.addEventListener('click', () => addEntry('blocklist'));
+  $blockInput.addEventListener('keydown', (e) => e.key === 'Enter' && addEntry('blocklist'));
+
+  document.addEventListener('click', (e) => {
+    const btn = /** @type {HTMLElement} */ (e.target);
+    if (!btn.matches('.btn-remove')) return;
+    removeEntry(btn.dataset.host, btn.dataset.type);
+  });
+
+  $btnReset.addEventListener('click', async () => {
+    if (!confirm('Reset all settings to defaults?')) return;
+    await updateSettings(DEFAULTS);
+    _settings = { ...DEFAULTS };
+    render(_settings);
+    flash('Reset to defaults.');
+  });
+}
+
+async function addEntry(type) {
+  const input = type === 'allowlist' ? $allowInput : $blockInput;
+  const raw = input.value.trim();
+  if (!raw) return;
+  const host = normaliseHost(raw);
+  const key = type === 'allowlist' ? STORAGE_KEYS.ALLOWLIST : STORAGE_KEYS.BLOCKLIST;
+  const updated = addToList(host, _settings[key]);
+  await save({ [key]: updated });
+  input.value = '';
+}
+
+async function removeEntry(host, type) {
+  const key = type === 'allowlist' ? STORAGE_KEYS.ALLOWLIST : STORAGE_KEYS.BLOCKLIST;
+  const updated = removeFromList(host, _settings[key]);
+  await save({ [key]: updated });
+}
+
+async function save(partial) {
+  Object.assign(_settings, partial);
+  await updateSettings(partial);
+  render(_settings);
+  flash('Saved ✓');
+}
+
+function flash(msg) {
+  $saveStatus.textContent = msg;
+  setTimeout(() => ($saveStatus.textContent = ''), 2000);
+}

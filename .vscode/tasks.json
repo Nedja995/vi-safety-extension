@@ -1,0 +1,99 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    // ── Build tasks ────────────────────────────────────────────────────────────
+    {
+      "label": "Build: Chrome",
+      "type": "shell",
+      "command": "node scripts/build.js --target=chrome",
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build: Firefox",
+      "type": "shell",
+      "command": "node scripts/build.js --target=firefox",
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build: Edge",
+      "type": "shell",
+      "command": "node scripts/build.js --target=edge",
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build: Safari",
+      "type": "shell",
+      "command": "node scripts/build.js --target=safari",
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build: All Targets",
+      "type": "shell",
+      "command": "node scripts/build.js --target=all",
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    // ── Watch ──────────────────────────────────────────────────────────────────
+    {
+      "label": "Watch: Chrome (webpack)",
+      "type": "shell",
+      "command": "npm run watch",
+      "isBackground": true,
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": {
+        "owner": "webpack",
+        "pattern": { "regexp": "." },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "webpack",
+          "endsPattern": "compiled"
+        }
+      }
+    },
+    // ── Icons ──────────────────────────────────────────────────────────────────
+    {
+      "label": "Generate Icons",
+      "type": "shell",
+      "command": "node scripts/generate-icons.js",
+      "group": "none",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    // ── Test / Lint ────────────────────────────────────────────────────────────
+    {
+      "label": "Test",
+      "type": "shell",
+      "command": "npm test",
+      "group": { "kind": "test", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Lint",
+      "type": "shell",
+      "command": "npm run lint",
+      "group": "none",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": ["$eslint-stylish"]
+    },
+    // ── Clean ──────────────────────────────────────────────────────────────────
+    {
+      "label": "Clean dist/",
+      "type": "shell",
+      "command": "npm run clean",
+      "group": "none",
+      "presentation": { "reveal": "silent", "panel": "shared" },
+      "problemMatcher": []
+    }
+  ]
+}

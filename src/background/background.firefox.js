@@ -1,0 +1,91 @@
+/**
+ * @fileoverview MV2 persistent background page — Firefox only.
+ * Mirrors service-worker.js behaviour using webRequest API
+ * instead of declarativeNetRequest.
+ */
+
+/* global browser */
+
+import { STORAGE_KEYS, DEFAULTS, MSG } from '../shared/constants.js';
+import { storageSet, getSettings } from '../shared/storage.js';
+import { normaliseHost, addToList, removeFromList, isInList } from '../shared/rules.js';
+
+// ─── Install ──────────────────────────────────────────────────────────────────
+
+browser.runtime.onInstalled.addListener(async ({ reason }) => {
+  if (reason === 'install') await storageSet(DEFAULTS);
+  if (reason === 'update') {
+    const settings = await getSettings();
+    await storageSet(settings);
+  }
+});
+
+// ─── webRequest blocking ──────────────────────────────────────────────────────
+
+browser.webRequest.onBeforeRequest.addListener(
+  async (details) => {
+    const settings = await getSettings();
+    if (!settings[STORAGE_KEYS.ENABLED]) return { cancel: false };
+    const host = normaliseHost(details.url);
+    if (isInList(host, settings[STORAGE_KEYS.ALLOWLIST])) return { cancel: false };
+    if (isInList(host, settings[STORAGE_KEYS.BLOCKLIST])) {
+      // Increment counter
+      const count = (settings[STORAGE_KEYS.BLOCK_COUNT] || 0) + 1;
+      storageSet({ [STORAGE_KEYS.BLOCK_COUNT]: count });
+      return { cancel: true };
+    }
+    return { cancel: false };
+  },
+  { urls: ['<all_urls>'], types: ['main_frame'] },
+  ['blocking']
+);
+
+// ─── Message Router ───────────────────────────────────────────────────────────
+
+browser.runtime.onMessage.addListener((msg) => {
+  return handleMessage(msg);
+});
+
+async function handleMessage(msg) {
+  const settings = await getSettings();
+  switch (msg.action) {
+    case MSG.GET_STATE: {
+      const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+      const host = tabs[0]?.url ? normaliseHost(tabs[0].url) : '';
+      return {
+        enabled: settings[STORAGE_KEYS.ENABLED],
+        host,
+        isAllowed: isInList(host, settings[STORAGE_KEYS.ALLOWLIST]),
+        isBlocked: isInList(host, settings[STORAGE_KEYS.BLOCKLIST]),
+        blockCount: settings[STORAGE_KEYS.BLOCK_COUNT],
+      };
+    }
+    case MSG.SET_ENABLED:
+      await storageSet({ [STORAGE_KEYS.ENABLED]: msg.value });
+      return { ok: true };
+    case MSG.ALLOW_SITE: {
+      const host = normaliseHost(msg.host);
+      await storageSet({
+        [STORAGE_KEYS.ALLOWLIST]: addToList(host, settings[STORAGE_KEYS.ALLOWLIST]),
+        [STORAGE_KEYS.BLOCKLIST]: removeFromList(host, settings[STORAGE_KEYS.BLOCKLIST]),
+      });
+      return { ok: true };
+    }
+    case MSG.BLOCK_SITE: {
+      const host = normaliseHost(msg.host);
+      await storageSet({ [STORAGE_KEYS.BLOCKLIST]: addToList(host, settings[STORAGE_KEYS.BLOCKLIST]) });
+      return { ok: true };
+    }
+    case MSG.UPDATE_CATEGORIES:
+      await storageSet({ [STORAGE_KEYS.CATEGORIES]: msg.categories });
+      return { ok: true };
+    case MSG.GET_STATS:
+      return {
+        blockCount: settings[STORAGE_KEYS.BLOCK_COUNT],
+        allowlist: settings[STORAGE_KEYS.ALLOWLIST],
+        blocklist: settings[STORAGE_KEYS.BLOCKLIST],
+      };
+    default:
+      return { error: `Unknown action: ${msg.action}` };
+  }
+}

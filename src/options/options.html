@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self';" />
+  <title>VI Safety — Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+
+  <main class="container">
+    <header class="page-header">
+      <img src="../assets/icons/icon-48.png" alt="" width="32" height="32" />
+      <h1>VI Safety <span>Settings</span></h1>
+    </header>
+
+    <!-- General -->
+    <section class="card">
+      <h2 class="card-title">General</h2>
+
+      <label class="field-row">
+        <div class="field-info">
+          <span class="field-label">Enable VI Safety</span>
+          <span class="field-desc">Master toggle for all protection features.</span>
+        </div>
+        <label class="toggle" aria-label="Enable VI Safety">
+          <input type="checkbox" id="opt-enabled" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+      </label>
+
+      <label class="field-row">
+        <div class="field-info">
+          <span class="field-label">Show block warning page</span>
+          <span class="field-desc">Display overlay instead of silent block.</span>
+        </div>
+        <label class="toggle" aria-label="Show warning page">
+          <input type="checkbox" id="opt-warnings" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+      </label>
+    </section>
+
+    <!-- Filter Categories -->
+    <section class="card">
+      <h2 class="card-title">Filter Categories</h2>
+      <div id="categories-list" class="categories-grid"></div>
+    </section>
+
+    <!-- Allowlist -->
+    <section class="card">
+      <h2 class="card-title">Allowlist</h2>
+      <p class="card-desc">Sites always permitted regardless of rules.</p>
+      <div class="list-input-row">
+        <input type="text" id="allowlist-input" placeholder="example.com" autocomplete="off" />
+        <button id="allowlist-add" class="btn btn-primary">Add</button>
+      </div>
+      <ul id="allowlist-items" class="domain-list" aria-label="Allowlist"></ul>
+    </section>
+
+    <!-- Blocklist -->
+    <section class="card">
+      <h2 class="card-title">Blocklist</h2>
+      <p class="card-desc">Sites always blocked regardless of rules.</p>
+      <div class="list-input-row">
+        <input type="text" id="blocklist-input" placeholder="example.com" autocomplete="off" />
+        <button id="blocklist-add" class="btn btn-primary">Add</button>
+      </div>
+      <ul id="blocklist-items" class="domain-list" aria-label="Blocklist"></ul>
+    </section>
+
+    <footer class="page-footer">
+      <span id="save-status" role="status" aria-live="polite"></span>
+      <button id="btn-reset" class="btn btn-danger">Reset to Defaults</button>
+    </footer>
+  </main>
+
+  <script src="options.js" type="module"></script>
+</body>
+</html>

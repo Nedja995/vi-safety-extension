@@ -1,0 +1,97 @@
+/* VI Safety — Content Script Styles
+   Scoped under #vi-safety-overlay to avoid leaking into host pages. */
+
+#vi-safety-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647; /* max possible z-index */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 14, 23, 0.97);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.vi-overlay-card {
+  background: #0f1623;
+  border: 1px solid #1e2d45;
+  border-radius: 16px;
+  padding: 40px 48px;
+  max-width: 480px;
+  width: 90%;
+  text-align: center;
+  color: #e8edf5;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+
+.vi-overlay-icon {
+  font-size: 52px;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.vi-overlay-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #f1433f;
+  margin: 0 0 8px;
+  letter-spacing: -0.3px;
+}
+
+.vi-overlay-host {
+  font-size: 14px;
+  font-weight: 600;
+  color: #6b8cae;
+  margin: 0 0 16px;
+  word-break: break-all;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+}
+
+.vi-overlay-desc {
+  font-size: 15px;
+  color: #8fa3bc;
+  margin: 0 0 32px;
+  line-height: 1.5;
+}
+
+.vi-overlay-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.vi-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+  min-width: 120px;
+}
+
+.vi-btn:active { transform: scale(0.97); }
+
+.vi-btn-primary {
+  background: #1a6ef5;
+  color: #fff;
+}
+
+.vi-btn-primary:hover { opacity: 0.88; }
+
+.vi-btn-secondary {
+  background: transparent;
+  color: #6b8cae;
+  border: 1px solid #1e2d45;
+}
+
+.vi-btn-secondary:hover {
+  background: #1e2d45;
+  color: #e8edf5;
+}

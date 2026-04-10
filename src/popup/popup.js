@@ -1,0 +1,99 @@
+/**
+ * @fileoverview Popup controller.
+ * Communicates with the background service worker to render
+ * current state and dispatch user actions.
+ */
+
+import { MSG, EXTENSION_VERSION } from '../shared/constants.js';
+
+const api = typeof browser !== 'undefined' ? browser : chrome;
+
+// ─── DOM refs ─────────────────────────────────────────────────────────────────
+
+const $toggleEnabled = /** @type {HTMLInputElement} */ (document.getElementById('toggle-enabled'));
+const $statusDot     = document.getElementById('status-dot');
+const $statusText    = document.getElementById('status-text');
+const $siteHost      = document.getElementById('site-host');
+const $btnAllow      = document.getElementById('btn-allow');
+const $btnBlock      = document.getElementById('btn-block');
+const $statBlocked   = document.getElementById('stat-blocked');
+const $statAllowed   = document.getElementById('stat-allowed');
+const $btnOptions    = document.getElementById('btn-options');
+const $footerVer     = document.getElementById('footer-version');
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+
+$footerVer.textContent = `v${EXTENSION_VERSION}`;
+
+(async () => {
+  const state = await sendMsg({ action: MSG.GET_STATE });
+  const stats = await sendMsg({ action: MSG.GET_STATS });
+  renderState(state, stats);
+})();
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+
+function renderState(state, stats) {
+  const { enabled, host, isBlocked, isAllowed, blockCount } = state;
+
+  $toggleEnabled.checked = enabled;
+  $siteHost.textContent  = host || '—';
+  $statBlocked.textContent = blockCount ?? 0;
+  $statAllowed.textContent = (stats?.allowlist?.length ?? 0);
+
+  $statusDot.className = 'status-dot';
+  if (!enabled) {
+    $statusDot.classList.add('disabled');
+    $statusText.textContent = 'Disabled';
+  } else if (isBlocked) {
+    $statusDot.classList.add('blocked');
+    $statusText.textContent = 'Site Blocked';
+  } else {
+    $statusDot.classList.add('active');
+    $statusText.textContent = isAllowed ? 'Allowed (manual)' : 'Protected';
+  }
+
+  $btnAllow.disabled = !host || isAllowed;
+  $btnBlock.disabled = !host || isBlocked;
+}
+
+// ─── Events ───────────────────────────────────────────────────────────────────
+
+$toggleEnabled.addEventListener('change', async () => {
+  await sendMsg({ action: MSG.SET_ENABLED, value: $toggleEnabled.checked });
+  location.reload();
+});
+
+$btnAllow.addEventListener('click', async () => {
+  const host = $siteHost.textContent;
+  if (!host || host === '—') return;
+  await sendMsg({ action: MSG.ALLOW_SITE, host });
+  location.reload();
+});
+
+$btnBlock.addEventListener('click', async () => {
+  const host = $siteHost.textContent;
+  if (!host || host === '—') return;
+  await sendMsg({ action: MSG.BLOCK_SITE, host });
+  location.reload();
+});
+
+$btnOptions.addEventListener('click', () => {
+  if (api.runtime.openOptionsPage) {
+    api.runtime.openOptionsPage();
+  } else {
+    window.open(api.runtime.getURL('options/options.html'));
+  }
+  window.close();
+});
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function sendMsg(msg) {
+  return new Promise((resolve, reject) => {
+    api.runtime.sendMessage(msg, (res) => {
+      if (api.runtime.lastError) return reject(api.runtime.lastError);
+      resolve(res);
+    });
+  });
+}
