@@ -40,26 +40,35 @@ for (const target of TARGETS) {
 }
 
 function buildTarget(target) {
+  const manifestSrc = path.join(SRC, 'manifest', `manifest.${target}.json`);
+  if (!fs.existsSync(manifestSrc)) {
+    throw new Error(`No manifest for target: ${target}`);
+  }
+
   const outDir = path.join(DIST, target);
+  const webpackCfg = path.join(ROOT, 'webpack.config.js');
+
+  // 1. Webpack bundle (handles cleaning, transpiling, and copying all assets + _locales)
+  if (fs.existsSync(webpackCfg)) {
+    execSync(
+      `npx webpack --config webpack.config.js --env target=${target}`,
+      { cwd: ROOT, stdio: 'inherit' }
+    );
+    return;
+  }
+
+  // 2. Fallback plain-copy build (only runs if webpack.config.js is absent)
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
-
-  // 1. Copy manifest
-  const manifestSrc = path.join(SRC, 'manifest', `manifest.${target}.json`);
-  if (!fs.existsSync(manifestSrc)) throw new Error(`No manifest for target: ${target}`);
   fs.copyFileSync(manifestSrc, path.join(outDir, 'manifest.json'));
 
-  // 2. Copy source directories
   const copyDirs = ['background', 'content', 'popup', 'options', 'shared', 'rules', 'assets'];
   for (const dir of copyDirs) {
     copyDir(path.join(SRC, dir), path.join(outDir, dir));
   }
 
-  // 2b. Copy _locales from project root
   copyDir(path.join(ROOT, '_locales'), path.join(outDir, '_locales'));
-  console.log(`  ./${path.join(ROOT, '_locales')} dist/${target}/ ready.`);
 
-  // 3. Firefox: inject real webextension-polyfill
   if (target === 'firefox') {
     const polyfillSrc = path.join(ROOT, 'node_modules', 'webextension-polyfill', 'dist', 'browser-polyfill.min.js');
     if (fs.existsSync(polyfillSrc)) {
@@ -68,24 +77,6 @@ function buildTarget(target) {
       console.warn('⚠️  webextension-polyfill not found — run npm install first.');
     }
   }
-
-  // 4. Webpack bundle (if webpack.config.js present)
-    const webpackCfg = path.join(ROOT, 'webpack.config.js');
-    if (fs.existsSync(webpackCfg)) {
-      execSync(
-        `npx webpack --config webpack.config.js --env target=${target}`,
-        { cwd: ROOT, stdio: 'inherit' }
-      );
-    }
-
-    // 5. Copy _locales from project root (after webpack so clean builds don't wipe it)
-    const localesSrc = path.join(ROOT, '_locales');
-    if (fs.existsSync(localesSrc)) {
-      copyDir(localesSrc, path.join(outDir, '_locales'));
-      console.log(`  Copied _locales -> dist/${target}/_locales`);
-    } else {
-      console.warn(`⚠️  _locales not found at ${localesSrc}`);
-    }
 }
 
 function copyDir(src, dest) {

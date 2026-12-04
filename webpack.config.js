@@ -1,12 +1,3 @@
-/**
- * webpack.config.js — VI Safety Extension
- *
- * Used only when you want bundled/transpiled output.
- * For plain ES-module builds, scripts/build.js copies source directly.
- *
- * Run via build task: "Build Chrome (webpack)" in tasks.json
- */
-
 import path from 'path';
 import { fileURLToPath } from 'url';
 import CopyPlugin from 'copy-webpack-plugin';
@@ -18,17 +9,40 @@ export default (env = {}) => {
   const isFirefox = target === 'firefox';
   const outDir = path.resolve(__dirname, 'dist', target);
 
+  // Match the exact filename expected by each manifest
+  const backgroundEntry = isFirefox
+    ? { 'background/background.firefox': './src/background/background.firefox.js' }
+    : { 'background/service-worker': './src/background/service-worker.js' };
+
+  const copyPatterns = [
+    { from: `src/manifest/manifest.${target}.json`, to: 'manifest.json' },
+    { from: '_locales',               to: '_locales', noErrorOnMissing: true },
+    { from: 'src/popup/popup.html',   to: 'popup/popup.html' },
+    { from: 'src/popup/popup.css',    to: 'popup/popup.css' },
+    { from: 'src/options/options.html', to: 'options/options.html' },
+    { from: 'src/options/options.css',  to: 'options/options.css' },
+    { from: 'src/content/content.css',  to: 'content/content.css' },
+    { from: 'src/rules',              to: 'rules', noErrorOnMissing: true },
+    { from: 'src/assets',             to: 'assets' },
+  ];
+
+  // Include webextension-polyfill for Firefox builds
+  if (isFirefox) {
+    copyPatterns.push({
+      from: 'node_modules/webextension-polyfill/dist/browser-polyfill.min.js',
+      to: 'shared/browser-polyfill.js',
+    });
+  }
+
   return {
     mode: 'production',
     devtool: false,
 
     entry: {
-      'background/service-worker': isFirefox
-        ? './src/background/background.firefox.js'
-        : './src/background/service-worker.js',
-      'content/content':   './src/content/content.js',
-      'popup/popup':       './src/popup/popup.js',
-      'options/options':   './src/options/options.js',
+      ...backgroundEntry,
+      'content/content': './src/content/content.js',
+      'popup/popup':     './src/popup/popup.js',
+      'options/options': './src/options/options.js',
     },
 
     output: {
@@ -52,7 +66,7 @@ export default (env = {}) => {
           use: {
             loader: 'babel-loader',
             options: {
-              presets: [['@babel/preset-env', { targets: { chrome: '109', firefox: '109' } }]],
+              presets: [['@babel/preset-env', { targets: { chrome: '120', firefox: '128' } }]],
             },
           },
         },
@@ -60,18 +74,7 @@ export default (env = {}) => {
     },
 
     plugins: [
-      new CopyPlugin({
-        patterns: [
-          { from: `src/manifest/manifest.${target}.json`, to: 'manifest.json' },
-          { from: 'src/popup/popup.html',   to: 'popup/popup.html' },
-          { from: 'src/popup/popup.css',    to: 'popup/popup.css' },
-          { from: 'src/options/options.html', to: 'options/options.html' },
-          { from: 'src/options/options.css',  to: 'options/options.css' },
-          { from: 'src/content/content.css',  to: 'content/content.css' },
-          { from: 'src/rules',              to: 'rules' },
-          { from: 'src/assets',             to: 'assets' },
-        ],
-      }),
+      new CopyPlugin({ patterns: copyPatterns }),
     ],
 
     optimization: {
