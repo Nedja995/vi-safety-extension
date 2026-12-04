@@ -1,0 +1,58 @@
+{
+  "extensionName": {
+    "message": "VI Safety",
+    "description": "Extension name shown in browser UI."
+  },
+  "extensionDescription": {
+    "message": "Cross-platform content safety and site filtering.",
+    "description": "Extension description shown in browser UI."
+  },
+  "popupTitle": {
+    "message": "VI Safety",
+    "description": "Popup window title."
+  },
+  "statusProtected": {
+    "message": "Protected",
+    "description": "Status when extension is active and site is clean."
+  },
+  "statusBlocked": {
+    "message": "Site Blocked",
+    "description": "Status when current site is on blocklist."
+  },
+  "statusAllowed": {
+    "message": "Allowed (manual)",
+    "description": "Status when site is on the manual allowlist."
+  },
+  "statusDisabled": {
+    "message": "Disabled",
+    "description": "Status when the extension is toggled off."
+  },
+  "btnAllow": {
+    "message": "Allow",
+    "description": "Button to allow the current site."
+  },
+  "btnBlock": {
+    "message": "Block",
+    "description": "Button to block the current site."
+  },
+  "btnSettings": {
+    "message": "Settings",
+    "description": "Footer link to options page."
+  },
+  "overlayTitle": {
+    "message": "Site Blocked",
+    "description": "Heading on the block overlay."
+  },
+  "overlayDesc": {
+    "message": "This site has been blocked by VI Safety.",
+    "description": "Body text on block overlay."
+  },
+  "overlayBtnBack": {
+    "message": "Go Back",
+    "description": "Overlay button to navigate back."
+  },
+  "overlayBtnAllow": {
+    "message": "Allow This Site",
+    "description": "Overlay button to add site to allowlist."
+  }
+}
