@@ -1,6 +1,7 @@
 # Vi-Safety Extension — Session Handoff & Active State
 
-> **AI Entry Point:** Read `AGENTS.md` first, then this file. Keep this file under 150 lines—overwrite active state when tasks finish; move completed work to `CHANGELOG.md`.
+> **AI Entry Point:** Read `AGENTS.md` first, then this file. **Every line here must be true today** — rewrite what changed when a sub-version closes; history goes to `CHANGELOG.md`, decisions to `docs/architecture.md`, bugs to `TODO.md`. Soft limit 300 lines; past ~400, move the decision log to `docs/decisions.md`.
+> **Source of truth:** the repository on disk. Copies of this file elsewhere (Claude Project knowledge, Gemini Gems) may be stale.
 
 ---
 
@@ -8,38 +9,78 @@
 
 - **Project:** `vi-safety-extension` (Cross-browser Content Safety & Blocker Extension)
 - **Targets:** Chrome (MV3), Edge (MV3), Safari (MV3), Firefox (MV2)
-- **Current Version:** `v0.2.1` verified; starting **`v0.2.2`**.
-- **Stack:** JavaScript (ES2022+ ESM), Webpack, Jest (`--experimental-vm-modules`), ESLint, Prettier, `web-ext`.
+- **Current Version:** `v0.2.1` released; **`v0.2.2` in progress** — pre-work and repo-hygiene task done 2026-12-04 (uncommitted → `CHANGELOG.md` [Unreleased]); next: URL normalization (B-01 … B-03).
+- **Stack:** Node.js ≥ 20 (22 LTS), JavaScript (ES2022+ ESM), Webpack, Jest (`--experimental-vm-modules`), ESLint, Prettier, `web-ext`.
+- **Version numbers:** docs use `0.2.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (Known Gap).
 
 ---
 
-## 2. Current Verification Baseline
+## 2. Verification Baseline (measured 2026-12-04, Node 22)
 
-Run these single-line commands in `cmd.exe`:
-
-- **Unit Tests:** `npm test`
-- **Linting:** `npm run lint`
-- **Dev Build (Chrome):** `npm run build:chrome`
-- **All Targets Build:** `npm run build:all`
-
----
-
-## 3. Next Active Tasks (`v0.2.2`)
-
-1. **Repo Hygiene Audit:** Check `scripts/build.js` and `webpack.config.js` to confirm whether root `_locales/` and `icons/icon.png` are unused duplicates of `src/_locales/` and `src/assets/icons/`, and remove unused copies.
-2. **URL Normalization & Subdomain Audit:** Verify `src/shared/rules.js` strips protocols/paths (`https://example.com` → `example.com`) cleanly when adding sites in Popup/Options and handles subdomains as expected.
-3. **Block Warning Overlay & MV3 Wakeup Checks:** Test *"Show block warning page"* toggle (overlay vs. silent network block) and MV3 `service-worker.js` re-hydration after idle termination.
+| Command (`cmd.exe`) | Result |
+| :--- | :--- |
+| `npm test` | 2 suites, **15 passed** |
+| `npm run test:coverage` | threshold met: 84 % lines, 79 % branches, 91 % functions |
+| `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) |
+| `npm run build:all` | all 4 targets build; each `dist/<target>/` has `_locales/`, `rules/`, `assets/icons/` |
 
 ---
 
-## 4. Open Bugs & Blockers
+## 3. Next Active Tasks
 
-- *None registered yet.* (When a bug is confirmed, write a failing Jest test in `tests/unit/` first before fixing.)
+Active sub-version: **`TODO.md` → v0.2.2 — Repo Hygiene & URL Normalization Audit**. Work only from there (do not copy task lists into this file).
+
+- Bug candidates B-01 … B-03 (registered in `TODO.md`; B-04 is won't-fix) get `test.failing` tests first (AD-07), then fixes.
+- Matching semantics (www stripping, suffix match, allowlist precedence, invalid input) must be written down as a new ADR during v0.2.2.
+
+---
+
+## 4. Known Gaps (documented or intended, not implemented — do not "verify" these)
+
+| Gap | Where | Planned |
+| :--- | :--- | :--- |
+| MV3 user blocklist not enforced at network level — `updateDynamicRules` never called; only the content-script overlay blocks | `service-worker.js` | v0.3.1 |
+| "Show block warning page" (`vi_show_warnings`) saved, never read — overlay always shows | `content.js` | v0.3.1 |
+| Category toggles saved, never used for blocking | — | v0.3.x (decide data source) |
+| `browser-polyfill.js` imported by nothing (AD-04) | `src/shared/` | — |
+| Fail-open guards missing in Firefox `onBeforeRequest`, popup, options (AD-06) | — | v0.2.3 |
+| `storage.js` silently falls back to `storage.local` on a `sync` error → stores diverge | `storage.js` | v0.2.3 |
+| Versions `1.0.0` vs `0.2.x`; manifest placeholders (`Your Name`, `yourorg`, gecko id `vi-safety@yourorg.com`) | `package.json`, `src/manifest/*` | v0.4.0 |
+| Unused MV3 permissions (`scripting`, `notifications`, `declarativeNetRequestWithHostAccess`) | `manifest.chrome.json` etc. | v0.4.0 |
+| Options page renders host names with unescaped `innerHTML` | `options.js` | B-03 (v0.2.2) |
 
 ---
 
 ## 5. Settled Decisions (Do Not Re-Debate)
 
-- **Single-Repo Dual-Build:** Keep `scripts/build.js` (plain copy) + `webpack.config.js` (production bundle); do **not** migrate to a `packages/` monorepo.
-- **Firefox MV2 / Others MV3:** Keep `webRequest` in `background.firefox.js` and `declarativeNetRequest` in `service-worker.js`.
-- **Keep Original `README.md`:** Keep the detailed `README.md` with VS Code tasks, Safari Xcode packaging, and store submission steps; only add the top doc-links banner.
+| Decision | Date | Reason / Record |
+| :--- | :--- | :--- |
+| Single repo, flat `src/`; **no** `packages/` monorepo | 2026-12-04 | AD-01 |
+| ~~Dual build (plain copy + webpack)~~ → **webpack build per target** | 2026-12-04 | Plain copy was always overwritten by webpack `clean: true` (AD-01) |
+| ~~Locales in root `_locales/`~~ → **`src/_locales/`** (root copy removed); required build folders fail loudly | 2026-12-04 | One source (AD-01) |
+| Firefox MV2 `webRequest` in `background.firefox.js`; MV3 `declarativeNetRequest` in `service-worker.js` | 2026-12-04 | AD-05 |
+| Known bugs as `test.failing()` with bug ID + register entry | 2026-12-04 | AD-07 |
+| Node ≥ 20, CI 22.x / 24.x | 2026-12-04 | `cross-env@10` needs Node 20 (AD-08) |
+| ~~`build.js` plain-copy fallback kept as unsupported~~ → **removed**; `build.js` = target runner only | 2026-12-04 | Unreachable and not a working build (AD-01) |
+| Root `icons/`, `assets/` removed; all build inputs under `src/` (a `public/` folder is an open v0.4.3 decision) | 2026-12-04 | Referenced by nothing |
+| ~~Handoff max 150 lines~~ → **soft 300 lines, every line true today** | 2026-12-04 | User: new sessions need full current context; the real risk is stale/historical content |
+| No code obfuscation (store policies forbid it; minification only) | 2026-12-04 | Chrome Web Store / AMO policies (`TODO.md` v0.5.0) |
+| Scaffold `src/utils/dom-utils.js` removed; `src/utils/` returns in v0.3.2 with cosmetic-filtering helpers + tests | 2026-12-04 | Unused, speculative, failed coverage (AD-02) |
+| Keep the detailed `README.md` (VS Code tasks, Safari Xcode packaging, store submission); fix only factual errors | 2026-12-04 | User decision |
+| Every change updates the docs it affects, in the same change | 2026-12-04 | User decision (`AGENTS.md` §4) |
+
+---
+
+## 6. Open Decisions (user decides; not scheduled before v0.5.0)
+
+- **Rule-list protection** — proposal 2026-12-04: anything shipped in the package (incl. `block_rules.json`) is readable and obfuscation would get the extension rejected. Protect the *value* instead: a curated list delivered as signed remote data updates (allowed under MV3), legal protection (`LICENSE`, copyright, DMCA), optionally hashed domain lists for the overlay / Firefox path. `TODO.md` v0.5.0.
+
+---
+
+## 7. Working Method
+
+1. Read `AGENTS.md` → this file → the active `TODO.md` sub-version → the exact source files.
+2. Propose decisions with a recommendation before code; record accepted ones in §5.
+3. Bug: `test.failing` first → fix → switch to `test` → `npm test`, `npm run lint`, `npm run build:all`.
+4. Update docs per `AGENTS.md` §4, then one commit per sub-version (user commits).
+5. Never put credentials in the repo or the `origin` URL.

@@ -16,13 +16,13 @@ export default (env = {}) => {
 
   const copyPatterns = [
     { from: `src/manifest/manifest.${target}.json`, to: 'manifest.json' },
-    { from: '_locales',               to: '_locales', noErrorOnMissing: true },
+    { from: 'src/_locales',           to: '_locales' },
     { from: 'src/popup/popup.html',   to: 'popup/popup.html' },
     { from: 'src/popup/popup.css',    to: 'popup/popup.css' },
     { from: 'src/options/options.html', to: 'options/options.html' },
     { from: 'src/options/options.css',  to: 'options/options.css' },
     { from: 'src/content/content.css',  to: 'content/content.css' },
-    { from: 'src/rules',              to: 'rules', noErrorOnMissing: true },
+    { from: 'src/rules',              to: 'rules' },
     { from: 'src/assets',             to: 'assets' },
   ];
 
@@ -66,7 +66,7 @@ export default (env = {}) => {
           use: {
             loader: 'babel-loader',
             options: {
-              presets: [['@babel/preset-env', { targets: { chrome: '120', firefox: '128' } }]],
+              presets: [['@babel/preset-env', { targets: { chrome: '120', firefox: '109' } }]],
             },
           },
         },

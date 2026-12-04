@@ -10,7 +10,7 @@ How to load project context cleanly across **Claude**, **Google AI / Gems**, **G
 | :---------------------------- | :---------------- | :------------------------------------------------------------------------------------------ |
 | **`AGENTS.md`**               | All AI Assistants | Primary rulebook: tech stack, folder boundaries, MV3/MV2 rules, and boot instructions.      |
 | **`CLAUDE.md` & `GEMINI.md`** | IDE / CLI Agents  | 1-line pointers (`Read AGENTS.md and docs/session_handoff.md before starting any work.`).   |
-| **`docs/session_handoff.md`** | All AI Assistants | **Rolling active state (max 150 lines).** Overwrite when tasks finish—never append history. |
+| **`docs/session_handoff.md`** | All AI Assistants | **Rolling active state — every line true today (soft limit 300).** Overwrite when tasks finish—never append history. |
 | **`docs/architecture.md`**    | AI & Architects   | Permanent Architecture Decision Records (`AD-01` through `AD-07`).                          |
 | **`TODO.md`**                 | AI & Humans       | Active milestones (`0.2.x`, `0.3.x`, newest-first) and open bugs.                           |
 | **`CHANGELOG.md`**            | Humans & Releases | Completed version history and verified tests.                                               |
@@ -46,7 +46,8 @@ You are a senior software engineer.
 
 Before closing a coding session or committing a sub-version (`v0.2.x`):
 
-1. Run verification: `npm test`, `npm run lint`, and `npm run build:all`.
-2. Move completed items from `TODO.md` into `CHANGELOG.md` under `[0.2.x]`.
-3. Overwrite `docs/session_handoff.md` with the new active state (keep under 150 lines).
-4. Record any new permanent architectural/permission rules in `docs/architecture.md`.
+1. Run verification: `npm test`, `npm run lint`, and `npm run build:all`; record the results in `docs/session_handoff.md` → Verification Baseline.
+2. Every change updates the docs it affects (`AGENTS.md` §4): `CHANGELOG.md` (`[Unreleased]`, renamed to `[0.2.x] - date` on commit), `TODO.md`, `docs/architecture.md` (ADR Status lines, `old → new, date, reason` for changed decisions), `README.md` / `AGENTS.md` when commands or rules change.
+3. Move completed items from `TODO.md` into `CHANGELOG.md`.
+4. Overwrite `docs/session_handoff.md` with the new active state (every line true today, soft limit 300 lines; Known Gaps current); add new lessons to `AGENTS.md` → Pitfalls.
+5. Re-upload changed `AGENTS.md`, `docs/architecture.md`, `docs/session_handoff.md` to Project Knowledge / Gems — those copies do not update themselves.

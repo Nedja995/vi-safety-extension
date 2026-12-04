@@ -2,13 +2,20 @@
 
 This document defines permanent architectural boundaries and constraints for **vi-safety-extension**. All contributors and AI assistants must follow these rules.
 
+Each ADR carries a **Status** line: *Implemented*, *Partial* (what is missing is named) or *Not implemented*. A decision is a rule for new code even where the current code does not meet it yet. A changed decision is recorded as `old → new, date, reason`.
+
 ---
 
-## AD-01: Single-Repo Dual-Build Architecture
+## AD-01: Single-Repo, Webpack Build per Target
 
-* **Decision:** Keep a flat `src/` + `scripts/` layout supporting two build modes:
-  1. **Plain copy (`npm run build:<target>`):** Copies `src/` to `dist/<target>/`, swaps the target manifest, and injects `webextension-polyfill` for Firefox.
-  2. **Webpack bundle (`npm run build:webpack`):** Minified, Babel-transpiled production build.
+* **Decision:** Keep a flat `src/` + `scripts/` layout (no `packages/` monorepo). Every build goes through webpack:
+  * `npm run build:<target>` / `build:all` → `scripts/build.js` → `webpack --env target=<target>` per target.
+  * `webpack.config.js` bundles the entry scripts (Babel, minified), copies the target manifest, HTML/CSS, `src/rules`, `src/assets` and `src/_locales`, and for Firefox the real `webextension-polyfill` (`shared/browser-polyfill.js`). Firefox bundles `background/background.firefox.js`; MV3 targets bundle `background/service-worker.js`.
+  * All build inputs live under `src/`. Folders the manifests require (`_locales`, `rules`, `assets`) are copied without `noErrorOnMissing`, so a missing folder fails the build instead of producing an extension that does not load.
+* **Status:** Implemented. `build.js` validates the target manifest and runs webpack per target — nothing else.
+* *(Changed 2026-12-04: "Dual-build — plain copy (`build:<target>`) + webpack bundle (`build:webpack`)" → "webpack build per target". Reason: in the original scaffold `build.js` ran the plain copy and then webpack, whose `output.clean: true` deleted the plain-copy output, so dual-build never existed; commit `be27e7e` made this explicit.)*
+* *(Changed 2026-12-04: plain-copy fallback kept in `build.js` as unsupported → removed. Reason: unreachable while `webpack.config.js` exists, and not a working build — content scripts use ESM `import`, `src/utils/` was not copied.)*
+* *(Changed 2026-12-04: locale source root `_locales/` → `src/_locales/`; the identical root copy was removed. Reason: one source, matching the documented layout.)*
 
 ---
 
@@ -16,9 +23,11 @@ This document defines permanent architectural boundaries and constraints for **v
 
 * **Decision:** Isolate browser execution environments strictly by folder:
   * `src/shared/` — Pure JS domain logic, rule matching (`rules.js`), storage wrapper (`storage.js`), and `browser-polyfill.js`. Zero `window` or `document` references.
-  * `src/utils/dom-utils.js` — DOM manipulation and block overlay helpers. Allowed only in `content/`, `popup/`, and `options/`.
+  * `src/utils/dom-utils.js` — DOM helpers (cosmetic filtering). Allowed only in `content/`, `popup/`, and `options/`. Pure, non-DOM helpers belong in `src/shared/`.
   * `src/background/` — `service-worker.js` (MV3) and `background.firefox.js` (MV2).
   * `src/content/` — Isolated-world content scripts (`content.js`, `content.css`) injected at `document_start`. Communicates with background workers exclusively via `runtime.sendMessage`.
+* **Status:** Implemented. `src/utils/` is empty until v0.3.2 (cosmetic filtering); the block overlay is built in `content.js`.
+* *(Changed 2026-12-04: scaffold `dom-utils.js` (`getRegistrableDomain`, `isWebUrl`, `svgToDataUri`, `debounce` — imported by nothing) → removed; recreated in v0.3.2 with the helpers cosmetic filtering needs. Reason: speculative code, none of it DOM-related, and it alone failed the coverage threshold.)*
 
 ---
 
@@ -26,6 +35,7 @@ This document defines permanent architectural boundaries and constraints for **v
 
 * **Decision:** Treat `src/background/service-worker.js` (Chrome, Edge, Safari) as completely ephemeral.
 * **Rationale:** Manifest V3 service workers terminate after ~30 seconds of inactivity. No critical state may live exclusively in global variables. Active categories, allowlists, and blocklists must hydrate from `src/shared/storage.js` on startup and event wakeups. All listeners must be registered synchronously at the top level.
+* **Status:** Implemented — listeners are top-level and every message re-reads settings via `getSettings()`. Wake-up after idle termination not yet verified (`TODO.md` v0.2.3).
 
 ---
 
@@ -34,6 +44,10 @@ This document defines permanent architectural boundaries and constraints for **v
 * **Decision:**
   1. All shared modules import browser APIs from `src/shared/browser-polyfill.js` (resolves `chrome` as `browser` in MV3 builds; swapped for the real `webextension-polyfill` package in Firefox builds).
   2. User settings, category toggles, and per-site allowlist/blocklist overrides persist in `storage.sync` via `src/shared/storage.js`. Large static datasets use `storage.local` / `IndexedDB` as needed to respect sync quota limits.
+* **Status:** Partial.
+  * Not implemented: nothing imports `browser-polyfill.js` — `storage.js`, `popup.js` and `options.js` detect `browser` / `chrome` themselves.
+  * `storage.js` falls back to `storage.local` silently when a `sync` call throws (e.g. quota) and reads `sync` again next time — the two stores can diverge (`TODO.md` v0.2.3).
+  * No large-dataset storage exists yet.
 
 ---
 
@@ -43,6 +57,11 @@ This document defines permanent architectural boundaries and constraints for **v
   * **Chrome, Edge & Safari (MV3):** Static `declarativeNetRequest` rules (`src/rules/block_rules.json`) + runtime `updateDynamicRules` for user allowlist/blocklist changes.
   * **Firefox (MV2):** Persistent background page (`src/background/background.firefox.js`) using `webRequest.onBeforeRequest` (`{ blocking }`) evaluated against storage-backed lists.
   * **Block Overlay:** Injected by `src/content/content.js` at `document_start` when *"Show block warning page"* is enabled.
+* **Status:** Partial.
+  * Implemented: Firefox `webRequest` blocking (`main_frame` only); MV3 static rules (3 example rules); content-script overlay for blocklisted hosts.
+  * Not implemented: `updateDynamicRules` is never called — on MV3 a user-blocklisted site is stopped only by the overlay, not at network level.
+  * Not implemented: the *"Show block warning page"* setting (`vi_show_warnings`) is saved but never read; the overlay always shows.
+  * Not implemented: category toggles are saved but never used for blocking.
 
 ---
 
@@ -52,10 +71,25 @@ This document defines permanent architectural boundaries and constraints for **v
 * **Rules:**
   * Wrap all storage reads, rule evaluations, and message handlers in defensive `try/catch` blocks that fail open (allow page load) on unexpected errors.
   * Zero external telemetry or browsing history uploads—all evaluation runs 100% locally.
+* **Status:** Partial. Zero telemetry: implemented. Fail-open: the MV3 message router and the content script catch errors; Firefox `onBeforeRequest`, `popup.js` and `options.js` have no guards.
 
 ---
 
 ## AD-07: Test-First Quality Gate (Jest ESM)
 
 * **Decision:** Core logic in `src/shared/` must be covered by unit tests in `tests/unit/` (`--experimental-vm-modules`).
-* **Rules:** Every confirmed bug requires a failing Jest test reproducing the issue before a fix is merged. Browser APIs must be mocked in tests—no live network requests.
+* **Rules:**
+  * Every confirmed bug gets a test with the **correct** expectation marked `test.failing(...)` (Jest ≥ 28), named after its bug ID (`B-01: …`) and registered in `TODO.md` → Open Bugs Register. It passes while the bug exists; the fix makes it fail, which forces the switch to `test(...)` in the fixing commit — no fix lands without proof, no stale marker survives.
+  * Browser APIs must be mocked in tests—no live network requests.
+  * A module that reads a global at load time (`storage.js` → `chrome.storage`) is loaded with `await import(...)` after the mock is set up — static ESM imports are hoisted above the test body.
+* **Status:** Implemented for `src/shared/`: `rules.js` and `storage.js` tested (15 tests); coverage threshold met (84 % lines, 79 % branches, 91 % functions on 2026-12-04). `jest.config.js` still lists `src/utils/` for coverage — new `dom-utils.js` code must arrive with tests.
+* *(Changed 2026-12-04: "a failing Jest test before the fix" → `test.failing()` with a bug ID and register entry. Reason: a plain failing test turns the suite red until the fix; `test.failing` keeps it green and still forces marker removal.)*
+
+---
+
+## AD-08: Node.js Toolchain Baseline
+
+* **Decision:** Node.js ≥ 20 (`package.json` `engines`); 22 LTS recommended. CI runs Node 22.x and 24.x.
+* **Rationale:** `cross-env@10` (used by every `npm test` script) requires Node ≥ 20; Node 18 and 20 are end-of-life.
+* **Status:** Implemented.
+* *(Changed 2026-12-04: `engines` `>=18`, CI 18.x / 20.x → `>=20`, CI 22.x / 24.x. Reason above.)*

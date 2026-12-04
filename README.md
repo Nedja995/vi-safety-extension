@@ -68,17 +68,18 @@ vi-safety-extension/
 │   │   └── browser-polyfill.js     # chrome→browser shim (swapped for Firefox)
 │   ├── rules/
 │   │   └── block_rules.json        # declarativeNetRequest static rules
+│   ├── _locales/en/messages.json   # i18n strings (single source, copied to dist)
 │   └── assets/icons/
 │       ├── icon.svg                # Source icon (edit this)
 │       └── icon-{16,32,48,128}.png # Generated via `npm run icons`
 ├── scripts/
-│   ├── build.js                    # Node build runner (no webpack dependency)
+│   ├── build.js                    # Per-target runner — invokes webpack
 │   └── generate-icons.js           # SVG→PNG via sharp
 ├── tests/unit/
 │   ├── rules.test.js
 │   └── storage.test.js
 ├── dist/                           # Gitignored — output of builds
-├── webpack.config.js               # Optional bundled/transpiled build
+├── webpack.config.js               # The build (bundle, transpile, copy assets)
 ├── package.json
 └── .gitignore
 ```
@@ -89,14 +90,15 @@ vi-safety-extension/
 
 ### Build Strategy
 
-Two build modes are supported:
+Every build goes through webpack (AD-01):
 
-| Mode               | Command                  | Use case                                    |
-| ------------------ | ------------------------ | ------------------------------------------- |
-| **Plain copy**     | `npm run build:<target>` | Dev/test — no transpilation, fast iteration |
-| **Webpack bundle** | `npm run build:webpack`  | Production — minified, Babel-transpiled     |
+| Command                  | What runs                                                         |
+| ------------------------ | ----------------------------------------------------------------- |
+| `npm run build:<target>` | `scripts/build.js` → `webpack --env target=<target>`              |
+| `npm run build:all`      | the same for chrome, firefox, edge, safari                        |
+| `npm run build:webpack`  | webpack directly (default target chrome)                          |
 
-The plain build (`scripts/build.js`) copies `src/` into `dist/<target>/` and swaps the correct manifest. It also injects the real `webextension-polyfill` for Firefox builds.
+webpack bundles the entry scripts (Babel-transpiled, minified), copies the target manifest, HTML/CSS, `src/rules`, `src/assets` and `src/_locales`, and for Firefox injects the real `webextension-polyfill`. `scripts/build.js` only validates the target and runs webpack per target; there is no plain-copy build (content scripts use ESM imports and must be bundled).
 
 ### Browser API Strategy
 
@@ -107,11 +109,11 @@ The plain build (`scripts/build.js`) copies `src/` into `dist/<target>/` and swa
 | Safari  | MV3      | Service Worker  | `browser.*` (native in Safari 14+)      |
 | Firefox | MV2      | Persistent page | `browser.*` via `webextension-polyfill` |
 
-All shared modules import from `shared/browser-polyfill.js`. In MV3 builds this resolves `chrome` as `browser`. In Firefox builds the file is replaced by the npm polyfill package output.
+Planned: all shared modules import from `shared/browser-polyfill.js` (AD-04). Today `storage.js`, `popup.js` and `options.js` detect `browser`/`chrome` themselves; the Firefox build loads the npm polyfill as a classic script.
 
 ### Blocking Strategy
 
-- **Chrome/Edge/Safari (MV3):** `declarativeNetRequest` static rules in `rules/block_rules.json`. Dynamic allow/block is managed at runtime via `updateDynamicRules`.
+- **Chrome/Edge/Safari (MV3):** `declarativeNetRequest` static rules in `rules/block_rules.json`. User blocklist entries are enforced by the content-script block overlay; network-level user rules via `updateDynamicRules` are planned (AD-05).
 - **Firefox (MV2):** `webRequest.onBeforeRequest` with `{ blocking }` — checked against in-memory lists loaded from storage.
 
 ---
@@ -120,7 +122,7 @@ All shared modules import from `shared/browser-polyfill.js`. In MV3 builds this 
 
 | Tool    | Version | Notes                |
 | ------- | ------- | -------------------- |
-| Node.js | ≥ 18.0  | ESM support required |
+| Node.js | ≥ 20.0  | 22 LTS recommended (CI: 22, 24) |
 | npm     | ≥ 9.0   | Bundled with Node    |
 | VS Code | ≥ 1.85  | Recommended          |
 
@@ -154,7 +156,7 @@ npm run icons
 
 ## Development
 
-### Plain source build (recommended for active dev)
+### Build per target
 
 ```bash
 # Single target — outputs to dist/chrome/
@@ -187,7 +189,7 @@ npm run watch
 ## Building
 
 ```bash
-# Plain build (fast, no transpilation)
+# Build one target (webpack)
 npm run build:chrome
 
 # Webpack production build (minified)

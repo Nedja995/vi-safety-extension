@@ -3,7 +3,12 @@
  * Run: npm test
  */
 
-// Mock chrome.storage before importing module
+import { jest } from '@jest/globals';
+import { DEFAULTS, STORAGE_KEYS } from '../../src/shared/constants.js';
+
+// storage.js resolves the storage API at module evaluation, and static ESM
+// imports are hoisted above this file's body — so the mock must exist before
+// storage.js is loaded via dynamic import below.
 const mockStore = {};
 
 globalThis.chrome = {
@@ -24,8 +29,7 @@ globalThis.chrome = {
   },
 };
 
-import { storageGet, storageSet, getSettings } from '../../src/shared/storage.js';
-import { DEFAULTS, STORAGE_KEYS } from '../../src/shared/constants.js';
+const { storageGet, storageSet, getSettings } = await import('../../src/shared/storage.js');
 
 beforeEach(() => {
   Object.keys(mockStore).forEach((k) => delete mockStore[k]);

@@ -5,32 +5,84 @@ All notable changes to **vi-safety-extension** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+> **Structure:** grouped by the same milestones as `TODO.md` (`## v0.2.0 — …`), newest-first. Each sub-version is `### [x.y.z] - YYYY-MM-DD — Title`; work not yet committed sits under `### [Unreleased] — vx.y.z …` in its milestone.
 
 ---
 
-## - 2026-12-04
+## v0.2.0 — Core Storage, UI Controls & Host Blocking 🔄 In Progress
+
+### [Unreleased] — v0.2.2 Repo Hygiene & URL Normalization Audit
+
+Pre-work and first hygiene task (2026-12-04). Verified: `npm test` 15 passed; coverage threshold met (84 % lines); `npm run lint` 0 errors, 2 warnings; `npm run build:all` builds all 4 targets with `_locales/`, `rules/` and `assets/icons/` in each `dist/<target>/`.
+
+#### Fixed
+
+- `tests/unit/storage.test.js` failed on every run ("No storage API available"): static ESM imports are hoisted, so `storage.js` evaluated before the `chrome` mock existed. The module is now loaded with `await import()` after the mock; `jest` imported from `@jest/globals`.
+- `package.json` `engines` claimed Node ≥ 18, but `cross-env@10` requires Node ≥ 20 → `>=20.0.0` (also in `package-lock.json`).
+
+#### Changed
+
+- Build locale source: root `_locales/` → `src/_locales/` (`webpack.config.js`).
+- `webpack.config.js`: `_locales` and `src/rules` copied without `noErrorOnMissing` — a missing folder now fails the build instead of producing an extension that does not load.
+- `webpack.config.js`: Babel Firefox target `128` → `109`, matching `manifest.firefox.json` `strict_min_version`.
+- `scripts/build.js`: now only validates the target manifest and runs webpack per target.
+- CI (`.github/workflows/ci.yml`): Node matrix 18.x / 20.x → 22.x / 24.x; build and coverage jobs on 22.x.
+
+#### Removed
+
+- Root `_locales/` — byte-identical duplicate of `src/_locales/`.
+- Root `icons/icon.png` and `assets/icons/icon.svg` — referenced by nothing (the SVG was identical to `src/assets/icons/icon.svg`).
+- `scripts/build.js` plain-copy fallback — unreachable while `webpack.config.js` exists and not a working build.
+- `src/utils/dom-utils.js` — scaffold helpers imported by nothing; it alone failed the coverage threshold. `src/utils/` returns in v0.3.2 with cosmetic-filtering helpers.
+
+#### Docs
+
+- `docs/architecture.md`: Status line on every ADR; AD-01 corrected (webpack build per target — dual build never existed); AD-07 known-bug rule via `test.failing()`; new AD-08 Node toolchain baseline.
+- `docs/session_handoff.md`: measured baseline, Known Gaps table, dated decision log, working method; size rule changed (see `AGENTS.md`); task list now points to `TODO.md`.
+- `TODO.md`: Verify vs. Implement wording; bug candidates B-01 … B-03 registered; gaps scheduled (v0.2.3, v0.2.4, v0.3.1, v0.4.3); new entries for a `public/` folder decision, rule-list protection and remote rule updates (v0.5.0).
+- `AGENTS.md`: every change updates the docs it affects; docs describe only implemented behaviour; scope rule; Definition of Done; ESM mocking rule; new **Pitfalls** section; handoff size rule `max 150 lines` → soft 300 lines + "every line true today".
+- `README.md`: build section, project tree (`src/_locales`), Node ≥ 20, polyfill and MV3 blocking statements corrected to match the code.
+- `docs/dev_ai.md`: end-of-task checklist follows the docs rule.
+- This file: grouped by milestone like `TODO.md`; version numbers on past entries.
+- `AGENTS.md`, AD-02, AD-07, handoff, `TODO.md`: `src/utils/` planned for v0.3.2 cosmetic filtering; coverage met; bug B-04 registered as won't-fix (user decision); Pitfall "no speculative helpers".
+
+### [0.2.1] - 2026-12-04 — MVP Verification & Dev Docs
 
 Live MVP verification of host blocking, Popup UI, Options/Settings UI, and persistent storage.
 
-### Added
+#### Added
 
 - Standardized project documentation suite (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/architecture.md`, `docs/session_handoff.md`, `docs/dev_ai.md`, `TODO.md`).
 
-### Verified
+#### Fixed
 
-- Host blocking engine blocks configured domains in live browser builds.
+- `_locales/` was never copied to `dist/` — manifests using `__MSG_*__` and `default_locale` could not load (`a454d2e`).
+- Firefox build emitted `background/service-worker.js` while `manifest.firefox.json` loads `background/background.firefox.js` (`be27e7e`).
+
+#### Changed
+
+- `scripts/build.js` delegates to webpack per target; plain copy only without `webpack.config.js` (`be27e7e`).
+
+#### Verified
+
+- Host blocking blocks configured domains in live browser builds (MV3: via the content-script overlay; Firefox: `webRequest`).
 - Popup UI controls (master protection toggle, current-site Allow/Block actions, Blocked/Allowed counters, Settings navigation).
 - Options UI controls (General toggles, Filter Categories, Allowlist/Blocklist add and remove, Reset to Defaults).
 - Persistent storage (`src/shared/storage.js`) retains allowlist and blocklist changes—including deletions—across extension reloads.
 
 ---
 
-## - Initial Project Scaffold
+## v0.1.0 — Initial Scaffold ✅ Completed
 
-### Added
+### [0.1.0] - 2026-04-10 — Initial Project Scaffold
 
-- Multi-browser plain-copy (`scripts/build.js`) and Webpack (`webpack.config.js`) build pipeline for Chrome, Edge, Firefox, and Safari.
+#### Added
+
+- Multi-browser build pipeline (`scripts/build.js`, `webpack.config.js`) for Chrome, Edge, Firefox, and Safari.
 - Target manifests (`src/manifest/manifest.{chrome,edge,firefox,safari}.json`) and localization (`_locales/en/messages.json`).
 - Core modules (`src/shared/`, `src/background/`, `src/content/`, `src/popup/`, `src/options/`, `src/utils/dom-utils.js`, `src/rules/block_rules.json`).
 - Jest ESM unit test setup (`tests/unit/rules.test.js`, `tests/unit/storage.test.js`), VS Code tasks/launch configs, and CI workflow (`.github/workflows/ci.yml`).
+
+#### Fixed
+
+- Lint errors; `test` script runs through `cross-env` (`541bb7e`).
