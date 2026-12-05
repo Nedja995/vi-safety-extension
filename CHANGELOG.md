@@ -11,7 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## v0.3.0 — Block Overlay, Dynamic Rules & Benchmarks 🔄 In Progress
 
-### [Unreleased] — v0.3.1 Block Warning Overlay & Dynamic Rule Sync
+### [0.3.1] - 2026-12-05 — Block Warning Overlay & Dynamic Rule Sync
+
+#### Verification
+
+- Manual checks (user, Chrome / Edge): user-list rules, block page, B-08, B-09 **passed**. Warning setting (redirect / block, F5 on the block page): verified end-to-end in headless Chrome; user re-check after the F5 fix not reported. Commits `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`.
 
 #### Fixed
 
@@ -177,3 +181,6 @@ Rows moved unchanged from `TODO.md` → Open Bugs Register when closed.
 | B-11 | Overlay **Allow This Site** on `testsite.studio`: page reloads and stays blocked (works on `adblock.turtlecute.org`) — **reproduced manually 2026-12-04**, cause unknown: check Options lists right after the click and the service-worker console. Suspects: storage write going to `storage.local` after a `sync` quota/error (AD-04 gap), B-05 (wrong tab host) | `src/content/`, `src/shared/storage.js` | ✅ closed 2026-12-05 — not reproducible after the B-01 fix (likely cause: host in both lists, overlay ignored the allowlist — B-01/B-07); re-test **passed** on Chrome/Edge | — |
 | B-13 | Silent `storage.local` fallback: when a `storage.sync` write throws (e.g. `QUOTA_BYTES_PER_ITEM` 8 KB → a list of ~400+ domains), `storageSet` writes to `storage.local`, but `storageGet` keeps reading `sync` — the change is lost while Options shows "Saved ✓"; the stores diverge | `src/shared/storage.js`, `src/background/` (both), `src/options/`, `src/popup/` | ✅ fixed 2026-12-05 (user decision: option A — sync only, visible error, defaults on read error) | 2 × B-13 in `storage.test.js` (`test`); manual quota check **passed** on Chrome 2026-12-05 |
 | B-14 | Edge only: after popup **Allow** / **Block** / master toggle the popup shrinks (~75 %, fonts included) — `popup.js` called `location.reload()` inside the open popup and Edge re-renders it at a different scale; Chrome unaffected. CSS is fixed px — **reproduced manually 2026-12-05** (user) | `src/popup/popup.js` | ✅ fixed 2026-12-05 | manual (no DOM in Jest): popup keeps its size after Allow / Block / toggle — **passed** on Edge 2026-12-05 (user) |
+| B-05 | Content script asks `GET_STATE`, but the background answers for the **active tab** (`tabs.query({active, currentWindow})`), not the tab that sent the message (`sender.tab`) — a page loading in a background tab or another window is checked against the wrong host | `src/background/` (both) | ✅ fixed 2026-12-05 (v0.3.1) | `service-worker.test.js`, `background.firefox.test.js` → `B-05: …` (`test`) |
+| B-08 | Master toggle OFF does not disable the static `declarativeNetRequest` ruleset — `adblock-tester.com` stays blocked; `SET_ENABLED` only writes storage (needs `updateEnabledRulesets`) — **reproduced manually 2026-12-04** (Chrome, Edge) | `src/background/service-worker.js` | ✅ fixed 2026-12-05 (v0.3.1) | `service-worker.test.js` → `B-08: …`; manual re-check **passed** on Chrome/Edge 2026-12-05 (user) |
+| B-09 | Popup **Blocked** counter never increases on MV3: only `background.firefox.js` increments `vi_block_count` — **reproduced manually 2026-12-04** (Chrome, Edge; Firefox counts). Fix redefined 2026-12-05 (user): ads / trackers per page (AD-05) | `src/background/service-worker.js`, `src/popup/popup.js` | ✅ fixed 2026-12-05 (v0.3.1) | `service-worker.test.js` → `B-09: …`; `countBlockedRequests` in `dynamic-rules.test.js` |
