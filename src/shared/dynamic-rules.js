@@ -70,3 +70,20 @@ export function buildUserRules(allowlist, blocklist, { showWarnings, blockPageUr
   }
   return rules;
 }
+
+/** `rulesetId` of dynamic rules in `getMatchedRules` results (`DYNAMIC_RULESET_ID`). */
+export const DYNAMIC_RULESET_ID = '_dynamic';
+
+/**
+ * Count blocked requests from `declarativeNetRequest.getMatchedRules` (B-09, AD-05).
+ * The allowlist rule also "matches"; it allows, so it is not counted. Every static
+ * rule and the other user rules block or redirect.
+ * @param {{ rule: { ruleId: number, rulesetId: string } }[]} rulesMatchedInfo
+ * @returns {number}
+ */
+export function countBlockedRequests(rulesMatchedInfo) {
+  return rulesMatchedInfo.filter(
+    ({ rule }) =>
+      !(rule.rulesetId === DYNAMIC_RULESET_ID && rule.ruleId === USER_RULE_IDS.ALLOWLIST)
+  ).length;
+}

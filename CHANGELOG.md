@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 - B-08: the master toggle now also switches the static ruleset (`updateEnabledRulesets`, `STATIC_RULESET_ID` in `src/shared/constants.js`); after an extension update a stored OFF is re-applied, because Chrome resets the enabled rulesets to the manifest — `src/background/service-worker.js`.
 
+- B-09: MV3 block counter (redefined 2026-12-05, user: ads / trackers per page) — toolbar badge via `setExtensionActionOptions` (`service-worker.js`, install / update); popup *Blocked on this page* from `getMatchedRules` for the current tab, counted by `countBlockedRequests` (`src/shared/dynamic-rules.js`, skips allowlist matches). Firefox keeps the stored count.
+
 #### Added
 
 - MV3 user lists at network level (AD-05 rules 1–2): allowlist → `allowAllRequests` above the static ruleset, blocklist domains → `block` for every resource type except `main_frame`. New `src/shared/dynamic-rules.js` (`buildUserRules`, `toRequestDomains`); `service-worker.js` re-applies the rules on every `storage.onChanged` of the toggle or a list and on extension update, so Options edits apply too. Options **Reset** now also re-enables the static ruleset (gap in the first B-08 fix). Tests: `tests/unit/dynamic-rules.test.js`, AD-05 cases in `service-worker.test.js`.

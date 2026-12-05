@@ -5,6 +5,7 @@
  */
 
 import { MSG, EXTENSION_VERSION } from '../shared/constants.js';
+import { countBlockedRequests } from '../shared/dynamic-rules.js';
 
 const api = typeof browser !== 'undefined' ? browser : chrome;
 
@@ -17,6 +18,7 @@ const $siteHost      = document.getElementById('site-host');
 const $btnAllow      = document.getElementById('btn-allow');
 const $btnBlock      = document.getElementById('btn-block');
 const $statBlocked   = document.getElementById('stat-blocked');
+const $statBlockedLabel = document.getElementById('stat-blocked-label');
 const $statAllowed   = document.getElementById('stat-allowed');
 const $btnOptions    = document.getElementById('btn-options');
 const $footerVer     = document.getElementById('footer-version');
@@ -39,6 +41,26 @@ async function refresh() {
   }
   const stats = await sendMsg({ action: MSG.GET_STATS });
   renderState(state, stats);
+  await renderPageBlockCount();
+}
+
+/**
+ * MV3 (B-09, AD-05): requests blocked on the current tab, from the browser's
+ * rule matches — `activeTab` is granted by the toolbar click, so no
+ * `declarativeNetRequestFeedback` is needed. Firefox MV2 has no
+ * `declarativeNetRequest` and keeps the stored count from `renderState`.
+ */
+async function renderPageBlockCount() {
+  if (!api.declarativeNetRequest?.getMatchedRules) return;
+  try {
+    const [tab] = await api.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id === undefined) return;
+    const { rulesMatchedInfo } = await api.declarativeNetRequest.getMatchedRules({ tabId: tab.id });
+    $statBlocked.textContent = countBlockedRequests(rulesMatchedInfo);
+    $statBlockedLabel.textContent = 'Blocked on this page';
+  } catch (err) {
+    console.warn('[VI Safety] Page block count unavailable:', err);
+  }
 }
 
 // ─── Render ───────────────────────────────────────────────────────────────────

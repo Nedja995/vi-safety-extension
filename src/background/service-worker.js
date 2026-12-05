@@ -12,6 +12,10 @@ import { buildUserRules, USER_RULE_IDS } from '../shared/dynamic-rules.js';
 // ─── Install / Update ────────────────────────────────────────────────────────
 
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  // B-09: the browser counts blocked requests per tab and shows them as the badge (AD-05).
+  await chrome.declarativeNetRequest.setExtensionActionOptions({
+    displayActionCountAsBadgeText: true,
+  });
   if (reason === 'install') {
     await storageSet(DEFAULTS);
     console.info('[VI Safety] Installed — defaults written.');

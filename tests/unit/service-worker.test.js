@@ -22,6 +22,7 @@ globalThis.chrome = {
   },
   declarativeNetRequest: {
     updateEnabledRulesets: jest.fn(async () => {}),
+    setExtensionActionOptions: jest.fn(async () => {}),
     updateDynamicRules: jest.fn(async ({ removeRuleIds, addRules }) => {
       dynamicRules = [...dynamicRules.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
     }),
@@ -186,5 +187,15 @@ describe('AD-05: user-list dynamic rules', () => {
     await flush();
     expect(error).toHaveBeenCalledWith('[VI Safety] Rule sync failed:', expect.any(Error));
     error.mockRestore();
+  });
+});
+
+// B-09 (fixed 2026-12-05): on MV3 the block count comes from the browser — per-tab badge (AD-05).
+describe('B-09: toolbar badge shows the per-page block count', () => {
+  test.each(['install', 'update'])('B-09: enabled on %s', async (reason) => {
+    await onInstalled({ reason });
+    expect(chrome.declarativeNetRequest.setExtensionActionOptions).toHaveBeenCalledWith({
+      displayActionCountAsBadgeText: true,
+    });
   });
 });

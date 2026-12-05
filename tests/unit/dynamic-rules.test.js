@@ -3,7 +3,12 @@
  * Run: npm test
  */
 
-import { toRequestDomains, buildUserRules, USER_RULE_IDS } from '../../src/shared/dynamic-rules.js';
+import {
+  toRequestDomains,
+  buildUserRules,
+  countBlockedRequests,
+  USER_RULE_IDS,
+} from '../../src/shared/dynamic-rules.js';
 
 const BLOCK_PAGE_URL = 'chrome-extension://abc/blockpage/blockpage.html';
 const WARN_ON = { showWarnings: true, blockPageUrl: BLOCK_PAGE_URL };
@@ -74,5 +79,28 @@ describe('buildUserRules', () => {
       USER_RULE_IDS.BLOCKLIST_SUBRESOURCES,
       USER_RULE_IDS.BLOCKLIST_MAIN_FRAME,
     ]);
+  });
+});
+
+describe('countBlockedRequests (B-09)', () => {
+  const match = (rulesetId, ruleId) => ({ rule: { rulesetId, ruleId }, tabId: 1, timeStamp: 0 });
+  test('counts static and user block / redirect matches', () => {
+    expect(
+      countBlockedRequests([
+        match('block_rules', 1),
+        match('block_rules', 3),
+        match('_dynamic', USER_RULE_IDS.BLOCKLIST_SUBRESOURCES),
+        match('_dynamic', USER_RULE_IDS.BLOCKLIST_MAIN_FRAME),
+      ])
+    ).toBe(4);
+  });
+  test('does not count allowlist matches', () => {
+    expect(countBlockedRequests([match('_dynamic', USER_RULE_IDS.ALLOWLIST)])).toBe(0);
+  });
+  test('static rule id 1 is not the allowlist rule', () => {
+    expect(countBlockedRequests([match('block_rules', USER_RULE_IDS.ALLOWLIST)])).toBe(1);
+  });
+  test('empty → 0', () => {
+    expect(countBlockedRequests([])).toBe(0);
   });
 });
