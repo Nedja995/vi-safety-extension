@@ -11,9 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## v0.2.0 — Core Storage, UI Controls & Host Blocking 🔄 In Progress
 
-### [Unreleased] — v0.2.2 Repo Hygiene & URL Normalization Audit
+### [0.2.2] - 2026-12-05 — Repo Hygiene & URL Normalization Audit
 
-Pre-work and first hygiene task (2026-12-04). Manual (user, 3 rounds, Chrome + Edge): URL/bare-domain/path normalization, overlay Go Back, master toggle, persistence, reset and service-worker wake-up work; B-01, B-03, B-06 … B-12 reproduced (B-12 on Firefox); B-01 and B-07 fixes re-tested on Chrome/Edge; B-03 and B-06 fixed 2026-12-05; B-05 registered; B-10 fixed from the results. Verified: `npm test` 29 passed; coverage threshold met (89 % lines); `npm run lint` 0 errors, 2 warnings; `npm run build:all` builds all 4 targets with `_locales/`, `rules/` and `assets/icons/` in each `dist/<target>/`.
+Pre-work and first hygiene task (2026-12-04). Manual (user, 3 rounds, Chrome + Edge): URL/bare-domain/path normalization, overlay Go Back, master toggle, persistence, reset and service-worker wake-up work; B-01, B-03, B-06 … B-12 reproduced (B-12 on Firefox); B-01, B-03, B-06, B-07 fixed and re-tested on Chrome/Edge (2026-12-05: invalid input rejected, `testsite.studio.` blocked, Google homepage blocked on every refresh, Options allowlist moves a blocklisted host); B-11 not reproducible after the B-01 fix, closed; Firefox not re-tested (B-12, v0.4.1); B-05 registered; B-10 fixed from the results. Verified: `npm test` 29 passed; coverage threshold met (89 % lines); `npm run lint` 0 errors, 2 warnings; `npm run build:all` builds all 4 targets with `_locales/`, `rules/` and `assets/icons/` in each `dist/<target>/`.
 
 #### Added
 

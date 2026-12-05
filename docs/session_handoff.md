@@ -9,7 +9,7 @@
 
 - **Project:** `vi-safety-extension` (Cross-browser Content Safety & Blocker Extension)
 - **Targets:** Chrome (MV3), Edge (MV3), Safari (MV3), Firefox (MV2)
-- **Current Version:** `v0.2.1` released; **`v0.2.2` in progress** — pre-work and repo hygiene committed (`13e452c`, 2026-12-04; `CHANGELOG.md` [Unreleased]); B-01 and B-07 fixed 2026-12-05 (manual re-test passed on Chrome/Edge; Firefox shows B-12, kept for v0.4.1); B-03 fixed and committed 2026-12-05; B-06 fixed 2026-12-05 (uncommitted); manual re-tests pending for both; AD-09 (matching semantics) recorded 2026-12-05 (uncommitted); next: manual re-test, then close v0.2.2 (§3).
+- **Current Version:** `v0.2.2` released 2026-12-05 (`CHANGELOG.md` [0.2.2]; B-01, B-03, B-06, B-07 fixed and re-tested on Chrome/Edge; AD-09 matching semantics); **`v0.2.3` next** (§3).
 - **Stack:** Node.js ≥ 20 (22 LTS), JavaScript (ES2022+ ESM), Webpack, Jest (`--experimental-vm-modules`), ESLint, Prettier, `web-ext`.
 - **Version numbers:** docs use `0.2.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (Known Gap).
 
@@ -28,18 +28,19 @@
 
 ## 3. Next Active Tasks
 
-Active sub-version: **`TODO.md` → v0.2.2 — Repo Hygiene & URL Normalization Audit**. Work only from there (do not copy task lists into this file).
+Active sub-version: **`TODO.md` → v0.2.3 — MV3 Service Worker Wakeup, Storage & Fail-Open**. Work only from there (do not copy task lists into this file).
 
 **Start the next session here, in this order:**
 
-1. **Manual re-test list** for the user (Chrome/Edge): test round 2 #9 (invalid input → "Invalid site" message, nothing stored; old raw entries removable via ✕), `testsite.studio.` blocked, Google homepage blocked on every refresh (B-06), overlay Allow on `testsite.studio` (B-11).
-2. **Close v0.2.2:** `CHANGELOG.md` `[Unreleased]` → `[0.2.2] - <date>`, tick `TODO.md`, move v0.2.2 out of `TODO.md`, update this file; user commits.
+1. **Decide the `storage.js` fallback** (`src/shared/storage.js`): today a failed `storage.sync` write silently goes to `storage.local` while reads prefer `sync` → the stores diverge. Propose options with a recommendation; the user decides before code; record the decision in AD-04.
+2. **Fail-open guards (AD-06)** in Firefox `onBeforeRequest`, `popup.js`, `options.js`.
+3. **Verify** MV3 service-worker re-hydration after idle termination and `storage.sync` quota handling for large lists (manual / unit tests as fit).
 
-**Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Waiting on the user: manual re-test (item 1).
+**Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Nothing is waiting on the user.
 
-**Bug plan:** v0.2.2 = B-01 ✅, B-07 ✅, B-03 ✅, B-06 ✅ · v0.2.3 = B-11 re-test · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
+**Bug plan:** v0.2.2 = B-01 ✅, B-03 ✅, B-06 ✅, B-07 ✅ (released) · B-11 closed (not reproducible) · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
 
-**Open user items (outside the code):** the git `origin` URL embeds a GitHub token — **user decision 2026-12-05: keep it until the repo is made public** (`TODO.md` v0.4.3); do not raise it again before then. Committed: `13e452c` (repo hygiene + docs) and the follow-up commit with `rules.js` helpers + tests, B-01/B-07 fixes, `web-ext-config.mjs` (B-10), docs (`b1deb0f`); the B-03 fix (2026-12-05, user request to commit before v0.2.2 closes).
+**Open user items (outside the code):** the git `origin` URL embeds a GitHub token — **user decision 2026-12-05: keep it until the repo is made public** (`TODO.md` v0.4.3); do not raise it again before then. v0.2.2 commits: `13e452c`, `b1deb0f`, `a3b3fe8` (B-03), `85af92c` (B-06, AD-09) and the release commit closing v0.2.2.
 
 ---
 
