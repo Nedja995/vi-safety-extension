@@ -78,7 +78,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * Implemented (2026-12-05): the block counter (B-09) — `setExtensionActionOptions` on install / update; the popup counts the current tab's matches with `countBlockedRequests` (`src/shared/dynamic-rules.js`), which skips allowlist (`_dynamic` rule 1) matches; ruleset ids verified in headless Chrome. Firefox has no `getMatchedRules` / `setExtensionActionOptions`: no badge; the popup shows *Blocked on this page (approx.)* — see Firefox below.
   * Not implemented: category toggles are saved but never used for blocking (moved to v0.5.0, user decision 2026-12-05).
   * Implemented (2026-12-05): EasyList / EasyPrivacy static rulesets (AD-11), switched with the master toggle; verified in headless Chrome (ad / tracker requests blocked, allowlist wins, toggle OFF disables all three rulesets).
-  * Implemented (2026-12-05, unit-tested; manual check **passed** on Firefox 161, user 2026-12-05; the 8 `data:` redirect rules load since B-17 — re-check pending): Firefox uses DNR in MV2 — `manifest.firefox.json` declares the three static rulesets (`declarativeNetRequestWithHostAccess`, `strict_min_version` 128); `background.firefox.js` syncs rulesets and user rules exactly like `service-worker.js`, passing `plainBlockPageUrl`; `webRequest` blocking and `webRequestBlocking` removed.
+  * Implemented (2026-12-05, unit-tested; manual check **passed** on Firefox 161, user 2026-12-05; all list rules load since B-17 — no warnings, user 2026-12-05): Firefox uses DNR in MV2 — `manifest.firefox.json` declares the three static rulesets (`declarativeNetRequestWithHostAccess`, `strict_min_version` 128); `background.firefox.js` syncs rulesets and user rules exactly like `service-worker.js`, passing `plainBlockPageUrl`; `webRequest` blocking and `webRequestBlocking` removed.
   * Firefox page counter (decided 2026-12-05, user — option C1): an **estimate**. Firefox cancels a DNR-blocked request with `NS_ERROR_ABORT` (Firefox source `ExtensionDNR.sys.mjs`); non-blocking `webRequest` listeners feed `TabBlockCounter` (`src/shared/request-counter.js`): a subresource on a tab that fails with `NS_ERROR_ABORT` before `onSendHeaders` counts; a new top-level page or a closed tab resets it. Requests cancelled the same way by another blocker are counted too. `GET_STATE` → `pageBlockCount`; the toolbar badge shows the same number (`browserAction.setBadgeText` per tab, cleared on a new page). Checked manually 2026-12-05 (user, Firefox 161): `adblock.turtlecute.org` popup 78 vs. 79 blocked reported by the page; badge checked.
   * Not used any more: the stored lifetime counter `vi_block_count` is no longer incremented anywhere (`TODO.md` v0.4.3).
 
@@ -111,7 +111,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 
 * **Decision:** Node.js ≥ 20 (`package.json` `engines`); 22 LTS recommended. CI runs Node 22.x and 24.x.
 * **Rationale:** `cross-env@10` (used by every `npm test` script) requires Node ≥ 20; Node 18 and 20 are end-of-life.
-* **Status:** Implemented.
+* **Status:** Implemented. CI (`.github/workflows/ci.yml`) verified green 2026-12-05 on GitHub Actions: lint + tests on Node 22.x / 24.x, build of all four targets, `web-ext lint` (run 47545060863).
 * *(Changed 2026-12-04: `engines` `>=18`, CI 18.x / 20.x → `>=20`, CI 22.x / 24.x. Reason above.)*
 
 ---
@@ -171,4 +171,4 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * **CSS:** `:is(<≤1000 selectors>){display:none!important}` — `:is()` skips an invalid selector instead of dropping the whole rule (verified in Chrome 2026-12-05). A user-origin `!important` rule beats page CSS, the page cannot remove it, and the page CSP does not apply.
 * **Status:** Implemented (2026-12-05): 13,637 generic selectors (~208 KB CSS per page), 7,774 sites with specific selectors, 524 with exceptions; verified in headless Chrome (generic ad hidden despite a page `!important`, late-inserted ad hidden, allowlist and toggle OFF show everything).
   * Known gaps: top frame only (the content script has no `all_frames`); a toggle / allowlist change applies on the next page load; 300 procedural filters and scriptlets are not supported.
-  * Implemented (2026-12-05): Firefox (`tabs.insertCSS`, user origin) — unit-tested; manual Firefox check pending (`TODO.md` v0.4.1).
+  * Implemented (2026-12-05): Firefox (`tabs.insertCSS`, user origin) — unit-tested; checked manually on Firefox 2026-12-05 (user: ad boxes hidden on `adblock.turtlecute.org`).

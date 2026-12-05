@@ -47,7 +47,7 @@
 
 ### v0.4.2 — CI Pipeline & Automated Linting
 
-- [ ] Verify `.github/workflows/ci.yml` runs `npm test`, `npm run lint`, and `npm run build:all` on every push (Node 22.x / 24.x since 2026-12-04).
+- [x] Verify `.github/workflows/ci.yml` runs `npm test`, `npm run lint`, and `npm run build:all` on every push (Node 22.x / 24.x since 2026-12-04) — verified 2026-12-05 on GitHub Actions run 47545060863 (`f7aea9a`): Lint & Test on Node 22.x / 24.x, Build chrome / edge / firefox / safari, Firefox AMO Lint — all 7 jobs green; the last 8 runs on `main` are green.
 
 ### v0.4.1 — Firefox MV2 & Safari MV3 Target Parity
 
@@ -57,10 +57,10 @@
   - [x] Decided 2026-12-05 (user): option A — DNR static + dynamic rules on Firefox MV2, minimum Firefox 128 (AD-05 change note).
   - [x] Implemented 2026-12-05: DNR on Firefox (AD-05) and the page counter estimate (option C1, user decision 2026-12-05).
   - [x] Decided 2026-12-05 (user): B-17 option A — `rules:update` writes `data:` redirect targets to `src/rules/redirect/`, rules use `extensionPath`, files web-accessible in all manifests.
-  - [x] Manual check (Firefox ≥ 128, `npm run fx:run`): extension loads without rule errors (Browser Console); ad / tracker requests blocked on `adblock.turtlecute.org`; popup shows *Blocked on this page (approx.)* > 0 (**passed** 2026-12-05: 78 vs. 79) and it resets on a new page; toolbar badge shows the same number; no `webbundle` warnings on `about:debugging` (B-15); allowlisted site → nothing blocked; toggle OFF → nothing blocked; blocklisted site → block page (warnings ON) / plain block page (OFF). — **passed** 2026-12-05 (user, Firefox 161 and Chrome), except 8 redirect rules → B-17.
+  - [x] Manual check (Firefox ≥ 128, `npm run fx:run`): extension loads without rule errors (Browser Console); ad / tracker requests blocked on `adblock.turtlecute.org`; popup shows *Blocked on this page (approx.)* > 0 (**passed** 2026-12-05: 78 vs. 79) and it resets on a new page; toolbar badge shows the same number; no `webbundle` warnings on `about:debugging` (B-15); allowlisted site → nothing blocked; toggle OFF → nothing blocked; blocklisted site → block page (warnings ON) / plain block page (OFF). — **passed** 2026-12-05 (user, Firefox 161 and Chrome), 8 redirect rules fixed by B-17 (re-check passed 2026-12-05).
 - [x] Firefox element hiding (AD-12): `tabs.insertCSS` with `cssOrigin: 'user'` in `background.firefox.js` (2026-12-05).
-  - [ ] Manual check (Firefox): ad elements hidden on `adblock.turtlecute.org` / a news site; allowlisted site and toggle OFF (next page load) show them.
-- [ ] Verify Safari supports `setExtensionActionOptions` (badge), `getMatchedRules` and `regexSubstitution` redirects (AD-05, AD-10).
+  - [x] Manual check (Firefox): ad elements hidden on `adblock.turtlecute.org` / a news site; allowlisted site and toggle OFF (next page load) show them. — **passed** 2026-12-05 (user: ad boxes hidden on `adblock.turtlecute.org`).
+- [ ] Verify Safari supports `setExtensionActionOptions` (badge), `getMatchedRules` and `regexSubstitution` redirects (AD-05, AD-10). Research 2026-12-05 (MDN browser-compat-data, to confirm on the Mac): DNR 15, `getMatchedRules` 15.4, `setExtensionActionOptions` 16.4, `updateDynamicRules` / redirect 15.4, `requestDomains` 16.4, `scripting.insertCSS` `origin` 18; `regexSubstitution` / `extensionPath` not listed. Risks: `initiatorDomains` / `excludedInitiatorDomains` need Safari 26 (971 / 161 list rules use them — older Safari could ignore the condition and over-block); the `responseHeaders` condition is unsupported (9 list rules); `manifest.safari.json` has the placeholder `"key": "YOUR_SAFARI_PUBLIC_KEY_HERE"`.
 - [ ] Test Safari build (`npm run build:safari`) and Xcode conversion (`xcrun safari-web-extension-converter`).
 
 ---
@@ -72,4 +72,3 @@ Only unresolved bugs. Candidates found by code reading (2026-12-04); each is con
 | ID | Description | Module | Target | Guarding Test |
 | :--- | :--- | :--- | :--- | :--- |
 | B-02 | `addToList` dedupes by suffix match → adding `sub.example.com` when `example.com` is listed is a silent no-op | `src/shared/rules.js` | **Known issue** — later version, not scheduled (user decision 2026-12-05). Harmless: the subdomain is already covered; only the "Saved ✓" message is misleading | — |
-| B-17 | Firefox skips 8 list rules (`easylist` 7, `easyprivacy` 1): EasyList `$redirect` filters convert to DNR `redirect` with a `data:` URL (empty MP4 / empty script), and Firefox refuses `data:` redirect targets (`Access denied for URL data:…` on `about:debugging`, **reproduced manually 2026-12-05**, Firefox 161). Chrome / Edge load them | `scripts/build-rules.js`, `src/rules/` | v0.4.1 — fixed 2026-12-05 (option A, `packageDataRedirects`, rules regenerated); manual Firefox re-check pending | `tests/unit/build-rules.test.js` → `B-17: no rule redirects to a data: URL` (`test`), `packageDataRedirects (B-17)` |

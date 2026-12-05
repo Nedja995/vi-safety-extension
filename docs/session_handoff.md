@@ -9,10 +9,10 @@
 ## 1. Active Pointer
 
 - **Project:** `vi-safety-extension` | **Targets:** Chrome, Edge, Safari (MV3) · Firefox (MV2)
-- **Branch:** `main` | **Last release:** `v0.3.2` (2026-12-05, `CHANGELOG.md` [0.3.2]); last commit `bb6a6d9`
-- **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`, `0515ed7` · v0.3.2 `f7a6fca`, `06ba4d8`, `9ff2940` · v0.4.1 (in progress) `bb1106a`, `bb6a6d9`
-- **Active milestone:** `TODO.md` → `v0.4.1 — Firefox MV2 & Safari MV3 Target Parity`
-- **Current focus:** v0.4.1 — Firefox element hiding (AD-12) implemented, unit-tested; manual checks pending: B-17 (no `data:` warnings) and element hiding.
+- **Branch:** `main` | **Last release:** `v0.3.2` (2026-12-05, `CHANGELOG.md` [0.3.2]); last commit `f7aea9a`
+- **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`, `0515ed7` · v0.3.2 `f7a6fca`, `06ba4d8`, `9ff2940` · v0.4.1 (in progress) `bb1106a`, `bb6a6d9`, `f7aea9a`
+- **Active milestone:** `TODO.md` → `v0.4.1` (Safari left — user's Mac, 2026-12-06) · `v0.4.2` CI verified 2026-12-05
+- **Current focus:** v0.4.1 Safari on the user's Mac (planned 2026-12-06); B-17 closed; Firefox element hiding (AD-12) verified; v0.4.2 CI verified green.
 - **Version numbers:** docs use `0.3.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (`TODO.md` v0.4.3).
 
 ---
@@ -30,14 +30,14 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **v0.4.1 Firefox checks:** B-17 and element hiding (user), then close B-17.
-2. **v0.4.1 Safari:** API checks (badge, `getMatchedRules`, `regexSubstitution`) and Xcode conversion — needs a Mac (user).
+1. **v0.4.1 Safari (2026-12-06, user's Mac):** confirm the API research in `TODO.md` v0.4.1 (initiator-domain and `responseHeaders` rule risks, manifest `key` placeholder), Xcode conversion.
+2. **v0.4.3 Release metadata** (`TODO.md`) — next sub-version after v0.4.1.
 
 ---
 
 ## 4. Blockers, Open User Decisions & Do-Not-Raise
 
-- **Waiting on the user:** Firefox manual checks (B-17, AD-12 — `TODO.md` v0.4.1); commit + push of AD-12.
+- **Waiting on the user:** Mac for Safari; commit + push of the v0.4.2 docs.
 - **Open decisions (not scheduled before v0.5.0):** rule-list protection — `TODO.md` v0.5.0 `[DECISION]`.
 - **Known gaps** (documented or intended, not implemented — never "verify" these): AD-04, AD-05 Status lines; `TODO.md` v0.3.1, v0.4.3, *Later — Large Lists & Device Sync*.
 - **Do-not-raise (user decisions):**
@@ -50,7 +50,7 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files:** `src/background/background.firefox.js`, `tests/unit/background.firefox.test.js`, `AGENTS.md`, `TODO.md`, `CHANGELOG.md`, `docs/architecture.md`, this file.
-- **Verified:** `npm test` 191 passed; coverage threshold met; `npm run lint` 0 errors, 2 warnings (unchanged); webpack `firefox` to `/tmp` succeeds; `web-ext lint` 0 errors.
+- **Uncommitted touched files:** `TODO.md`, `CHANGELOG.md`, `docs/architecture.md`, this file (v0.4.2 verification, B-17 and AD-12 Firefox checks closed, Safari research).
+- **Verified:** GitHub Actions run 47545060863 — 7 / 7 jobs green (read via the public GitHub API).
 - **Failed / not possible here:** `npm run build:all` in the VM (cannot delete `dist/` → webpack `clean` EPERM; user builds on Windows); `easylist.to` unreachable from VM and cloud workspace (lists fetched from `raw.githubusercontent.com`); `@eyeo/abp2dnr` needs a native C++ build (pure-JS `createConverter` used instead, AD-11); `@eyeo/webext-ad-filtering-solution` devDependency installed by the user, not by Claude.
-- **Exact next edit or command:** user: `npm run build:firefox`, reload on `about:debugging` → no warnings (B-17) and ads hidden (AD-12); then close B-17 and move to Safari (needs a Mac).
+- **Exact next edit or command:** on the Mac: `npm ci`, `npm run build:safari`, `xcrun safari-web-extension-converter dist/safari`; check the Safari items in `TODO.md` v0.4.1.
