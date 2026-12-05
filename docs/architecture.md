@@ -92,7 +92,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 * **Rules:**
   * Wrap all storage reads, rule evaluations, and message handlers in defensive `try/catch` blocks that fail open (allow page load) on unexpected errors.
   * Zero external telemetry or browsing history uploads—all evaluation runs 100% locally.
-* **Status:** Implemented. Zero telemetry: no network calls. Fail-open: the MV3 and Firefox message routers answer `{ ok: false, error }`; a failed rule sync is logged and leaves the previous rules; the content script shows no overlay when the background does not answer; storage reads fall back to defaults (AD-04); the popup shows **Unavailable** and Options a load error instead of hanging (2026-12-05).
+* **Status:** Implemented. Zero telemetry: no network calls. Fail-open: the MV3 and Firefox message routers answer `{ ok: false, error }`; a failed rule sync is logged and leaves the previous rules; the content script shows no overlay when the background does not answer; storage reads fall back to defaults (AD-04); the popup shows **Unavailable** and Options a load error instead of hanging (2026-12-05). Firefox declares it: `gecko.data_collection_permissions.required: ["none"]` (2026-12-05).
 
 ---
 

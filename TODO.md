@@ -38,8 +38,8 @@
 
 ### v0.4.3 — Release Metadata
 
-- [ ] Single version source: `package.json` `version` injected into all manifests at build time; `EXTENSION_VERSION` removed (AD-01). Code done 2026-12-05; open: user build on Windows and popup footer check.
-  - Plan (2026-12-05, user chose `0.4.1` on 2026-12-05; step 1 also covers the `package-lock.json` root `version`) — steps 1–3 and 5 done, step 4 done except the user's manual checks:
+- [x] Single version source: `package.json` `version` injected into all manifests at build time; `EXTENSION_VERSION` removed (AD-01). Done 2026-12-05, commit `6ca379b`; user: Windows build OK, popup footer shows `v0.4.1`.
+  - Plan (2026-12-05, user chose `0.4.1` on 2026-12-05; step 1 also covers the `package-lock.json` root `version`) — all steps done:
     1. `package.json` `version` `1.0.0` → `0.4.1` (the active sub-version; proposed).
     2. `webpack.config.js` (AD-01): the manifest copy pattern gets a `transform` that writes `package.json` `version` into `manifest.json`; the `"version"` field is removed from the four `src/manifest/*.json`, so no stale copy remains.
     3. `src/popup/popup.js`: footer reads `runtime.getManifest().version`; `EXTENSION_VERSION` removed from `src/shared/constants.js` (its only user) — no build-time define needed, Jest unaffected.
@@ -48,7 +48,8 @@
 - [ ] User only, not scheduled: the GitHub token in the local `origin` URL stays (user decision 2026-12-05, re-confirmed after the repo became public). Checked 2026-12-05: it is only in the local `.git/config` — not in any tracked file or in the 36 commits of history. To remove later: revoke it on GitHub, `git remote set-url origin https://github.com/Nedja995/vi-safety-extension.git`, sign in once on `git push` (Git Credential Manager).
 - [ ] `src/options/options.js` still assigns `innerHTML` (category rows, list reset) — replace with DOM construction before store submission; `web-ext lint` / AMO review flag `innerHTML` assignments (finding 2026-12-05).
 - [ ] `web-ext lint` (Firefox build) warns `COINMINER_USAGE_DETECTED` in `rules/easyprivacy.json` — check whether AMO review accepts it or the matching rule text must be avoided (finding 2026-12-05, B-12 session).
-- [ ] `web-ext lint` (Firefox build) warns `MISSING_DATA_COLLECTION_PERMISSIONS` — the gecko manifest needs `browser_specific_settings.gecko.data_collection_permissions` for new AMO submissions (finding 2026-12-05, v0.4.3 session; not caused by the version change).
+- [x] `web-ext lint` (Firefox build) warns `MISSING_DATA_COLLECTION_PERMISSIONS` — the gecko manifest needs `browser_specific_settings.gecko.data_collection_permissions` for new AMO submissions (finding 2026-12-05, v0.4.3 session; not caused by the version change).
+  - Done 2026-12-05 (`web-ext lint` 0 errors, warning gone; open: user `npm run fx:run`): `src/manifest/manifest.firefox.json` `gecko` gets `"data_collection_permissions": { "required": ["none"] }` — the extension transmits nothing (AD-06). `strict_min_version` stays `128.0`: Firefox 140+ shows the consent text, 128–139 ignore the key (≤ 127 would reject it). Verify: Firefox webpack build + `web-ext lint` → warning gone, 0 errors; user: `npm run fx:run` loads without a manifest error.
 - [ ] Replace manifest placeholders: `author` (`Your Name`), `homepage_url` (`yourorg`), Firefox gecko id (`vi-safety@yourorg.com`).
 - [ ] `vi_block_count` (`STORAGE_KEYS.BLOCK_COUNT`) is no longer incremented on any target since Firefox moved to DNR — remove it with its `GET_STATE` / `GET_STATS` fields and the popup fallback, or give it a meaning (finding 2026-12-05).
 - [ ] Permissions policy ADR; remove unused MV3 permissions (`notifications`, `declarativeNetRequestWithHostAccess`) unless a feature needs them — `scripting` is used by element hiding (AD-12).

@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 #### Changed
 
 - Single version source (AD-01): `package.json` / `package-lock.json` `version` `1.0.0` → `0.4.1`; `webpack.config.js` writes it into every `dist/<target>/manifest.json`; the `version` field removed from `src/manifest/manifest.{chrome,edge,firefox,safari}.json`; `src/popup/popup.js` footer reads `runtime.getManifest().version`; `EXTENSION_VERSION` removed from `src/shared/constants.js`.
+- `src/manifest/manifest.firefox.json`: `gecko.data_collection_permissions` `{ "required": ["none"] }` (AD-06) — required for new AMO submissions; clears the `web-ext lint` `MISSING_DATA_COLLECTION_PERMISSIONS` warning.
 - Toolchain (AD-08, user 2026-12-05): `@babel/core` / `@babel/preset-env` `^7.24.0` → `^8.1.5`, `babel-loader` `^9.1.3` → `^10.1.1`; `engines` node `>=20` → `>=22`, npm `>=9` → `>=10.5.1`.
 
 #### Verification
