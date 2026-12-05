@@ -38,11 +38,11 @@ Active sub-version: **`TODO.md` → v0.2.2 — Repo Hygiene & URL Normalization 
 4. **Manual re-test list** for the user (Chrome/Edge): test round 2 #9 (invalid input), Google homepage, overlay Allow on `testsite.studio` (B-11).
 5. **Close v0.2.2:** `CHANGELOG.md` `[Unreleased]` → `[0.2.2] - <date>`, tick `TODO.md`, move v0.2.2 out of `TODO.md`, update this file; user commits.
 
-**Waiting on the user:** B-02 — proposed won't-fix (a subdomain of a listed domain is already covered). **Kept for later (user, 2026-12-05):** B-12 Firefox block page → v0.4.1.
+**Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Nothing is waiting on the user.
 
-**Bug plan:** v0.2.2 = B-01 ✅, B-07 ✅, B-03, B-06 · v0.2.3 = B-11 re-test · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
+**Bug plan:** v0.2.2 = B-01 ✅, B-07 ✅, B-03, B-06 · v0.2.3 = B-11 re-test · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
 
-**Open user items (outside the code):** the git `origin` URL still embeds a GitHub token — revoke it on GitHub, then `git remote set-url origin https://github.com/Nedja995/vi-safety-extension.git`. Committed: `13e452c` (v0.2.2 repo hygiene + docs). **Uncommitted** since then: `rules.js` helpers + tests, B-01/B-07 fixes, `web-ext-config.mjs` (B-10), docs.
+**Open user items (outside the code):** the git `origin` URL embeds a GitHub token — **user decision 2026-12-05: keep it until the repo is made public** (`TODO.md` v0.4.3); do not raise it again before then. Committed: `13e452c` (repo hygiene + docs) and the follow-up commit with `rules.js` helpers + tests, B-01/B-07 fixes, `web-ext-config.mjs` (B-10), docs.
 
 ---
 
@@ -94,4 +94,4 @@ Active sub-version: **`TODO.md` → v0.2.2 — Repo Hygiene & URL Normalization 
 2. Propose decisions with a recommendation before code; record accepted ones in §5.
 3. Bug: `test.failing` first → fix → switch to `test` → `npm test`, `npm run lint`, `npm run build:all`.
 4. Update docs per `AGENTS.md` §4, then one commit per sub-version (user commits).
-5. Never put credentials in the repo or the `origin` URL.
+5. Never put credentials in the repo. The existing token in the `origin` URL stays by user decision until the repo goes public (§3).

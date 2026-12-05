@@ -52,7 +52,7 @@ Pre-work and first hygiene task (2026-12-04). Manual (user, 3 rounds, Chrome + E
 - `README.md`: build section, project tree (`src/_locales`), Node ≥ 20, polyfill and MV3 blocking statements corrected to match the code.
 - `docs/dev_ai.md`: end-of-task checklist follows the docs rule.
 - This file: grouped by milestone like `TODO.md`; version numbers on past entries.
-- Bug plan: B-01, B-03, B-06, B-07 → v0.2.2; B-11 → v0.2.3; B-05, B-08, B-09 → v0.3.1; B-12 → v0.4.1; B-02 proposed won't-fix. AD-07: decision logic in `src/shared/`, DOM-only code checked manually.
+- Bug plan: B-01, B-03, B-06, B-07 → v0.2.2; B-11 → v0.2.3; B-05, B-08, B-09 → v0.3.1; B-12 → v0.4.1; B-02 known issue for a later version (user decision). AD-07: decision logic in `src/shared/`, DOM-only code checked manually.
 - `AGENTS.md`, AD-02, AD-07, handoff, `TODO.md`: `src/utils/` planned for v0.3.2 cosmetic filtering; coverage met; bug B-04 registered as won't-fix (user decision); Pitfall "no speculative helpers".
 
 ### [0.2.1] - 2026-12-04 — MVP Verification & Dev Docs
