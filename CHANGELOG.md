@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## v0.2.0 — Core Storage, UI Controls & Host Blocking 🔄 In Progress
 
+### [Unreleased] — v0.2.4 Automated Jest Unit Tests
+
+#### Fixed
+
+- B-14 (Edge only): the popup shrank to ~75 % after **Allow**, **Block** or the master toggle — `popup.js` reloaded its own document (`location.reload()`) and Edge re-rendered it at a different scale. The popup now fetches the state again and redraws (`refresh()`); no reload.
+
+#### Added
+
+- `TODO.md`: B-14 registered.
+
 ### [0.2.3] - 2026-12-05 — MV3 Service Worker Wakeup, Storage & Fail-Open
 
 Manual (user, 2026-12-05, Chrome/Edge): service worker stopped (`chrome://serviceworker-internals` → Stop) → popup state and overlay still correct; blocklist filled to ~365 entries → adding more in Options shows "Not saved — browser storage limit reached", input kept, stored list unchanged. B-11 re-test passed, closed. Verified: `npm test` 31 passed; coverage threshold met (95 % lines); `npm run lint` 0 errors, 2 warnings; `npm run build:all` builds all 4 targets.

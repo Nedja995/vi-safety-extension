@@ -9,7 +9,7 @@
 
 - **Project:** `vi-safety-extension` (Cross-browser Content Safety & Blocker Extension)
 - **Targets:** Chrome (MV3), Edge (MV3), Safari (MV3), Firefox (MV2)
-- **Current Version:** `v0.2.3` released 2026-12-05 (`CHANGELOG.md` [0.2.3]; B-13 `storage.sync` only, fail-open guards AD-06, service-worker restart and quota checks passed); **`v0.2.4` next** (§3).
+- **Current Version:** `v0.2.3` released 2026-12-05 (`CHANGELOG.md` [0.2.3]; B-13 `storage.sync` only, fail-open guards AD-06, service-worker restart and quota checks passed); **`v0.2.4` in progress** — B-14 (Edge popup shrinks after Allow/Block) fixed 2026-12-05, uncommitted, Edge re-test pending (`CHANGELOG.md` [Unreleased]); next: §3.
 - **Stack:** Node.js ≥ 20 (22 LTS), JavaScript (ES2022+ ESM), Webpack, Jest (`--experimental-vm-modules`), ESLint, Prettier, `web-ext`.
 - **Version numbers:** docs use `0.2.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (Known Gap).
 
@@ -36,9 +36,9 @@ Active sub-version: **`TODO.md` → v0.2.4 — Automated Jest Unit Tests**. Work
 2. **`storage.test.js`:** the TODO item says "item removal", but `storage.js` has no remove function (lists are rewritten via `storageSet`) — propose rewording to what the code does, user decides; then add what is missing (e.g. `updateSettings`, multi-key round trip).
 3. **Close v0.2.4:** `CHANGELOG.md` `[Unreleased]` → `[0.2.4] - <date>`, move v0.2.4 out of `TODO.md`, update this file; user commits.
 
-**Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Nothing is waiting on the user.
+**Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Waiting on the user: Edge re-test of B-14 (popup keeps its size after Allow / Block / toggle).
 
-**Bug plan:** v0.2.2 = B-01 ✅, B-03 ✅, B-06 ✅, B-07 ✅ (released) · B-11 closed (not reproducible) · v0.2.3 = B-13 ✅ (released) · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
+**Bug plan:** v0.2.2 = B-01 ✅, B-03 ✅, B-06 ✅, B-07 ✅ (released) · B-11 closed (not reproducible) · v0.2.3 = B-13 ✅ (released) · v0.2.4 = B-14 ✅ · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
 
 **Open user items (outside the code):** the git `origin` URL embeds a GitHub token — **user decision 2026-12-05: keep it until the repo is made public** (`TODO.md` v0.4.3); do not raise it again before then. Release commits: v0.2.2 `83abc59`; v0.2.3 = `aaf90cc`, `95d7fa4` and the release commit closing v0.2.3.
 

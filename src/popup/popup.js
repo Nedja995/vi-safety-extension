@@ -25,7 +25,13 @@ const $footerVer     = document.getElementById('footer-version');
 
 $footerVer.textContent = `v${EXTENSION_VERSION}`;
 
-(async () => {
+refresh();
+
+/**
+ * Fetch state from the background and redraw. Used instead of
+ * `location.reload()`, which re-renders the popup at a smaller scale in Edge (B-14).
+ */
+async function refresh() {
   const state = await sendMsg({ action: MSG.GET_STATE });
   if (state?.ok === false) {
     renderUnavailable(state.error);
@@ -33,7 +39,7 @@ $footerVer.textContent = `v${EXTENSION_VERSION}`;
   }
   const stats = await sendMsg({ action: MSG.GET_STATS });
   renderState(state, stats);
-})();
+}
 
 // ─── Render ───────────────────────────────────────────────────────────────────
 
@@ -80,7 +86,7 @@ $toggleEnabled.addEventListener('change', async () => {
     $statusText.textContent = res?.error ?? 'Not saved';
     return;
   }
-  location.reload();
+  await refresh();
 });
 
 $btnAllow.addEventListener('click', async () => {
@@ -91,7 +97,7 @@ $btnAllow.addEventListener('click', async () => {
     $statusText.textContent = res?.error === 'Invalid host' ? 'Invalid site' : (res?.error ?? 'Not saved');
     return;
   }
-  location.reload();
+  await refresh();
 });
 
 $btnBlock.addEventListener('click', async () => {
@@ -102,7 +108,7 @@ $btnBlock.addEventListener('click', async () => {
     $statusText.textContent = res?.error === 'Invalid host' ? 'Invalid site' : (res?.error ?? 'Not saved');
     return;
   }
-  location.reload();
+  await refresh();
 });
 
 $btnOptions.addEventListener('click', () => {
