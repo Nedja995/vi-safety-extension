@@ -29,6 +29,10 @@
 - [ ] Permissions policy ADR; remove unused MV3 permissions (`scripting`, `notifications`, `declarativeNetRequestWithHostAccess`) unless a feature needs them.
 - [ ] Decide: root `public/` for files copied as-is (`_locales/`, icons, maybe `rules/*.json`) vs. everything under `src/` (today, AD-01). Styles stay colocated with their page in `src/`. If adopted: `webpack.config.js` copy paths, `generate-icons.js` output, README/AGENTS trees, AD-01 changed-decision note.
 
+### Later — Large Lists & Device Sync (not scheduled)
+
+- [ ] Decide when lists outgrow `storage.sync` (~400 domains per list, 8 KB per item): move allowlist/blocklist to `storage.local` (option B, user 2026-12-05) and add device sync on top — chunked mirror across several `storage.sync` keys (≤ 100 KB total) or an own account/backend or export/import file. Needs an AD-04 change and a one-time migration from `sync`.
+
 ### v0.4.2 — CI Pipeline & Automated Linting
 
 - [ ] Verify `.github/workflows/ci.yml` runs `npm test`, `npm run lint`, and `npm run build:all` on every push (Node 22.x / 24.x since 2026-12-04).
@@ -71,7 +75,7 @@
 
 - [ ] Verify MV3 `service-worker.js` re-hydrates rules cleanly after idle termination (~45s).
 - [ ] Verify large domain list handling respects `storage.sync` quota limits (offload large sets to `storage.local` / `IndexedDB` if needed).
-- [ ] Decide the `storage.js` fallback: today a failed `sync` write silently goes to `storage.local`, while reads prefer `sync` — the stores diverge.
+- [x] Decide the `storage.js` fallback → option A, sync only (user, 2026-12-05; AD-04). Fixed as B-13: a failed write is reported in Options/popup, a failed read falls back to defaults (2026-12-05).
 - [ ] Add fail-open guards (AD-06) to Firefox `onBeforeRequest`, `popup.js`, `options.js`.
 - [x] B-11: re-test overlay **Allow This Site** on `testsite.studio` after the B-01 fix → **passed** on Chrome/Edge (user, 2026-12-05); not reproducible, closed.
 
@@ -95,3 +99,4 @@ Candidates found by code reading (2026-12-04); each is confirmed by its `test.fa
 | B-10 | `npm run fx:run` failed: `web-ext-config.mjs` had `artifactsDir` under `build` (web-ext 8.10 accepts it only top-level → "unknown option") and forced Firefox Developer Edition | `web-ext-config.mjs` | ✅ fixed 2026-12-04 (`artifactsDir` top-level, default Firefox) | `npx web-ext build` succeeds |
 | B-11 | Overlay **Allow This Site** on `testsite.studio`: page reloads and stays blocked (works on `adblock.turtlecute.org`) — **reproduced manually 2026-12-04**, cause unknown: check Options lists right after the click and the service-worker console. Suspects: storage write going to `storage.local` after a `sync` quota/error (AD-04 gap), B-05 (wrong tab host) | `src/content/`, `src/shared/storage.js` | ✅ closed 2026-12-05 — not reproducible after the B-01 fix (likely cause: host in both lists, overlay ignored the allowlist — B-01/B-07); re-test **passed** on Chrome/Edge | — |
 | B-12 | Firefox: blocking a site and pressing **F5** looks like "nothing happens" — DevTools → Network shows the request **was blocked**, but cancelling a reload leaves the old page on screen. A fresh navigation shows Firefox's error page; after an extension reload the overlay appears instead. **Reproduced manually 2026-12-05** (again after the B-01 fix: DevTools shows `GET / — Blocked By VI Safety` on `adblock.turtlecute.org` while the old page stays visible; also after popup **Block**). Fix direction: redirect the blocked `main_frame` to an extension block page (`redirectUrl`) instead of `cancel` | `src/background/background.firefox.js` | v0.4.1 (user decision 2026-12-05: keep for later) | to write |
+| B-13 | Silent `storage.local` fallback: when a `storage.sync` write throws (e.g. `QUOTA_BYTES_PER_ITEM` 8 KB → a list of ~400+ domains), `storageSet` writes to `storage.local`, but `storageGet` keeps reading `sync` — the change is lost while Options shows "Saved ✓"; the stores diverge | `src/shared/storage.js`, `src/background/` (both), `src/options/`, `src/popup/` | ✅ fixed 2026-12-05 (user decision: option A — sync only, visible error, defaults on read error) | 2 × B-13 in `storage.test.js` (`test`) |

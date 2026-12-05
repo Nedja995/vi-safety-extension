@@ -4,6 +4,9 @@ export const EXTENSION_NAME = 'VI Safety';
 export const EXTENSION_VERSION = '1.0.0';
 
 /** Storage keys — centralised to prevent typo-driven bugs. */
+/** User-facing message when a settings write fails (B-13). */
+export const STORAGE_WRITE_ERROR = 'Not saved — browser storage limit reached';
+
 export const STORAGE_KEYS = {
   ENABLED: 'vi_enabled',
   ALLOWLIST: 'vi_allowlist',

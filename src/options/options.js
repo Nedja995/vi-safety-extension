@@ -122,7 +122,12 @@ function bindEvents() {
 
   $btnReset.addEventListener('click', async () => {
     if (!window.confirm('Reset all settings to defaults?')) return;
-    await updateSettings(DEFAULTS);
+    try {
+      await updateSettings(DEFAULTS);
+    } catch (err) {
+      flash(err.message);
+      return;
+    }
     _settings = { ...DEFAULTS };
     render(_settings);
     flash('Reset to defaults.');
@@ -144,8 +149,9 @@ async function addEntry(type) {
     _settings[STORAGE_KEYS.ALLOWLIST],
     _settings[STORAGE_KEYS.BLOCKLIST],
   );
-  await save({ [STORAGE_KEYS.ALLOWLIST]: allowlist, [STORAGE_KEYS.BLOCKLIST]: blocklist });
-  input.value = '';
+  if (await save({ [STORAGE_KEYS.ALLOWLIST]: allowlist, [STORAGE_KEYS.BLOCKLIST]: blocklist })) {
+    input.value = '';
+  }
 }
 
 async function removeEntry(host, type) {
@@ -154,11 +160,22 @@ async function removeEntry(host, type) {
   await save({ [key]: updated });
 }
 
+/**
+ * Persist a partial update; the page state changes only after a successful write.
+ * @returns {Promise<boolean>} `true` when saved
+ */
 async function save(partial) {
+  try {
+    await updateSettings(partial);
+  } catch (err) {
+    render(_settings); // revert toggles to the stored state
+    flash(err.message);
+    return false;
+  }
   Object.assign(_settings, partial);
-  await updateSettings(partial);
   render(_settings);
   flash('Saved ✓');
+  return true;
 }
 
 function flash(msg) {

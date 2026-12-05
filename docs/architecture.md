@@ -46,7 +46,8 @@ Each ADR carries a **Status** line: *Implemented*, *Partial* (what is missing is
   2. User settings, category toggles, and per-site allowlist/blocklist overrides persist in `storage.sync` via `src/shared/storage.js`. Large static datasets use `storage.local` / `IndexedDB` as needed to respect sync quota limits.
 * **Status:** Partial.
   * Not implemented: nothing imports `browser-polyfill.js` — `storage.js`, `popup.js` and `options.js` detect `browser` / `chrome` themselves.
-  * `storage.js` falls back to `storage.local` silently when a `sync` call throws (e.g. quota) and reads `sync` again next time — the two stores can diverge (`TODO.md` v0.2.3).
+  * Implemented: `storage.js` uses `storage.sync` only. A failed write throws `STORAGE_WRITE_ERROR` and the UI shows it; a failed read returns defaults (fail-open). Lists are therefore capped by `QUOTA_BYTES_PER_ITEM` (8 KB, ~400 domains per list).
+  * *(Changed 2026-12-05: silent fallback to `storage.local` on a `sync` error → `sync` only with a visible error. Reason: writes went to `local` while reads came from `sync`, so changes were lost (B-13). User decision, option A; lists in `local` + device sync is a later decision, `TODO.md` → Later.)*
   * No large-dataset storage exists yet.
 
 ---

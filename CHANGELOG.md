@@ -11,6 +11,23 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## v0.2.0 — Core Storage, UI Controls & Host Blocking 🔄 In Progress
 
+### [Unreleased] — v0.2.3 MV3 Service Worker Wakeup, Storage & Fail-Open
+
+Verified: `npm test` 31 passed; coverage threshold met (95 % lines); `npm run lint` 0 errors, 2 warnings; `npm run build:all` builds all 4 targets.
+
+#### Fixed
+
+- B-13: a failed `storage.sync` write (e.g. a list over ~400 domains, 8 KB per item) silently went to `storage.local` while reads kept coming from `sync` — the change was lost while Options showed "Saved ✓". `storage.js` now uses `sync` only (user decision, option A): `storageSet` throws `STORAGE_WRITE_ERROR` ("Not saved — browser storage limit reached", original error as `cause`); `storageGet` returns `{}` on error so settings fall back to defaults (fail-open). Both background routers answer `{ ok: false, error }`; Options shows the message, keeps the input and only updates the page after a successful write (also **Reset to Defaults**); the popup shows it and reverts the master toggle. The Firefox block counter write no longer causes an unhandled rejection.
+
+#### Added
+
+- `tests/unit/storage.test.js`: 2 × B-13 tests (failed write reported, failed read → defaults without reading `local`).
+- `TODO.md`: B-13 registered; *Later — Large Lists & Device Sync* (lists in `storage.local` + device sync, not scheduled).
+
+#### Changed
+
+- `docs/architecture.md` AD-04: `storage.sync` is the only store for settings and lists; silent `local` fallback removed.
+
 ### [0.2.2] - 2026-12-05 — Repo Hygiene & URL Normalization Audit
 
 Pre-work and first hygiene task (2026-12-04). Manual (user, 3 rounds, Chrome + Edge): URL/bare-domain/path normalization, overlay Go Back, master toggle, persistence, reset and service-worker wake-up work; B-01, B-03, B-06 … B-12 reproduced (B-12 on Firefox); B-01, B-03, B-06, B-07 fixed and re-tested on Chrome/Edge (2026-12-05: invalid input rejected, `testsite.studio.` blocked, Google homepage blocked on every refresh, Options allowlist moves a blocklisted host); B-11 not reproducible after the B-01 fix, closed; Firefox not re-tested (B-12, v0.4.1); B-05 registered; B-10 fixed from the results. Verified: `npm test` 29 passed; coverage threshold met (89 % lines); `npm run lint` 0 errors, 2 warnings; `npm run build:all` builds all 4 targets with `_locales/`, `rules/` and `assets/icons/` in each `dist/<target>/`.

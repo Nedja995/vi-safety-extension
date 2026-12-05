@@ -1,10 +1,11 @@
 /**
  * @fileoverview Cross-browser storage wrapper.
- * Abstracts chrome.storage.sync with fallback to local,
+ * Single store: chrome.storage.sync (AD-04). No fallback to local — the stores
+ * would diverge (B-13).
  * and supports the webextension-polyfill in Firefox.
  */
 
-import { DEFAULTS } from './constants.js';
+import { DEFAULTS, STORAGE_WRITE_ERROR } from './constants.js';
 
 const _api = (() => {
   if (typeof browser !== 'undefined' && browser.storage) return browser.storage;
@@ -13,28 +14,31 @@ const _api = (() => {
 })();
 
 /**
- * Get one or more keys from sync storage (falls back to local).
+ * Get one or more keys from sync storage. On error returns `{}` so callers
+ * fall back to defaults (fail-open, AD-06).
  * @param {string|string[]} keys
  * @returns {Promise<object>}
  */
 export async function storageGet(keys) {
   try {
     return await _api.sync.get(keys);
-  } catch {
-    return _api.local.get(keys);
+  } catch (err) {
+    console.warn('[VI Safety] storage.sync read failed — using defaults:', err);
+    return {};
   }
 }
 
 /**
- * Set values in sync storage (falls back to local).
+ * Set values in sync storage.
  * @param {object} items
  * @returns {Promise<void>}
+ * @throws {Error} `STORAGE_WRITE_ERROR` (original error as `cause`) when the write fails, e.g. quota
  */
 export async function storageSet(items) {
   try {
     await _api.sync.set(items);
-  } catch {
-    await _api.local.set(items);
+  } catch (err) {
+    throw new Error(STORAGE_WRITE_ERROR, { cause: err });
   }
 }
 

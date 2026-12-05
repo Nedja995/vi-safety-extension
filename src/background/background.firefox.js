@@ -31,7 +31,7 @@ browser.webRequest.onBeforeRequest.addListener(
     if (isInList(host, settings[STORAGE_KEYS.BLOCKLIST])) {
       // Increment counter
       const count = (settings[STORAGE_KEYS.BLOCK_COUNT] || 0) + 1;
-      storageSet({ [STORAGE_KEYS.BLOCK_COUNT]: count });
+      storageSet({ [STORAGE_KEYS.BLOCK_COUNT]: count }).catch(() => {}); // counter only — never delay blocking
       return { cancel: true };
     }
     return { cancel: false };
@@ -43,7 +43,10 @@ browser.webRequest.onBeforeRequest.addListener(
 // ─── Message Router ───────────────────────────────────────────────────────────
 
 browser.runtime.onMessage.addListener((msg) => {
-  return handleMessage(msg);
+  return handleMessage(msg).catch((err) => {
+    console.error('[VI Safety] Message error:', err);
+    return { ok: false, error: err.message };
+  });
 });
 
 async function handleMessage(msg) {

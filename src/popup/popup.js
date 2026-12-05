@@ -60,7 +60,12 @@ function renderState(state, stats) {
 // ─── Events ───────────────────────────────────────────────────────────────────
 
 $toggleEnabled.addEventListener('change', async () => {
-  await sendMsg({ action: MSG.SET_ENABLED, value: $toggleEnabled.checked });
+  const res = await sendMsg({ action: MSG.SET_ENABLED, value: $toggleEnabled.checked });
+  if (!res?.ok) {
+    $toggleEnabled.checked = !$toggleEnabled.checked;
+    $statusText.textContent = res?.error ?? 'Not saved';
+    return;
+  }
   location.reload();
 });
 
@@ -69,7 +74,7 @@ $btnAllow.addEventListener('click', async () => {
   if (!host || host === '—') return;
   const res = await sendMsg({ action: MSG.ALLOW_SITE, host });
   if (!res?.ok) {
-    $statusText.textContent = 'Invalid site';
+    $statusText.textContent = res?.error === 'Invalid host' ? 'Invalid site' : (res?.error ?? 'Not saved');
     return;
   }
   location.reload();
@@ -80,7 +85,7 @@ $btnBlock.addEventListener('click', async () => {
   if (!host || host === '—') return;
   const res = await sendMsg({ action: MSG.BLOCK_SITE, host });
   if (!res?.ok) {
-    $statusText.textContent = 'Invalid site';
+    $statusText.textContent = res?.error === 'Invalid host' ? 'Invalid site' : (res?.error ?? 'Not saved');
     return;
   }
   location.reload();

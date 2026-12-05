@@ -4,7 +4,7 @@
  */
 
 import { jest } from '@jest/globals';
-import { DEFAULTS, STORAGE_KEYS } from '../../src/shared/constants.js';
+import { DEFAULTS, STORAGE_KEYS, STORAGE_WRITE_ERROR } from '../../src/shared/constants.js';
 
 // storage.js resolves the storage API at module evaluation, and static ESM
 // imports are hoisted above this file's body — so the mock must exist before
@@ -56,5 +56,20 @@ describe('getSettings', () => {
     expect(settings[STORAGE_KEYS.ENABLED]).toBe(false);
     // Other defaults still present
     expect(Array.isArray(settings[STORAGE_KEYS.ALLOWLIST])).toBe(true);
+  });
+});
+
+// B-13 (fixed 2026-12-05): no silent storage.local fallback — a failed write
+// is reported, a failed read falls back to defaults.
+describe('B-13: no silent storage.local fallback', () => {
+  test('B-13: a failed sync write is reported, not redirected to local', async () => {
+    chrome.storage.sync.set.mockRejectedValueOnce(new Error('QUOTA_BYTES_PER_ITEM quota exceeded'));
+    await expect(storageSet({ [STORAGE_KEYS.ENABLED]: false })).rejects.toThrow(STORAGE_WRITE_ERROR);
+    expect(chrome.storage.local.set).not.toHaveBeenCalled();
+  });
+  test('B-13: a failed sync read returns defaults without reading local', async () => {
+    chrome.storage.sync.get.mockRejectedValueOnce(new Error('sync unavailable'));
+    expect(await getSettings()).toEqual(DEFAULTS);
+    expect(chrome.storage.local.get).not.toHaveBeenCalled();
   });
 });

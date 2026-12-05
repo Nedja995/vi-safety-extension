@@ -9,7 +9,7 @@
 
 - **Project:** `vi-safety-extension` (Cross-browser Content Safety & Blocker Extension)
 - **Targets:** Chrome (MV3), Edge (MV3), Safari (MV3), Firefox (MV2)
-- **Current Version:** `v0.2.2` released 2026-12-05 (`CHANGELOG.md` [0.2.2]; B-01, B-03, B-06, B-07 fixed and re-tested on Chrome/Edge; AD-09 matching semantics); **`v0.2.3` next** (§3).
+- **Current Version:** `v0.2.2` released 2026-12-05 (`CHANGELOG.md` [0.2.2]; B-01, B-03, B-06, B-07 fixed and re-tested on Chrome/Edge; AD-09 matching semantics); **`v0.2.3` in progress** — B-13 (`storage.js` fallback) fixed 2026-12-05, uncommitted (`CHANGELOG.md` [Unreleased]); next: §3.
 - **Stack:** Node.js ≥ 20 (22 LTS), JavaScript (ES2022+ ESM), Webpack, Jest (`--experimental-vm-modules`), ESLint, Prettier, `web-ext`.
 - **Version numbers:** docs use `0.2.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (Known Gap).
 
@@ -19,8 +19,8 @@
 
 | Command (`cmd.exe`) | Result |
 | :--- | :--- |
-| `npm test` | 2 suites, **29 passed**, no `test.failing` left |
-| `npm run test:coverage` | threshold met: 89 % lines, 81 % branches, 93 % functions |
+| `npm test` | 2 suites, **31 passed**, no `test.failing` left |
+| `npm run test:coverage` | threshold met: 95 % lines, 81 % branches, 93 % functions |
 | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) |
 | `npm run build:all` | all 4 targets build; each `dist/<target>/` has `_locales/`, `rules/`, `assets/icons/` |
 
@@ -32,13 +32,12 @@ Active sub-version: **`TODO.md` → v0.2.3 — MV3 Service Worker Wakeup, Storag
 
 **Start the next session here, in this order:**
 
-1. **Decide the `storage.js` fallback** (`src/shared/storage.js`): today a failed `storage.sync` write silently goes to `storage.local` while reads prefer `sync` → the stores diverge. Propose options with a recommendation; the user decides before code; record the decision in AD-04.
-2. **Fail-open guards (AD-06)** in Firefox `onBeforeRequest`, `popup.js`, `options.js`.
-3. **Verify** MV3 service-worker re-hydration after idle termination and `storage.sync` quota handling for large lists (manual / unit tests as fit).
+1. **Fail-open guards (AD-06)** in Firefox `onBeforeRequest`, `popup.js`, `options.js`. Already done by B-13: storage write errors in Options/popup/routers, storage read errors → defaults, Firefox counter write. Left: the rest of each handler (e.g. `sendMsg` rejection in the popup, unexpected errors in `onBeforeRequest`).
+2. **Verify** MV3 service-worker re-hydration after idle termination and `storage.sync` quota handling for large lists (manual / unit tests as fit).
 
 **Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Nothing is waiting on the user.
 
-**Bug plan:** v0.2.2 = B-01 ✅, B-03 ✅, B-06 ✅, B-07 ✅ (released) · B-11 closed (not reproducible) · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
+**Bug plan:** v0.2.2 = B-01 ✅, B-03 ✅, B-06 ✅, B-07 ✅ (released) · B-11 closed (not reproducible) · v0.2.3 = B-13 ✅ · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
 
 **Open user items (outside the code):** the git `origin` URL embeds a GitHub token — **user decision 2026-12-05: keep it until the repo is made public** (`TODO.md` v0.4.3); do not raise it again before then. v0.2.2 commits: `13e452c`, `b1deb0f`, `a3b3fe8` (B-03), `85af92c` (B-06, AD-09) and the release commit closing v0.2.2.
 
@@ -53,7 +52,7 @@ Active sub-version: **`TODO.md` → v0.2.3 — MV3 Service Worker Wakeup, Storag
 | Category toggles saved, never used for blocking | — | v0.3.x (decide data source) |
 | `browser-polyfill.js` imported by nothing (AD-04) | `src/shared/` | — |
 | Fail-open guards missing in Firefox `onBeforeRequest`, popup, options (AD-06) | — | v0.2.3 |
-| `storage.js` silently falls back to `storage.local` on a `sync` error → stores diverge | `storage.js` | v0.2.3 |
+| Lists capped at ~400 domains each (`storage.sync` 8 KB per item); no device sync beyond the browser's own | `storage.js` | Later (`TODO.md`) |
 | Versions `1.0.0` vs `0.2.x`; manifest placeholders (`Your Name`, `yourorg`, gecko id `vi-safety@yourorg.com`) | `package.json`, `src/manifest/*` | v0.4.0 |
 | Unused MV3 permissions (`scripting`, `notifications`, `declarativeNetRequestWithHostAccess`) | `manifest.chrome.json` etc. | v0.4.0 |
 
@@ -69,6 +68,7 @@ Active sub-version: **`TODO.md` → v0.2.3 — MV3 Service Worker Wakeup, Storag
 | Firefox MV2 `webRequest` in `background.firefox.js`; MV3 `declarativeNetRequest` in `service-worker.js` | 2026-12-04 | AD-05 |
 | Known bugs as `test.failing()` with bug ID + register entry | 2026-12-04 | AD-07 |
 | Host matching semantics; single-label hosts (`localhost`, `testsite`) accepted | 2026-12-05 | User decision (AD-09) |
+| ~~`storage.js` silent fallback to `local`~~ → **`storage.sync` only, visible write error, defaults on read error** (option A); lists in `local` + device sync later | 2026-12-05 | B-13, user decision (AD-04) |
 | Node ≥ 20, CI 22.x / 24.x | 2026-12-04 | `cross-env@10` needs Node 20 (AD-08) |
 | ~~`build.js` plain-copy fallback kept as unsupported~~ → **removed**; `build.js` = target runner only | 2026-12-04 | Unreachable and not a working build (AD-01) |
 | Root `icons/`, `assets/` removed; all build inputs under `src/` (a `public/` folder is an open v0.4.3 decision) | 2026-12-04 | Referenced by nothing |

@@ -28,7 +28,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   handleMessage(msg).then(sendResponse).catch((err) => {
     console.error('[VI Safety] Message error:', err);
-    sendResponse({ error: err.message });
+    sendResponse({ ok: false, error: err.message });
   });
   return true; // keep channel open for async response
 });
