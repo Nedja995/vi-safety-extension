@@ -4,7 +4,7 @@
  */
 
 import { jest } from '@jest/globals';
-import { MSG, STORAGE_KEYS } from '../../src/shared/constants.js';
+import { MSG, STORAGE_KEYS, STATIC_RULESET_IDS } from '../../src/shared/constants.js';
 
 // service-worker.js registers its listeners and storage.js resolves the storage
 // API at module evaluation — the mock must exist before the dynamic import below.
@@ -84,13 +84,13 @@ describe('GET_STATE', () => {
   });
 });
 
-// B-08 (fixed 2026-12-05): the master toggle also switches the static ruleset (block_rules.json).
+// B-08 (fixed 2026-12-05): the master toggle also switches the static rulesets.
 describe('B-08: master toggle switches the static ruleset', () => {
   test('B-08: SET_ENABLED false disables the static ruleset', async () => {
     expect(await send({ action: MSG.SET_ENABLED, value: false })).toEqual({ ok: true });
     await flush();
     expect(chrome.declarativeNetRequest.updateEnabledRulesets).toHaveBeenCalledWith({
-      disableRulesetIds: ['block_rules'],
+      disableRulesetIds: STATIC_RULESET_IDS,
     });
   });
 
@@ -98,7 +98,7 @@ describe('B-08: master toggle switches the static ruleset', () => {
     await send({ action: MSG.SET_ENABLED, value: true });
     await flush();
     expect(chrome.declarativeNetRequest.updateEnabledRulesets).toHaveBeenCalledWith({
-      enableRulesetIds: ['block_rules'],
+      enableRulesetIds: STATIC_RULESET_IDS,
     });
   });
 
@@ -107,7 +107,7 @@ describe('B-08: master toggle switches the static ruleset', () => {
     mockStore[STORAGE_KEYS.ENABLED] = false;
     await onInstalled({ reason: 'update' });
     expect(chrome.declarativeNetRequest.updateEnabledRulesets).toHaveBeenCalledWith({
-      disableRulesetIds: ['block_rules'],
+      disableRulesetIds: STATIC_RULESET_IDS,
     });
   });
 });
@@ -170,7 +170,7 @@ describe('AD-05: user-list dynamic rules', () => {
     await chrome.storage.sync.set({ [STORAGE_KEYS.ENABLED]: true });
     await flush();
     expect(chrome.declarativeNetRequest.updateEnabledRulesets).toHaveBeenCalledWith({
-      enableRulesetIds: ['block_rules'],
+      enableRulesetIds: STATIC_RULESET_IDS,
     });
   });
 

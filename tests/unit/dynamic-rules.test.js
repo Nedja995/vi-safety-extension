@@ -9,6 +9,7 @@ import {
   countBlockedRequests,
   USER_RULE_IDS,
 } from '../../src/shared/dynamic-rules.js';
+import { MAX_LIST_RULE_PRIORITY, NON_BLOCKING_RULE_ID_MIN } from '../../src/shared/constants.js';
 
 const BLOCK_PAGE_URL = 'chrome-extension://abc/blockpage/blockpage.html';
 const WARN_ON = { showWarnings: true, blockPageUrl: BLOCK_PAGE_URL };
@@ -33,17 +34,21 @@ describe('toRequestDomains', () => {
 });
 
 describe('buildUserRules', () => {
+  test('user rules sit above every list rule priority (AD-05)', () => {
+    const rules = buildUserRules(['a.com'], ['b.com'], WARN_ON);
+    expect(Math.min(...rules.map((r) => r.priority))).toBeGreaterThan(MAX_LIST_RULE_PRIORITY);
+  });
   test('no rules for empty lists', () => {
     expect(buildUserRules([], [], WARN_ON)).toEqual([]);
   });
   test('no rules when every entry is invalid', () => {
     expect(buildUserRules(['http://'], ['exa mple.com'], WARN_ON)).toEqual([]);
   });
-  test('allowlist → allowAllRequests above the static ruleset priority', () => {
+  test('allowlist → allowAllRequests above every rule', () => {
     expect(buildUserRules(['a.com'], [], WARN_ON)).toEqual([
       {
         id: USER_RULE_IDS.ALLOWLIST,
-        priority: 2,
+        priority: 20_000,
         action: { type: 'allowAllRequests' },
         condition: { requestDomains: ['a.com'], resourceTypes: ['main_frame', 'sub_frame'] },
       },
@@ -52,7 +57,7 @@ describe('buildUserRules', () => {
   test('blocklist → block every resource type except main_frame', () => {
     expect(buildUserRules([], ['b.com'], WARN_ON)[0]).toEqual({
       id: USER_RULE_IDS.BLOCKLIST_SUBRESOURCES,
-      priority: 1,
+      priority: 10_000,
       action: { type: 'block' },
       condition: { requestDomains: ['b.com'] },
     });
@@ -60,7 +65,7 @@ describe('buildUserRules', () => {
   test('warnings ON → blocklist main_frame redirects to the block page with the URL', () => {
     expect(buildUserRules([], ['b.com'], WARN_ON)[1]).toEqual({
       id: USER_RULE_IDS.BLOCKLIST_MAIN_FRAME,
-      priority: 1,
+      priority: 10_000,
       action: { type: 'redirect', redirect: { regexSubstitution: `${BLOCK_PAGE_URL}#\\0` } },
       condition: { regexFilter: '^.+$', requestDomains: ['b.com'], resourceTypes: ['main_frame'] },
     });
@@ -68,7 +73,7 @@ describe('buildUserRules', () => {
   test('warnings OFF → blocklist main_frame is blocked', () => {
     expect(buildUserRules([], ['b.com'], WARN_OFF)[1]).toEqual({
       id: USER_RULE_IDS.BLOCKLIST_MAIN_FRAME,
-      priority: 1,
+      priority: 10_000,
       action: { type: 'block' },
       condition: { requestDomains: ['b.com'], resourceTypes: ['main_frame'] },
     });
@@ -96,6 +101,15 @@ describe('countBlockedRequests (B-09)', () => {
   });
   test('does not count allowlist matches', () => {
     expect(countBlockedRequests([match('_dynamic', USER_RULE_IDS.ALLOWLIST)])).toBe(0);
+  });
+  test('does not count non-blocking list rules (ids from NON_BLOCKING_RULE_ID_MIN)', () => {
+    expect(
+      countBlockedRequests([
+        match('easylist', NON_BLOCKING_RULE_ID_MIN),
+        match('easyprivacy', NON_BLOCKING_RULE_ID_MIN + 5),
+        match('easylist', NON_BLOCKING_RULE_ID_MIN - 1),
+      ])
+    ).toBe(1);
   });
   test('static rule id 1 is not the allowlist rule', () => {
     expect(countBlockedRequests([match('block_rules', USER_RULE_IDS.ALLOWLIST)])).toBe(1);

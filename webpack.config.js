@@ -90,5 +90,11 @@ export default (env = {}) => {
     optimization: {
       minimize: true,
     },
+
+    // Static rule lists are read by the browser from the package, not downloaded
+    // by a page — webpack's bundle-size hints do not apply to them.
+    performance: {
+      assetFilter: (asset) => !asset.startsWith('rules/'),
+    },
   };
 };

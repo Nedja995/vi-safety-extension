@@ -4,7 +4,7 @@
  * runtime declarativeNetRequest rule management.
  */
 
-import { STORAGE_KEYS, DEFAULTS, MSG, STATIC_RULESET_ID } from '../shared/constants.js';
+import { STORAGE_KEYS, DEFAULTS, MSG, STATIC_RULESET_IDS } from '../shared/constants.js';
 import { storageSet, getSettings } from '../shared/storage.js';
 import { normaliseHost, isInList, blockHost, allowHost } from '../shared/rules.js';
 import { buildUserRules, USER_RULE_IDS } from '../shared/dynamic-rules.js';
@@ -59,9 +59,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
 async function applyRules() {
   const settings = await getSettings();
   const enabled = settings[STORAGE_KEYS.ENABLED];
-  const ids = [STATIC_RULESET_ID];
   await chrome.declarativeNetRequest.updateEnabledRulesets(
-    enabled ? { enableRulesetIds: ids } : { disableRulesetIds: ids }
+    enabled ? { enableRulesetIds: STATIC_RULESET_IDS } : { disableRulesetIds: STATIC_RULESET_IDS }
   );
   await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: Object.values(USER_RULE_IDS),

@@ -11,6 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## v0.3.0 — Block Overlay, Dynamic Rules & Benchmarks 🔄 In Progress
 
+### [Unreleased] — v0.3.2 Cosmetic Hiding & Adblock Benchmark Tuning
+
+#### Added
+
+- EasyList / EasyPrivacy static rulesets (AD-11): `scripts/build-rules.js` (`npm run rules:update`) converts the lists with `@eyeo/webext-ad-filtering-solution` (devDependency), merges `||domain^` filters into `requestDomains` rules (109,206 → 13,128 rules) and writes `src/rules/easylist.json`, `src/rules/easyprivacy.json`; rulesets in the Chrome / Edge / Safari manifests; master toggle switches all static rulesets (`STATIC_RULESET_IDS`). Tests: `tests/unit/build-rules.test.js`.
+- `LICENSE` (MIT © 2026 ViTec), `THIRD_PARTY_NOTICES.md` (EasyList / EasyPrivacy, CC BY-SA 3.0), `.prettierignore` (generated rule files), `package.json` `license` and `rules:update`; `README.md` License section.
+
+#### Changed
+
+- AD-05: user rule priorities allowlist 2 → 20,000, blocklist 1 → 10,000 (above EasyList's 1000–2010); `countBlockedRequests` skips non-blocking list rules (ids ≥ `NON_BLOCKING_RULE_ID_MIN`).
+- `webpack.config.js`: bundle-size hints ignore `rules/` (static rule files).
+
+
 ### [0.3.1] - 2026-12-05 — Block Warning Overlay & Dynamic Rule Sync
 
 #### Verification

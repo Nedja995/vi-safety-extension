@@ -54,7 +54,9 @@
 
   "declarative_net_request": {
     "rule_resources": [
-      { "id": "block_rules", "enabled": true, "path": "rules/block_rules.json" }
+      { "id": "block_rules", "enabled": true, "path": "rules/block_rules.json" },
+      { "id": "easylist", "enabled": true, "path": "rules/easylist.json" },
+      { "id": "easyprivacy", "enabled": true, "path": "rules/easyprivacy.json" }
     ]
   },
 

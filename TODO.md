@@ -55,7 +55,9 @@
 ### v0.3.2 — Cosmetic Hiding & Adblock Benchmark Tuning
 
 - [ ] Create `src/utils/dom-utils.js` with tested helpers for cosmetic filtering: hide-selector stylesheet injection (`display: none !important`), debounced `MutationObserver` for late-inserted ads, collapsing empty frames/images. Selector lists live in `src/rules/` or storage, not in utils.
-- [ ] Add a real ad / tracker list as a static ruleset from a license-compatible source — `block_rules.json` holds only 3 example rules (finding 2026-12-05; needed for meaningful B-09 counts).
+- [x] Add a real ad / tracker list (option A, user 2026-12-05): EasyList + EasyPrivacy as static rulesets `easylist`, `easyprivacy` (AD-11); 13,131 static rules; user rules above list priorities (AD-05).
+- [x] Repository licence: `LICENSE` MIT © 2026 ViTec (user 2026-12-05); list files CC BY-SA 3.0 (`THIRD_PARTY_NOTICES.md`).
+- [ ] **Manual check** (Chrome / Edge): ad-heavy site → badge and *Blocked on this page* count ads; allowlisted site → 0 and the site works; toggle OFF → nothing blocked; `npm run rules:update` runs after installing the devDependency.
 - [ ] Test against *AdBlock Tester* and *Can You Block It*; refine `src/content/content.js` (zero `innerHTML`, prefixed CSS classes).
 
 ---

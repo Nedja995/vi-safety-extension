@@ -61,6 +61,16 @@
         "id": "block_rules",
         "enabled": true,
         "path": "rules/block_rules.json"
+      },
+      {
+        "id": "easylist",
+        "enabled": true,
+        "path": "rules/easylist.json"
+      },
+      {
+        "id": "easyprivacy",
+        "enabled": true,
+        "path": "rules/easyprivacy.json"
       }
     ]
   },

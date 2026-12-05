@@ -345,4 +345,4 @@ For continuous iteration use **Watch: Chrome (webpack)** task + browser extensio
 
 ## License
 
-MIT © Your Name / Your Org
+MIT © 2026 ViTec — see `LICENSE`. The bundled EasyList / EasyPrivacy rule files (`src/rules/easylist.json`, `src/rules/easyprivacy.json`) are © The EasyList authors under CC BY-SA 3.0 — see `THIRD_PARTY_NOTICES.md`.

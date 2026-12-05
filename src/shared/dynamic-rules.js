@@ -4,6 +4,7 @@
  */
 
 import { normaliseHost } from './rules.js';
+import { MAX_LIST_RULE_PRIORITY, NON_BLOCKING_RULE_ID_MIN } from './constants.js';
 
 /** Fixed dynamic rule ids — every sync replaces all dynamic rules. */
 export const USER_RULE_IDS = {
@@ -12,9 +13,12 @@ export const USER_RULE_IDS = {
   BLOCKLIST_MAIN_FRAME: 3,
 };
 
-/** Above the static ruleset (priority 1), so an allowlisted site is exempt from every rule. */
-const ALLOW_PRIORITY = 2;
-const BLOCK_PRIORITY = 1;
+/**
+ * User rules win over every static list rule (≤ `MAX_LIST_RULE_PRIORITY`): the
+ * allowlist exempts a site from every rule, the blocklist overrides list exceptions.
+ */
+const BLOCK_PRIORITY = MAX_LIST_RULE_PRIORITY + 1;
+const ALLOW_PRIORITY = BLOCK_PRIORITY * 2;
 
 /**
  * Convert a stored list to `requestDomains` (matches subdomains on a label boundary, AD-09).
@@ -76,14 +80,16 @@ export const DYNAMIC_RULESET_ID = '_dynamic';
 
 /**
  * Count blocked requests from `declarativeNetRequest.getMatchedRules` (B-09, AD-05).
- * The allowlist rule also "matches"; it allows, so it is not counted. Every static
- * rule and the other user rules block or redirect.
+ * Allowing matches are not counted: the user allowlist rule and static list rules
+ * with ids from `NON_BLOCKING_RULE_ID_MIN` (`allow`, `allowAllRequests`,
+ * `modifyHeaders`). Every other rule blocks or redirects.
  * @param {{ rule: { ruleId: number, rulesetId: string } }[]} rulesMatchedInfo
  * @returns {number}
  */
 export function countBlockedRequests(rulesMatchedInfo) {
-  return rulesMatchedInfo.filter(
-    ({ rule }) =>
-      !(rule.rulesetId === DYNAMIC_RULESET_ID && rule.ruleId === USER_RULE_IDS.ALLOWLIST)
+  return rulesMatchedInfo.filter(({ rule }) =>
+    rule.rulesetId === DYNAMIC_RULESET_ID
+      ? rule.ruleId !== USER_RULE_IDS.ALLOWLIST
+      : rule.ruleId < NON_BLOCKING_RULE_ID_MIN
   ).length;
 }

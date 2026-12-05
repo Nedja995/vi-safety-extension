@@ -20,6 +20,7 @@
   - Lint: `npm run lint`
   - Build: `npm run build:all` (one target: `npm run build:chrome`)
   - Firefox run: `npm run fx:run` (`web-ext run`)
+  - Update the EasyList / EasyPrivacy rulesets: `npm run rules:update` (AD-11)
 
 ---
 
@@ -29,7 +30,7 @@ Never invent new top-level architectures — respect these module boundaries. Ne
 
 ```text
 vi-safety-extension/
-├── scripts/                 # build.js, generate-icons.js, package.js
+├── scripts/                 # build.js, build-rules.js, generate-icons.js, package.js
 ├── src/
 │   ├── background/          # service-worker.js (MV3) + background.firefox.js (MV2)
 │   ├── blockpage/           # blockpage.{html,css,js} — MV3 block page, DNR redirect target (AD-10)
@@ -37,7 +38,7 @@ vi-safety-extension/
 │   ├── manifest/            # manifest.{chrome,edge,firefox,safari}.json
 │   ├── options/             # options.{html,css,js}
 │   ├── popup/               # popup.{html,css,js} (360px)
-│   ├── rules/               # block_rules.json (MV3 declarativeNetRequest rules)
+│   ├── rules/               # block_rules.json + generated easylist.json, easyprivacy.json (MV3 static rulesets, AD-11)
 │   ├── shared/              # browser-polyfill.js, constants.js, dynamic-rules.js, rules.js, storage.js
 │   ├── utils/               # planned (v0.3.2): dom-utils.js — DOM helpers for cosmetic filtering
 │   ├── assets/icons/        # icon.svg + generated icon-{16,32,48,128}.png
@@ -72,6 +73,7 @@ vi-safety-extension/
 | AD-08 | Node.js Toolchain Baseline | `package.json`, `.github/workflows/` |
 | AD-09 | Host Matching Semantics (Allowlist / Blocklist) | `src/shared/rules.js` and every list operation |
 | AD-10 | Extension Block Page (MV3) | `src/blockpage/`, manifests `web_accessible_resources`, `webpack.config.js` |
+| AD-11 | Third-Party Filter Lists & Licensing | `scripts/build-rules.js`, `src/rules/`, `LICENSE`, `THIRD_PARTY_NOTICES.md` |
 
 ---
 
@@ -122,3 +124,4 @@ Format: `- <imperative rule> — <root cause> (YYYY-MM-DD)`. Add a line whenever
 - No obfuscation of shipped code — Chrome Web Store and Firefox AMO reject it; minification only (2026-12-04).
 - No credentials in the git remote URL (`https://<token>@github.com/...`) — a token was exposed this way (2026-12-04).
 - No speculative helpers — write a helper together with the feature and test that use it; the scaffold's `dom-utils.js` held 4 unused functions and alone failed the coverage gate (2026-12-04).
+- Give the user's DNR rules a priority above every list rule — EasyList uses priorities 1000–2010, so an allowlist at priority 2 would lose to list rules (2026-12-05).

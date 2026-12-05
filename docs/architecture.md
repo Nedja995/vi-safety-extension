@@ -58,7 +58,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 ## AD-05: Browser-Native Network & Overlay Blocking
 
 * **Decision:** Enforce blocking using each browser generation's native mechanism:
-  * **Chrome, Edge & Safari (MV3):** Static `declarativeNetRequest` rules (`src/rules/block_rules.json`) + runtime `updateDynamicRules` for user allowlist/blocklist changes.
+  * **Chrome, Edge & Safari (MV3):** Static `declarativeNetRequest` rulesets (`src/rules/block_rules.json`, EasyList / EasyPrivacy — AD-11) + runtime `updateDynamicRules` for user allowlist/blocklist changes.
   * **Firefox (MV2):** Persistent background page (`src/background/background.firefox.js`) using `webRequest.onBeforeRequest` (`{ blocking }`) evaluated against storage-backed lists.
   * **Block Overlay:** Injected by `src/content/content.js` at `document_start` when *"Show block warning page"* is enabled.
 * **MV3 user-list rule set (decided 2026-12-05, user — option A):** the background keeps the dynamic rules in sync with storage on install, update and every list / setting change, and removes them when the master toggle is OFF:
@@ -66,6 +66,8 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   2. Blocklist domains (`requestDomains`) → `block` for every resource type except `main_frame`.
   3. Blocklist `main_frame`: *"Show block warning page"* ON → `redirect` (`regexSubstitution`, original URL in the fragment) to the extension block page (AD-10); OFF → `block` (browser error page).
   * Matching: `requestDomains` covers subdomains on a label boundary, consistent with AD-09.
+  * Priorities: allowlist 20,000, blocklist 10,000 — above every static list rule (`MAX_LIST_RULE_PRIORITY` 9,999 in `src/shared/constants.js`, enforced by `scripts/build-rules.js`), so the user's lists win over list rules and list exceptions.
+  * *(Changed 2026-12-05: allowlist 2 / blocklist 1 → 20,000 / 10,000. Reason: EasyList rules use priorities 1000–2010 and would override the user's allowlist (AD-11).)*
 * **Block counter (decided 2026-12-05, user):** counts ads / trackers per page, not blocked or allowed pages. MV3: toolbar badge via `declarativeNetRequest.setExtensionActionOptions({ displayActionCountAsBadgeText: true })`; the popup shows *Blocked on this page* from `getMatchedRules({ tabId })` (granted by `activeTab` on the toolbar click; no `declarativeNetRequestFeedback`). No lifetime total.
 * **Status:** Partial.
   * Implemented: Firefox `webRequest` blocking (`main_frame` only); MV3 static rules (3 example rules), switched with the master toggle (B-08, 2026-12-05); content-script overlay for blocklisted hosts. On both paths the allowlist wins over the blocklist, and adding a host to one list removes it from the other (B-01, B-07 fixed 2026-12-05).
@@ -73,7 +75,8 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * Implemented (2026-12-05): the *"Show block warning page"* setting — MV3 rule 3 (redirect / `block`); the content-script overlay shows only when it is ON (`GET_STATE` → `showWarnings`, `shouldShowOverlay`). On Firefox it affects only the overlay; `webRequest` still cancels the page (B-12).
   * Implemented (2026-12-05): the block counter (B-09) — `setExtensionActionOptions` on install / update; the popup counts the current tab's matches with `countBlockedRequests` (`src/shared/dynamic-rules.js`), which skips allowlist (`_dynamic` rule 1) matches; ruleset ids verified in headless Chrome. Firefox keeps the stored lifetime count (`vi_block_count`).
   * Not implemented: category toggles are saved but never used for blocking (moved to v0.5.0, user decision 2026-12-05).
-  * Known gap: `block_rules.json` holds 3 example rules, no real ad / tracker list (`TODO.md` v0.3.2); Firefox applies no ad / tracker rules at all (`TODO.md` v0.4.1).
+  * Implemented (2026-12-05): EasyList / EasyPrivacy static rulesets (AD-11), switched with the master toggle; verified in headless Chrome (ad / tracker requests blocked, allowlist wins, toggle OFF disables all three rulesets).
+  * Known gap: Firefox applies no ad / tracker rules at all (`TODO.md` v0.4.1).
 
 ---
 
@@ -136,3 +139,13 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * **Reload:** F5 reloads the page itself, not the site — on load the page reads the settings and returns to the original URL when the site would no longer be redirected (same decision as the overlay, `shouldShowOverlay`); it stays when the settings cannot be read, so a still-present redirect rule cannot loop (user report 2026-12-05).
   * Firefox: the same page is the intended B-12 fix (`TODO.md` v0.4.1).
 * **Status:** Implemented (2026-12-05): the page, `parseBlockedUrl` (unit-tested), webpack entry for MV3 targets only, `web_accessible_resources` in the Chrome / Edge / Safari manifests, the redirect to it (AD-05 rule 3) — verified end-to-end in headless Chrome. Safari support of `regexSubstitution`: `TODO.md` v0.4.1.
+
+---
+
+## AD-11: Third-Party Filter Lists & Licensing
+
+* **Decision (2026-12-05, user — option A):** ads and trackers are blocked on MV3 by EasyList and EasyPrivacy, converted to `declarativeNetRequest` static rulesets.
+  * **Conversion:** `scripts/build-rules.js` (`npm run rules:update`, development time only) downloads the compiled lists from the EasyList GitHub Pages branch and converts them with `createConverter` from `@eyeo/webext-ad-filtering-solution` (GPL-3.0, devDependency, not shipped). Regex filters are dropped (no native RE2 check); plain `||domain^` filters are merged into `requestDomains` rules; blocking rules get ids from 1, non-blocking ones (`allow`, `allowAllRequests`, `modifyHeaders`) from `NON_BLOCKING_RULE_ID_MIN` (B-09 counter); rule priorities must stay ≤ `MAX_LIST_RULE_PRIORITY` (AD-05); the build fails above 30,000 static rules (Chrome's guaranteed minimum).
+  * **Output:** `src/rules/easylist.json`, `src/rules/easyprivacy.json` — committed, one rule per line, excluded from Prettier (`.prettierignore`); rulesets `easylist`, `easyprivacy` in the Chrome / Edge / Safari manifests; ids in `STATIC_RULESET_IDS`.
+  * **Licensing:** own code MIT (`LICENSE`, © 2026 ViTec); the list files are adaptations of EasyList / EasyPrivacy under CC BY-SA 3.0 with attribution (`THIRD_PARTY_NOTICES.md`, `README.md` → License). Not legal advice — confirm before a commercial release.
+* **Status:** Implemented (2026-12-05): 3,776 + 9,352 rules (lists version 202612051218), 13,131 static rules in total; verified in headless Chrome. The devDependency must be installed before `npm run rules:update` (`docs/session_handoff.md` §4).

@@ -17,8 +17,18 @@ export const STORAGE_KEYS = {
   THEME: 'vi_theme',
 };
 
-/** MV3 static ruleset id — must match `declarative_net_request.rule_resources[].id` in the MV3 manifests. */
-export const STATIC_RULESET_ID = 'block_rules';
+/** MV3 static ruleset ids — must match `declarative_net_request.rule_resources[].id` in the MV3 manifests. */
+export const STATIC_RULESET_IDS = ['block_rules', 'easylist', 'easyprivacy'];
+
+/**
+ * Generated list rulesets (`scripts/build-rules.js`): rules that do not block
+ * (`allow`, `allowAllRequests`, `modifyHeaders`) get ids from here up, so the
+ * block counter can skip them (B-09).
+ */
+export const NON_BLOCKING_RULE_ID_MIN = 1_000_000;
+
+/** Highest priority a generated list rule may have — the user's rules sit above it (AD-05). */
+export const MAX_LIST_RULE_PRIORITY = 9_999;
 
 /** Category IDs for content filtering. */
 export const CATEGORIES = {
