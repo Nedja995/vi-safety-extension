@@ -61,6 +61,6 @@
   },
 
   "web_accessible_resources": [
-    { "resources": ["assets/*", "blockpage/blockpage.html"], "matches": ["<all_urls>"] }
+    { "resources": ["assets/*", "blockpage/blockpage.html", "rules/redirect/*"], "matches": ["<all_urls>"] }
   ]
 }

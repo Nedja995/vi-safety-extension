@@ -9,6 +9,7 @@ import {
   assertListPriorities,
   parseCosmeticFilters,
   removeChromeOnlyResourceTypes,
+  packageDataRedirects,
 } from '../../scripts/build-rules.js';
 import { MAX_LIST_RULE_PRIORITY, NON_BLOCKING_RULE_ID_MIN } from '../../src/shared/constants.js';
 import { readFileSync } from 'fs';
@@ -157,6 +158,45 @@ describe('removeChromeOnlyResourceTypes (B-15)', () => {
   });
 });
 
+describe('packageDataRedirects (B-17)', () => {
+  const redirect = (url) => ({
+    priority: 1000,
+    condition: {},
+    action: { type: 'redirect', redirect: { url } },
+  });
+
+  test('base64 data: target → packaged file, rule uses extensionPath', () => {
+    const { rules, files } = packageDataRedirects([redirect('data:video/mp4;base64,AAEC')]);
+    const [[name, bytes]] = [...files];
+    expect(name).toMatch(/^[0-9a-f]{12}\.mp4$/);
+    expect([...bytes]).toEqual([0, 1, 2]);
+    expect(rules[0].action.redirect).toEqual({ extensionPath: `/rules/redirect/${name}` });
+  });
+  test('plain data: target (empty script) → empty .js file', () => {
+    const { files } = packageDataRedirects([redirect('data:application/javascript,')]);
+    const [[name, bytes]] = [...files];
+    expect(name.endsWith('.js')).toBe(true);
+    expect(bytes.length).toBe(0);
+  });
+  test('equal targets share one file', () => {
+    const { files } = packageDataRedirects([
+      redirect('data:video/mp4;base64,AAEC'),
+      redirect('data:video/mp4;base64,AAEC'),
+    ]);
+    expect(files.size).toBe(1);
+  });
+  test('other rules and http redirects are unchanged', () => {
+    const http = redirect('https://example.com/x.js');
+    const blockRule = block({ urlFilter: 'ad' });
+    expect(packageDataRedirects([http, blockRule]).rules).toEqual([http, blockRule]);
+  });
+  test('an unknown MIME type fails the update', () => {
+    expect(() => packageDataRedirects([redirect('data:image/gif;base64,R0lG')])).toThrow(
+      'image/gif'
+    );
+  });
+});
+
 describe('generated rulesets (src/rules)', () => {
   /** Read a generated ruleset from the repository. */
   const ruleset = (name) =>
@@ -170,6 +210,16 @@ describe('generated rulesets (src/rules)', () => {
         [...(condition.resourceTypes ?? []), ...(condition.excludedResourceTypes ?? [])].some((t) =>
           chromeOnly.includes(t)
         )
+      );
+      expect(offending).toEqual([]);
+    }
+  });
+
+  // B-17 (fixed 2026-12-05): Firefox refused a redirect to a `data:` URL and dropped the rule.
+  test('B-17: no rule redirects to a data: URL', () => {
+    for (const name of ['easylist', 'easyprivacy', 'block_rules']) {
+      const offending = ruleset(name).filter(({ action }) =>
+        action.redirect?.url?.startsWith('data:')
       );
       expect(offending).toEqual([]);
     }

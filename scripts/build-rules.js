@@ -7,14 +7,18 @@
  * extension build only copies them.
  */
 
+import { createHash } from 'crypto';
 import { createRequire } from 'module';
-import { readFile, writeFile } from 'fs/promises';
+import { mkdir, readFile, writeFile } from 'fs/promises';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { MAX_LIST_RULE_PRIORITY, NON_BLOCKING_RULE_ID_MIN } from '../src/shared/constants.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RULES_DIR = path.join(ROOT, 'src', 'rules');
+
+/** Packaged redirect targets (B-17) — inside `src/rules`, so webpack copies them; web-accessible in every manifest. */
+export const REDIRECT_DIR = 'rules/redirect';
 
 /** Compiled lists, published by the EasyList authors on GitHub Pages. */
 const LISTS = [
@@ -92,6 +96,51 @@ export function removeChromeOnlyResourceTypes(rules) {
     }
     return [{ ...rule, condition }];
   });
+}
+
+/** File extension per `data:` MIME type of a list redirect; an unknown type fails the update. */
+const REDIRECT_FILE_EXTENSIONS = { 'video/mp4': 'mp4', 'application/javascript': 'js' };
+
+/**
+ * Decode a `data:` URL.
+ * @param {string} url
+ * @returns {{ mimeType: string, bytes: Buffer }}
+ */
+function decodeDataUrl(url) {
+  const match = /^data:([^;,]*)((?:;[^;,]*)*),(.*)$/s.exec(url);
+  if (!match) throw new Error(`Invalid data: URL ${url.slice(0, 40)}`);
+  const [, mimeType, params, data] = match;
+  const isBase64 = params.split(';').includes('base64');
+  return {
+    mimeType,
+    bytes: isBase64 ? Buffer.from(data, 'base64') : Buffer.from(decodeURIComponent(data)),
+  };
+}
+
+/**
+ * Move `data:` redirect targets into packaged files (B-17): Firefox refuses a redirect
+ * to a `data:` URL. Each rule gets `extensionPath` to a file named by its content hash,
+ * so equal targets share one file.
+ * @param {object[]} rules
+ * @returns {{ rules: object[], files: Map<string, Buffer> }} `files`: file name → content
+ * @throws {Error} for a MIME type without a known file extension
+ */
+export function packageDataRedirects(rules) {
+  const files = new Map();
+  const packaged = rules.map((rule) => {
+    const url = rule.action.redirect?.url;
+    if (!url?.startsWith('data:')) return rule;
+    const { mimeType, bytes } = decodeDataUrl(url);
+    const extension = REDIRECT_FILE_EXTENSIONS[mimeType];
+    if (!extension) throw new Error(`No file extension for redirect type "${mimeType}"`);
+    const name = `${createHash('sha256').update(bytes).digest('hex').slice(0, 12)}.${extension}`;
+    files.set(name, bytes);
+    return {
+      ...rule,
+      action: { ...rule.action, redirect: { extensionPath: `/${REDIRECT_DIR}/${name}` } },
+    };
+  });
+  return { rules: packaged, files };
 }
 
 /**
@@ -226,7 +275,14 @@ async function main() {
     listTexts.push(text);
     const version = /^! Version: (.+)$/m.exec(text)?.[1] ?? 'unknown';
     const converted = await convertList(text, convert);
-    const rules = assignRuleIds(mergeDomainRules(removeChromeOnlyResourceTypes(converted)));
+    const { rules: packaged, files } = packageDataRedirects(
+      removeChromeOnlyResourceTypes(converted)
+    );
+    const rules = assignRuleIds(mergeDomainRules(packaged));
+    await mkdir(path.join(ROOT, 'src', REDIRECT_DIR), { recursive: true });
+    for (const [name, bytes] of files) {
+      await writeFile(path.join(ROOT, 'src', REDIRECT_DIR, name), bytes);
+    }
     assertListPriorities(rules);
     total += rules.length;
     // One rule per line keeps list updates reviewable in git diffs.

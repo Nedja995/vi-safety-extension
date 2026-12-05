@@ -9217,7 +9217,7 @@
 {"id":8470,"priority":1000,"action":{"type":"block"},"condition":{"domainType":"thirdParty","resourceTypes":["script","sub_frame"],"requestDomains":["js.trendmd.com"]}},
 {"id":8471,"priority":1000,"action":{"type":"block"},"condition":{"domainType":"thirdParty","resourceTypes":["sub_frame"],"requestDomains":["popup.laybuy.com"]}},
 {"id":8472,"priority":1000,"action":{"type":"block"},"condition":{"domainType":"thirdParty","excludedInitiatorDomains":["0.0.0.0","127.0.0.1","[::1]","[::]","local","localhost"],"requestDomains":["0.0.0.0"]}},
-{"id":8473,"priority":2000,"action":{"type":"redirect","redirect":{"url":"data:application/javascript,"}},"condition":{"initiatorDomains":["voici.fr"],"requestDomains":["d1z2jf7jlzjs58.cloudfront.net"]}},
+{"id":8473,"priority":2000,"action":{"type":"redirect","redirect":{"extensionPath":"/rules/redirect/e3b0c44298fc.js"}},"condition":{"initiatorDomains":["voici.fr"],"requestDomains":["d1z2jf7jlzjs58.cloudfront.net"]}},
 {"id":8474,"priority":1000,"action":{"type":"block"},"condition":{"domainType":"thirdParty","excludedInitiatorDomains":["sprueche-zitate.net.ip"],"requestDomains":["78.46.19.203"]}},
 {"id":8475,"priority":1000,"action":{"type":"block"},"condition":{"resourceTypes":["other","csp_report","script","image","stylesheet","object","websocket","ping","xmlhttprequest","media","font"],"requestDomains":["export.newscube.de"]}},
 {"id":8476,"priority":2000,"action":{"type":"block"},"condition":{"resourceTypes":["script"],"initiatorDomains":["gentside.com"],"requestDomains":["cloudfront.net"]}},

@@ -39,7 +39,7 @@ vi-safety-extension/
 │   ├── manifest/            # manifest.{chrome,edge,firefox,safari}.json
 │   ├── options/             # options.{html,css,js}
 │   ├── popup/               # popup.{html,css,js} (360px)
-│   ├── rules/               # block_rules.json + generated easylist.json, easyprivacy.json (MV3 static rulesets, AD-11), cosmetic.json (AD-12)
+│   ├── rules/               # block_rules.json + generated easylist.json, easyprivacy.json (static rulesets, AD-11), redirect/ (packaged redirect targets, B-17), cosmetic.json (AD-12)
 │   ├── shared/              # browser-polyfill.js, constants.js, cosmetic.js, dynamic-rules.js, request-counter.js, rules.js, storage.js
 │   ├── utils/               # empty — DOM helpers arrive with the feature that needs them (AD-02)
 │   ├── assets/icons/        # icon.svg + generated icon-{16,32,48,128}.png

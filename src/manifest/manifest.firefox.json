@@ -68,5 +68,5 @@
     ]
   },
 
-  "web_accessible_resources": ["assets/*", "blockpage/blockpage.html"]
+  "web_accessible_resources": ["assets/*", "blockpage/blockpage.html", "rules/redirect/*"]
 }

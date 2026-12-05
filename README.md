@@ -74,6 +74,7 @@ vi-safety-extension/
 │   │   ├── block_rules.json        # Own declarativeNetRequest static rules (examples)
 │   │   ├── easylist.json           # Generated — EasyList (ads), CC BY-SA 3.0
 │   │   ├── easyprivacy.json        # Generated — EasyPrivacy (trackers), CC BY-SA 3.0
+│   │   ├── redirect/               # Generated — packaged redirect targets (empty MP4 / script, B-17)
 │   │   └── cosmetic.json           # Generated — element-hiding selectors, CC BY-SA 3.0
 │   ├── _locales/en/messages.json   # i18n strings (single source, copied to dist)
 │   └── assets/icons/
