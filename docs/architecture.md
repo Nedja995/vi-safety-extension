@@ -1,8 +1,10 @@
 # Architecture Decision Records (ADR) — Vi-Safety Extension
 
-This document defines permanent architectural boundaries and constraints for **vi-safety-extension**. All contributors and AI assistants must follow these rules.
+Permanent boundaries and technical decisions for **vi-safety-extension**. Contributors and AI assistants follow every ADR even where existing code does not comply yet — the **Status** line says how far the code is.
 
-Each ADR carries a **Status** line: *Implemented*, *Partial* (what is missing is named) or *Not implemented*. A decision is a rule for new code even where the current code does not meet it yet. A changed decision is recorded as `old → new, date, reason`.
+- **Status legend:** `Implemented` | `Partial (<what is missing>)` | `Not implemented`. Status lines are the single record of known gaps (documented or intended, not implemented — never "verify" these).
+- **Change format:** `*(Changed YYYY-MM-DD: old → new. Reason: …)*` — never silently overwrite a past decision.
+- Keep each ADR short: invariants, not tutorials. Measured numbers (tests, coverage) live only in `docs/session_handoff.md` §2. Add new ADRs at the end and to the index in `AGENTS.md` §2.
 
 ---
 
@@ -16,6 +18,7 @@ Each ADR carries a **Status** line: *Implemented*, *Partial* (what is missing is
 * *(Changed 2026-12-04: "Dual-build — plain copy (`build:<target>`) + webpack bundle (`build:webpack`)" → "webpack build per target". Reason: in the original scaffold `build.js` ran the plain copy and then webpack, whose `output.clean: true` deleted the plain-copy output, so dual-build never existed; commit `be27e7e` made this explicit.)*
 * *(Changed 2026-12-04: plain-copy fallback kept in `build.js` as unsupported → removed. Reason: unreachable while `webpack.config.js` exists, and not a working build — content scripts use ESM `import`, `src/utils/` was not copied.)*
 * *(Changed 2026-12-04: locale source root `_locales/` → `src/_locales/`; the identical root copy was removed. Reason: one source, matching the documented layout.)*
+* *(Changed 2026-12-04: root `icons/` and `assets/` → removed; all build inputs under `src/`. Reason: referenced by nothing. A root `public/` folder for files copied as-is is an open decision, `TODO.md` v0.4.3.)*
 
 ---
 
@@ -35,7 +38,7 @@ Each ADR carries a **Status** line: *Implemented*, *Partial* (what is missing is
 
 * **Decision:** Treat `src/background/service-worker.js` (Chrome, Edge, Safari) as completely ephemeral.
 * **Rationale:** Manifest V3 service workers terminate after ~30 seconds of inactivity. No critical state may live exclusively in global variables. Active categories, allowlists, and blocklists must hydrate from `src/shared/storage.js` on startup and event wakeups. All listeners must be registered synchronously at the top level.
-* **Status:** Implemented — listeners are top-level and every message re-reads settings via `getSettings()`. Wake-up after idle termination not yet verified (`TODO.md` v0.2.3).
+* **Status:** Implemented — listeners are top-level and every message re-reads settings via `getSettings()`. Wake-up after idle termination verified manually 2026-12-05 (service worker stopped → popup state and overlay still correct; `CHANGELOG.md` [0.2.3]).
 
 ---
 
@@ -84,7 +87,7 @@ Each ADR carries a **Status** line: *Implemented*, *Partial* (what is missing is
   * Browser APIs must be mocked in tests—no live network requests.
   * Logic that decides something (list updates, overlay yes/no) lives in `src/shared/` as pure functions so it can be tested; content/background scripts only call it. Code that needs a real DOM (overlay attach) is verified manually and the check is listed in `TODO.md` — Jest runs in Node without a DOM.
   * A module that reads a global at load time (`storage.js` → `chrome.storage`) is loaded with `await import(...)` after the mock is set up — static ESM imports are hoisted above the test body.
-* **Status:** Implemented for `src/shared/`: `rules.js` and `storage.js` tested (29 tests, none `test.failing` — B-03 fixed); coverage threshold met (89 % lines, 81 % branches, 93 % functions on 2026-12-05). `jest.config.js` still lists `src/utils/` for coverage — new `dom-utils.js` code must arrive with tests.
+* **Status:** Implemented for `src/shared/`: `rules.js` and `storage.js` tested, no `test.failing` left; coverage threshold met (measured numbers: `docs/session_handoff.md` §2). `jest.config.js` still lists `src/utils/` for coverage — new `dom-utils.js` code must arrive with tests.
 * *(Changed 2026-12-04: "a failing Jest test before the fix" → `test.failing()` with a bug ID and register entry. Reason: a plain failing test turns the suite red until the fix; `test.failing` keeps it green and still forces marker removal.)*
 
 ---
@@ -112,4 +115,4 @@ Each ADR carries a **Status** line: *Implemented*, *Partial* (what is missing is
   * **Dedupe:** adding a host already covered by a listed parent is a no-op (B-02, known issue: "Saved ✓" is misleading).
   * **Legacy entries:** raw invalid entries stored before B-03 stay in storage, never match, and are removed by exact string with ✕ in Options.
 * **Scope:** user lists only. MV3 static `declarativeNetRequest` rules (`block_rules.json`) follow DNR `urlFilter` semantics, not these rules; MV3 network-level enforcement of user lists is not implemented (AD-05).
-* **Status:** Implemented and unit-tested (`tests/unit/rules.test.js`); manual results 2026-12-04 in `TODO.md` → v0.2.2.
+* **Status:** Implemented and unit-tested (`tests/unit/rules.test.js`); manual results 2026-12-04/05 in `CHANGELOG.md` [0.2.2].

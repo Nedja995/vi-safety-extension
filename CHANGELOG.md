@@ -5,7 +5,7 @@ All notable changes to **vi-safety-extension** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
-> **Structure:** grouped by the same milestones as `TODO.md` (`## v0.2.0 — …`), newest-first. Each sub-version is `### [x.y.z] - YYYY-MM-DD — Title`; work not yet committed sits under `### [Unreleased] — vx.y.z …` in its milestone.
+> **Structure:** grouped by the same milestones as `TODO.md` (`## v0.2.0 — …`), newest-first. Each sub-version is `### [x.y.z] - YYYY-MM-DD — Title`; work not yet committed sits under `### [Unreleased] — vx.y.z …` in its milestone. Closed bugs keep their ID and full register row in the **Closed Bugs Register** at the end. Not loaded in routine AI chats.
 
 ---
 
@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 #### Added
 
 - `TODO.md`: B-14 registered.
+
+#### Docs
+
+- AI docs restructured to the ai-project-blueprint layout (one fact = one owner): `AGENTS.md` (ADR index, platform constraints, doc ownership table), `docs/session_handoff.md` (pointer, ≤ 120 lines), `docs/dev_ai.md`; Known Gaps → ADR Status lines + `TODO.md`; settled decisions → ADR change notes / `AGENTS.md` / Do-Not-Raise; closed bugs B-01, B-03, B-04, B-06, B-07, B-10, B-11, B-13 → Closed Bugs Register below.
+- `docs/architecture.md`: AD-03 Status (wake-up verified in v0.2.3), AD-07 Status (numbers only in the handoff), AD-09 manual-results pointer, AD-01 note for removed root `icons/` / `assets/`.
+- New tool pointers and checks: `CLAUDE.md` / `GEMINI.md` `@` imports, `.cursor/rules/core.mdc`, `.github/copilot-instructions.md`, `.githooks/pre-commit` (CRLF guard), `.github/workflows/check-line-endings.yml`, `.github/dependabot.yml`.
 
 ### [0.2.3] - 2026-12-05 — MV3 Service Worker Wakeup, Storage & Fail-Open
 
@@ -127,3 +133,20 @@ Live MVP verification of host blocking, Popup UI, Options/Settings UI, and persi
 #### Fixed
 
 - Lint errors; `test` script runs through `cross-env` (`541bb7e`).
+
+---
+
+## Closed Bugs Register
+
+Rows moved unchanged from `TODO.md` → Open Bugs Register when closed.
+
+| ID | Description | Module | Target | Guarding Test |
+| :--- | :--- | :--- | :--- | :--- |
+| B-01 | A host can end up in **both** lists: popup **Block** (`BLOCK_SITE`) does not remove it from the allowlist, and Options **Add** to one list never removes it from the other. Then Chrome/Edge block it (overlay ignores the allowlist, B-07) while Firefox allows it (allowlist checked first) — inconsistent results across browsers — **reproduced manually 2026-12-04/05** (popup Allow → Block; Firefox tests) | `src/background/` (both), `src/options/options.js` | ✅ fixed 2026-12-05 | `blockHost` B-01 (`test`); manual re-test **passed** on Chrome/Edge 2026-12-05 |
+| B-03 | `normaliseHost` returns raw input when URL parsing fails (`"exa mple.com"`), trailing dot kept (**reproduced manually 2026-12-04**: `testsite.studio.` not blocked); `options.js` renders entries via unescaped `innerHTML` | `src/shared/rules.js`, `src/options/`, `src/popup/`, `src/background/` (both) | ✅ fixed 2026-12-05 | 7 × B-03 in `rules.test.js` (`test`); manual re-test **passed** on Chrome/Edge 2026-12-05 |
+| B-04 | `GET_STATE` treats non-web tabs as sites: on `chrome://extensions` `normaliseHost` returns `extensions`, and the popup offers Allow/Block for it — needs an http/https check in `src/shared/rules.js` | `src/shared/rules.js`, `src/background/` | **Won't fix** (user decision 2026-12-04) — do not re-raise | — |
+| B-06 | Overlay can silently fail to attach: at `document_start` `document.body` may not exist yet, and `document.body?.prepend(overlay)` then does nothing (page stays visible, scrolling disabled). **Reproduced manually 2026-12-04**: `google.com` homepage blocked only on every 3rd–5th refresh (timing race); also explains test 5 and Google Maps. Fix: attach to `document.documentElement` or wait for `<body>` (`DOMContentLoaded` / `MutationObserver`) | `src/content/content.js` | ✅ fixed 2026-12-05 | manual (no DOM in Jest): Google homepage blocked on every refresh — **passed** on Chrome/Edge 2026-12-05 |
+| B-07 | MV3 overlay ignores the allowlist: `content.js` shows the overlay when `isBlocked`, without checking `isAllowed` — a host in both lists is blocked (Options adds to the allowlist without removing from the blocklist) — **reproduced manually 2026-12-04** (test 7) | `src/content/content.js` | ✅ fixed 2026-12-05 | `shouldShowOverlay` B-07 (`test`); manual re-test **passed** on Chrome/Edge 2026-12-05 |
+| B-10 | `npm run fx:run` failed: `web-ext-config.mjs` had `artifactsDir` under `build` (web-ext 8.10 accepts it only top-level → "unknown option") and forced Firefox Developer Edition | `web-ext-config.mjs` | ✅ fixed 2026-12-04 (`artifactsDir` top-level, default Firefox) | `npx web-ext build` succeeds |
+| B-11 | Overlay **Allow This Site** on `testsite.studio`: page reloads and stays blocked (works on `adblock.turtlecute.org`) — **reproduced manually 2026-12-04**, cause unknown: check Options lists right after the click and the service-worker console. Suspects: storage write going to `storage.local` after a `sync` quota/error (AD-04 gap), B-05 (wrong tab host) | `src/content/`, `src/shared/storage.js` | ✅ closed 2026-12-05 — not reproducible after the B-01 fix (likely cause: host in both lists, overlay ignored the allowlist — B-01/B-07); re-test **passed** on Chrome/Edge | — |
+| B-13 | Silent `storage.local` fallback: when a `storage.sync` write throws (e.g. `QUOTA_BYTES_PER_ITEM` 8 KB → a list of ~400+ domains), `storageSet` writes to `storage.local`, but `storageGet` keeps reading `sync` — the change is lost while Options shows "Saved ✓"; the stores diverge | `src/shared/storage.js`, `src/background/` (both), `src/options/`, `src/popup/` | ✅ fixed 2026-12-05 (user decision: option A — sync only, visible error, defaults on read error) | 2 × B-13 in `storage.test.js` (`test`); manual quota check **passed** on Chrome 2026-12-05 |

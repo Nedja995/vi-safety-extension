@@ -1,0 +1,29 @@
+name: Check Line Endings
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  verify-lf:
+    name: Enforce LF Line Endings
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for CRLF line endings
+        run: |
+          # Search all Git-tracked text files (-I ignores binary files) for carriage returns (\r)
+          # Excludes Windows-specific scripts (.bat, .cmd, .ps1) if any exist
+          CRLF_FILES=$(git grep -I -l $'\r' -- ':!*.bat' ':!*.cmd' ':!*.ps1' || true)
+
+          if [ -n "$CRLF_FILES" ]; then
+            echo "::error::The following files contain CRLF line endings instead of LF:"
+            echo "$CRLF_FILES"
+            exit 1
+          fi
+
+          echo "All tracked text files use LF line endings."

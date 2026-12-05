@@ -1,24 +1,31 @@
-# AGENTS.md — Vi-Safety Cross-Browser Extension Guidelines
+# AGENTS.md — Vi-Safety Cross-Browser Extension: Engineering Rules & Context Boundaries
 
-> **Mandatory Session Start:** Read `docs/session_handoff.md` before writing code or editing files. Check `docs/architecture.md` before changing rule schemas, storage, or manifest permissions.
-
----
-
-## 1. Project Goals & Core Features
-
-Build a cross-browser content safety extension (**Chrome, Edge, Firefox, Safari**) that performs:
-
-1. **Ad, tracker & harmful content blocking:** Network request blocking (`declarativeNetRequest` on MV3; `webRequest.onBeforeRequest` on Firefox MV2) and `document_start` block overlay injection.
-2. **Configurable categories & site overrides:** Toggle categories (*Malware*, *Phishing*, *Adult*, *Gambling*, *Violence*) plus per-site Allowlist and Blocklist persisted in `storage.sync`.
-3. **Multi-browser packaging:** Webpack build per target (`npm run build:<target>`, `npm run build:all`) outputting to `dist/{chrome,edge,firefox,safari}`.
-
-> These are the project goals, not the current state. What is implemented vs. planned: ADR **Status** lines in `docs/architecture.md` and **Known Gaps** in `docs/session_handoff.md`.
+> **Boot Sequence:** Read `docs/session_handoff.md` before any action. Read the ADRs listed in §2 that cover the files you will touch (`docs/architecture.md`) before changing them — always before changing rule schemas, storage or manifest permissions.
+> **Source of truth:** the repository on disk. Copies of these docs elsewhere (Claude Project knowledge, Gems, chat uploads) may be stale.
 
 ---
 
-## 2. Exact Project Structure & Context Boundaries
+## 1. Project Identity & Stack
 
-Never invent new top-level architectures—strictly respect these existing module boundaries:
+- **Project:** `vi-safety-extension` — cross-browser content safety & blocker extension (**Chrome, Edge, Safari** MV3; **Firefox** MV2).
+- **Goals** (not the current state — what is implemented: ADR **Status** lines in `docs/architecture.md`):
+  1. **Ad, tracker & harmful content blocking:** network request blocking (`declarativeNetRequest` on MV3; `webRequest.onBeforeRequest` on Firefox MV2) and `document_start` block overlay injection.
+  2. **Configurable categories & site overrides:** toggle categories (*Malware*, *Phishing*, *Adult*, *Gambling*, *Violence*) plus per-site Allowlist and Blocklist persisted in `storage.sync`.
+  3. **Multi-browser packaging:** webpack build per target (`npm run build:<target>`, `npm run build:all`) outputting to `dist/{chrome,edge,firefox,safari}`.
+- **Stack:** Node.js ≥ 20 (22 LTS recommended), JavaScript (ES2022+ ESM), webpack (`webpack.config.js`), Jest (`--experimental-vm-modules`), ESLint (`eslint.config.js`), Prettier (`.prettierrc.json`), `web-ext` (`web-ext-config.mjs`).
+- **Shell:** Windows `cmd.exe` — always give single-line commands.
+- **Verification commands:**
+  - Test: `npm test`
+  - Coverage: `npm run test:coverage`
+  - Lint: `npm run lint`
+  - Build: `npm run build:all` (one target: `npm run build:chrome`)
+  - Firefox run: `npm run fx:run` (`web-ext run`)
+
+---
+
+## 2. Module Boundaries & ADR Index
+
+Never invent new top-level architectures — respect these module boundaries. Never add a top-level module without a new ADR.
 
 ```text
 vi-safety-extension/
@@ -38,52 +45,78 @@ vi-safety-extension/
 └── docs/                    # architecture.md, session_handoff.md, dev_ai.md
 ```
 
-* **`src/background/` (`service-worker.js` & `background.firefox.js`):**
-  * **Stateless MV3 lifecycle (`service-worker.js`):** Terminates after ~30s. Never rely on in-memory globals—hydrate from `src/shared/storage.js` on startup/events. Register all `runtime.onMessage` and `declarativeNetRequest` listeners synchronously at the top level.
-  * **Firefox MV2 (`background.firefox.js`):** Persistent background page using `webRequest.onBeforeRequest` (`{ blocking }`) checked against lists loaded from storage.
-* **`src/content/` (`content.js`, `content.css`):**
-  * Isolated world DOM access at `document_start`. Never call `tabs`, `scripting`, or `declarativeNetRequest` directly—message the background worker instead. Prefix all injected CSS/IDs.
-* **`src/shared/` (`browser-polyfill.js`, `constants.js`, `rules.js`, `storage.js`):**
-  * Core business logic, normalized rule helpers, storage wrapper, and cross-browser API shim (`chrome`→`browser` on MV3; replaced by `webextension-polyfill` in Firefox builds). Must remain 100% free of `window`/`document` DOM calls.
-* **`src/utils/` (`dom-utils.js`, planned v0.3.2):**
-  * DOM helpers (cosmetic filtering: hide-selector stylesheet injection, debounced `MutationObserver`, collapsing removed elements) for `content/`, `popup/`, and `options/` only. **Never** import it inside `background/` or `shared/`. Pure, non-DOM helpers (URL checks, list logic) belong in `src/shared/`.
+- **`src/background/`** (`service-worker.js` & `background.firefox.js`):
+  - **Stateless MV3 lifecycle (`service-worker.js`):** terminates after ~30 s. Never rely on in-memory globals — hydrate from `src/shared/storage.js` on startup/events. Register all `runtime.onMessage` and `declarativeNetRequest` listeners synchronously at the top level.
+  - **Firefox MV2 (`background.firefox.js`):** persistent background page using `webRequest.onBeforeRequest` (`{ blocking }`) checked against lists loaded from storage.
+- **`src/content/`** (`content.js`, `content.css`): isolated-world DOM access at `document_start`. Never call `tabs`, `scripting` or `declarativeNetRequest` directly — message the background worker instead. Prefix all injected CSS/IDs.
+- **`src/shared/`** (`browser-polyfill.js`, `constants.js`, `rules.js`, `storage.js`): core business logic, normalized rule helpers, storage wrapper and cross-browser API shim (`chrome`→`browser` on MV3; replaced by `webextension-polyfill` in Firefox builds). Must remain 100 % free of `window`/`document` DOM calls.
+- **`src/utils/`** (`dom-utils.js`, planned v0.3.2): DOM helpers (cosmetic filtering: hide-selector stylesheet injection, debounced `MutationObserver`, collapsing removed elements) for `content/`, `popup/` and `options/` only. **Never** import it inside `background/` or `shared/`. Pure, non-DOM helpers (URL checks, list logic) belong in `src/shared/`.
+
+### 2b. Platform Constraints
+
+- **Chrome, Edge & Safari (MV3):** use `declarativeNetRequest` static rules (`src/rules/block_rules.json`). Runtime allow/block overrides via `updateDynamicRules` are the target design (AD-05, not implemented yet).
+- **Firefox (MV2):** route promise-based WebExtensions APIs via `src/shared/browser-polyfill.js`; validate with `web-ext-config.mjs`.
+
+**ADR index** (titles only — status and details live in `docs/architecture.md`):
+
+| ADR | Title | Covers |
+| :--- | :--- | :--- |
+| AD-01 | Single-Repo, Webpack Build per Target | `scripts/`, `webpack.config.js`, `src/` layout |
+| AD-02 | Strict Execution Context Separation | `src/shared/`, `src/utils/`, `src/background/`, `src/content/` |
+| AD-03 | Stateless Service Worker Lifecycle (MV3) | `src/background/service-worker.js` |
+| AD-04 | Cross-Browser Storage & Polyfill Strategy | `src/shared/storage.js`, `src/shared/browser-polyfill.js` |
+| AD-05 | Browser-Native Network & Overlay Blocking | `src/background/`, `src/rules/`, `src/content/` |
+| AD-06 | Fail-Open Safety & Zero Telemetry | all runtime code |
+| AD-07 | Test-First Quality Gate (Jest ESM) | `tests/`, `jest.config.js` |
+| AD-08 | Node.js Toolchain Baseline | `package.json`, `.github/workflows/` |
+| AD-09 | Host Matching Semantics (Allowlist / Blocklist) | `src/shared/rules.js` and every list operation |
 
 ---
 
-## 3. Browser-Specific Constraints
+## 3. Engineering & Quality Gates
 
-* **Chrome, Edge & Safari (MV3):** Use `declarativeNetRequest` static rules (`src/rules/block_rules.json`). Runtime allow/block overrides via `updateDynamicRules` are the target design (AD-05, not implemented yet).
-* **Firefox (MV2):** Route promise-based WebExtensions APIs via `src/shared/browser-polyfill.js`; validate with `web-ext-config.mjs`.
+- **Response Format:** always state which module (`src/shared/`, `src/background/`, `src/content/`, etc.) a file belongs to, and include single-line `cmd.exe` verification commands (`npm test`, `npm run lint`, `npm run build:all`).
+- **Docs Describe Code:** docs state only behaviour present in the code. Goals and designs are marked *Planned* or `Partial` / `Not implemented` in `docs/architecture.md`. When docs and code disagree, code is the truth — report the divergence, fix the doc, never "verify" a feature without locating its implementation and running the verification commands.
+- **Test-First Bug Gate (AD-07):** a confirmed bug gets a test with the **correct** expectation marked `test.failing(...)` (Jest ≥ 28), named after its bug ID (`B-01: ...`). It passes while the bug exists; the fix makes it fail, forcing the switch to `test(...)` in the fixing commit. Register the bug in `TODO.md` → Open Bugs Register. Decision logic lives in `src/shared/` as pure functions; code that needs a real DOM gets a manual check listed in `TODO.md`.
+- **Mock external boundaries:** mock browser APIs; never make live network calls.
+- **ESM Mocking:** static `import`s are hoisted. A module that reads a global at load time (e.g. `storage.js` → `chrome.storage`) must be loaded with `await import(...)` after the mock is set up.
+- **No speculative code:** no unused helpers or placeholder stubs — a helper arrives with the feature and test that use it.
+- **No secrets** in the repo or in git remote URLs (existing exception: see handoff §4 Do-Not-Raise).
+- **Scope:** work only on the active sub-version (`TODO.md`, queue in `docs/session_handoff.md` §3). Findings outside it are reported and registered in `TODO.md`, not fixed.
+- **Decisions:** items marked `[DECISION]` get options + trade-offs + a recommendation; wait for the user before coding.
+- **Definition of Done (per sub-version):** `npm test` green, `npm run lint` without errors, `npm run build:all` succeeds, docs synced (§4), one commit per sub-version (the user commits).
 
 ---
 
-## 4. Tooling, Testing & Documentation Standards
+## 4. Doc Sync Rule (one fact = one owner)
 
-* **Stack:** Node.js ≥ 20 (22 LTS recommended), JavaScript (ES2022+ ESM), Webpack (`webpack.config.js`), Jest (`--experimental-vm-modules`), ESLint (`eslint.config.js`), Prettier (`.prettierrc.json`).
-* **Response Format:** Always state which module (`src/shared/`, `src/background/`, `src/content/`, etc.) a file belongs to, and include single-line `cmd.exe` verification commands (`npm test`, `npm run lint`, `npm run build:all`).
-* **Test-First Fixes (AD-07):** A confirmed bug gets a test with the **correct** expectation marked `test.failing(...)` (Jest ≥ 28), named after its bug ID (`B-01: ...`). It passes while the bug exists; the fix makes it fail, forcing the switch to `test(...)` in the fixing commit. Register the bug in `TODO.md` → Open Bugs Register. Mock browser APIs; never make live network calls.
-* **ESM Mocking:** Static `import`s are hoisted. A module that reads a global at load time (e.g. `storage.js` → `chrome.storage`) must be loaded with `await import(...)` after the mock is set up.
-* **Docs Discipline — every change updates the docs it affects, in the same change:**
-  * `CHANGELOG.md` — every code, config, build or docs change (under `[Unreleased]` until the sub-version is committed).
-  * `TODO.md` — tick done tasks, add found work, register bugs.
-  * `docs/architecture.md` — any new or changed decision, permission, schema or build behaviour; keep each ADR's **Status** truthful.
-  * `docs/session_handoff.md` — overwrite active state; **every line must be true today** (never append history or keep superseded briefs). Soft limit 300 lines; past ~400 move the decision log to `docs/decisions.md`. Keep **Known Gaps** and the verification baseline current.
-  * `README.md` / `AGENTS.md` — when commands, structure, requirements or rules change.
-  * A changed decision is stated explicitly: `old → new, date, reason` — never silently overwritten.
-* **Docs Describe Code:** Docs state only behaviour present in the code. Goals and designs are marked *Planned* or *Status: Not implemented*. When docs and code disagree, code is the truth — report the divergence, fix the doc, never "verify" a feature without locating its implementation.
-* **Scope:** Work only on the active sub-version in `TODO.md`. Findings outside it are reported and registered in `TODO.md`, not fixed.
-* **Definition of Done (per sub-version):** `npm test` green, `npm run lint` without errors, `npm run build:all` succeeds, docs updated per Docs Discipline, one commit per sub-version.
+Every change updates the owner of each affected fact, **in the same change** (user decision 2026-12-04). Other files reference by ID (`AD-xx`, `B-xx`) — never copy the description.
+
+| Fact | Owner | Never put it in |
+| :--- | :--- | :--- |
+| Goals, stack, commands, module boundaries, rules, Pitfalls | `AGENTS.md` | handoff, dev_ai |
+| Decisions, their **Status** (incl. known gaps), changes (`old → new, date, reason`) | `docs/architecture.md` | handoff, TODO |
+| Current focus, last measured baseline, next 1–3 IDs, blockers, do-not-raise list | `docs/session_handoff.md` (≤ 120 lines, overwrite) | history, roadmap |
+| Roadmap, active tasks, **open** bugs, `[DECISION]` items | `TODO.md` | closed bugs |
+| Completed work, closed bugs (Closed Bugs Register), release history | `CHANGELOG.md` (under `[Unreleased]` until the sub-version is committed; not loaded in AI chats) | — |
+| Human setup, VS Code tasks, Safari Xcode packaging, store submission | `README.md` (not loaded in AI chats) | — |
+
+- A changed decision is written explicitly — `*(Changed YYYY-MM-DD: old → new. Reason: …)*` — never silently overwritten.
+- Won't-fix bugs move to `CHANGELOG.md` **and** get a line in the handoff's Do-Not-Raise list.
+- **Handoff size:** every line must be true today; overwrite, never append history or keep superseded briefs; soft cap 120 lines.
+  - *(Changed 2026-12-04: max 150 lines → soft 300 lines, every line true today. Reason: user — new sessions need full current context; the real risk is stale/historical content.)*
+  - *(Changed 2026-12-05: soft 300 lines → soft 120 lines. Reason: blueprint migration — decisions, known gaps, bug plan and closed bugs now live in their owner files, so the handoff is only a pointer; user decision.)*
 
 ---
 
 ## 5. Pitfalls (lessons learned — do not repeat)
 
-One line each: rule — reason (date). Add a line whenever a mistake costs time; never delete one without the user's OK.
+Format: `- <imperative rule> — <root cause> (YYYY-MM-DD)`. Add a line whenever a mistake costs time; never delete one without the user's OK.
 
-* Load a module that reads globals at load time with `await import()` after the mock — static ESM imports are hoisted; `storage.test.js` failed on every run because of this (2026-12-04).
-* There is no plain-copy build — content scripts use ESM `import` and must be bundled by webpack; the old plain copy was always wiped by webpack `clean: true` (2026-12-04).
-* Never mark a documented feature "verified" without locating its code — `updateDynamicRules` and the warning-page toggle were documented but never implemented (2026-12-04).
-* Required build folders (`_locales`, `rules`) must fail the build when missing — `noErrorOnMissing` produced a dist that did not load (2026-12-04).
-* No obfuscation of shipped code — Chrome Web Store and Firefox AMO reject it; minification only (2026-12-04).
-* No credentials in the git remote URL (`https://<token>@github.com/...`) — a token was exposed this way (2026-12-04).
-* No speculative helpers — write a helper together with the feature and test that use it; the scaffold's `dom-utils.js` held 4 unused functions and alone failed the coverage gate (2026-12-04).
+- Load a module that reads globals at load time with `await import()` after the mock — static ESM imports are hoisted; `storage.test.js` failed on every run because of this (2026-12-04).
+- There is no plain-copy build — content scripts use ESM `import` and must be bundled by webpack; the old plain copy was always wiped by webpack `clean: true` (2026-12-04).
+- Never mark a documented feature "verified" without locating its code — `updateDynamicRules` and the warning-page toggle were documented but never implemented (2026-12-04).
+- Required build folders (`_locales`, `rules`) must fail the build when missing — `noErrorOnMissing` produced a dist that did not load (2026-12-04).
+- No obfuscation of shipped code — Chrome Web Store and Firefox AMO reject it; minification only (2026-12-04).
+- No credentials in the git remote URL (`https://<token>@github.com/...`) — a token was exposed this way (2026-12-04).
+- No speculative helpers — write a helper together with the feature and test that use it; the scaffold's `dom-utils.js` held 4 unused functions and alone failed the coverage gate (2026-12-04).

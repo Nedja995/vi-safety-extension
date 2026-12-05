@@ -1,0 +1,6 @@
+---
+description: Core engineering rules and active session state
+alwaysApply: true
+---
+
+Read `AGENTS.md` and `docs/session_handoff.md` before starting any work. Follow the module boundaries, quality gates and doc sync rule defined in `AGENTS.md`.

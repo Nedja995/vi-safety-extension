@@ -1,1 +1,2 @@
-Read AGENTS.md and docs/session_handoff.md before starting any work.
+@AGENTS.md
+@docs/session_handoff.md
