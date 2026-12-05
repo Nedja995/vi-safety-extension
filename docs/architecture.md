@@ -210,4 +210,9 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * **Quota:** remote rules share the dynamic-rule quota with the user rules (AD-05 rules 1–3); the list size is capped at build time of the list.
   * **Permissions:** a periodic update needs `alarms` — row in AD-13 with the implementation.
   * Rejected (2026-12-05): hashed domain lists (DNR needs plain domains — overlay-only blocking, reversible by dictionary); server-side lookups (hosts leave the device, breaks AD-06); release-only updates (lists days to weeks old — useless for phishing / malware).
-* **Status:** Not implemented. Open: endpoint hosting, list sources and their licences, payload format, update interval — `TODO.md` v0.5.1 `[DECISION]`.
+* **Delivery details (2026-12-05, user — options 1a, 2a, 3a, 4a):**
+  * **Endpoint:** a separate public repository `vi-safety-lists` (own `LICENSE`) published on GitHub Pages; a scheduled GitHub Actions job builds and signs the list (private key in an Actions secret). The host is covered by `<all_urls>` (AD-13).
+  * **Sources:** permissive feeds (MIT, CC0 or a commercial-use licence) plus own additions — no copyleft feeds (GPL, CC BY-SA), which would force the merged list open. Every source and its licence is listed in the list repository's notices. First categories: Malware and Phishing; Adult, Gambling and Violence later, each with a licence check.
+  * **Payload:** one file `lists.json` = `{ "payload": "<JSON text>", "signature": "<base64 ECDSA P-256 / SHA-256, IEEE P1363>" }`; the payload is `{ "version": <int>, "generatedAt": "<ISO 8601>", "categories": { "<category id>": ["<domain>", …] } }` — domains only, never DNR rules. One file, so the payload and its signature cannot come from different builds. The extension accepts only a higher `version` and builds one `block` rule (subresources) and one `main_frame` rule (block page, AD-10) per enabled category from `requestDomains`.
+  * **Interval:** `alarms` every 12 h and on startup when the stored list is older than 12 h; conditional `GET` with `If-None-Match` (the stored ETag only).
+* **Status:** Not implemented. Plan: `TODO.md` v0.5.1.

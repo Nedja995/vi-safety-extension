@@ -1,6 +1,6 @@
 # White-Label Branding — Design Notes
 
-> **Status:** *Planned* — `TODO.md` v0.8.0. Nothing here is implemented. Discussion notes from 2026-12-05; to be turned into ADR AD-14 after the first store release.
+> **Status:** *Planned* — `TODO.md` v0.8.0. Nothing here is implemented. Discussion notes from 2026-12-05; to be turned into ADR AD-15 after the first store release.
 > Supersedes the v0.4.3 `[DECISION]` "root `public/` vs. `src/`" (closed 2026-12-05: keep `src/`, AD-01).
 
 ---
@@ -57,7 +57,7 @@ src/                          # code, base locales, rules — shared by every br
 - **Licensing:** the EasyList / EasyPrivacy attribution (CC BY-SA, AD-11) ships with every brand.
 - **Tests:** the merge step (manifest + brand, locale + overrides) is pure logic in `scripts/` → unit-tested.
 
-## 6. Open questions (answer before AD-14)
+## 6. Open questions (answer before AD-15)
 
 1. Does a brand change only look and identity, or also behaviour (default categories, extra blocklists, hidden features)?
 2. Are brands published under the ViTec account or each client's own?

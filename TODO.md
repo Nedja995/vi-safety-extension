@@ -13,7 +13,13 @@
 
 ## v0.8.0 — White-Label Branding 📋 Planned (future — after the first store release)
 
-- [ ] `[DECISION]` AD-14 *White-Label Branding*: per-brand `brands/<id>/` (`brand.json`, icon, locale overrides, `theme.css`) merged by the build into the shared `src/` (user 2026-12-05: discuss after a good extension is published). Design notes and open questions: `docs/white-label.md`.
+- [ ] `[DECISION]` AD-15 *White-Label Branding*: per-brand `brands/<id>/` (`brand.json`, icon, locale overrides, `theme.css`) merged by the build into the shared `src/` (user 2026-12-05: discuss after a good extension is published). Design notes and open questions: `docs/white-label.md`.
+
+---
+
+## v0.6.0 — Free & Paid Tiers 📋 Planned (user idea 2026-12-05, "maybe", not scheduled)
+
+- [ ] `[DECISION]` Tiers: free — ad, tracker and privacy protection, Malware and Phishing; paid — Adult, Gambling, Violence lists and the user's own allow / block lists (user 2026-12-05, tentative). Open: user lists are free today (shipped) — moving them behind payment removes a feature from existing users; payment / licence check (store payments vs. own backend) needs an ADR and must send no browsing data (AD-06); a commercial product changes the source licence checks (AD-14, AD-11 "confirm before a commercial release").
 
 ---
 
@@ -34,10 +40,20 @@
 > Facts (checked 2026-12-04): Chrome Web Store and Firefox AMO forbid obfuscated code; minification is allowed (AMO: with source submission). MV3 forbids remotely hosted **code** but allows fetching **data** such as rule lists. `declarativeNetRequest` rules must be plain JSON the browser can read — anything shipped in the package is readable by anyone.
 
 - [x] `[DECISION]` Rule-list protection — decided 2026-12-05 (user): option A — curated lists outside the public repo under their own licence, delivered as signed remote data (AD-14).
-- [ ] `[DECISION]` Remote list delivery details (AD-14 open points): endpoint hosting (e.g. GitHub Releases of a separate list repo vs. own server / CDN), list sources and their licences (own curation vs. third-party feeds), payload format (domains per category vs. ready DNR rules), update interval.
-- [ ] Remote rule updates as data, not code (AD-14): fetch the signed list, verify ECDSA P-256 in the extension, store in `storage.local`, apply via `updateDynamicRules` on every target (Firefox DNR, AD-05); respect the dynamic-rule quota; `alarms` permission (AD-13 row). Plan (files, tests) written here after the delivery `[DECISION]`.
-- [ ] Category toggles (malware, phishing, …) get their domain lists as remote signed data with the rule updates above — today saved but unused (moved from v0.3.1, user decision 2026-12-05).
-- [ ] No browsing data leaves the device: the update request carries no URLs or history (AD-06, AD-14); record the endpoint and payload in AD-14 with the delivery `[DECISION]`.
+- [x] `[DECISION]` Remote list delivery details — decided 2026-12-05 (user): 1a GitHub Pages of a separate `vi-safety-lists` repo, 2a permissive sources (no copyleft), 3a signed domains-per-category envelope, 4a 12 h `alarms` + conditional GET (AD-14).
+- [ ] **Implement remote lists (AD-14)** — order:
+  1. **List repository `vi-safety-lists`** (separate repo, outside this one — user creates it on GitHub; scaffold needs folder access): ECDSA P-256 key pair (private key → Actions secret, public JWK → extension), `build` script (fetch sources, normalise, dedupe, merge own additions, sign with Node WebCrypto → `lists.json`), scheduled Pages workflow, `LICENSE` (own data licence), source notices. Sources: Phishing — PhishDestroy (MIT); Malware — URLhaus only after the user checks the abuse.ch commercial terms (commercial use may need a paid subscription), else another permissive feed.
+  2. `src/shared/constants.js`: `REMOTE_LISTS_URL`, `REMOTE_LISTS_PUBLIC_KEY` (JWK), `REMOTE_LISTS_ALARM`, `REMOTE_LISTS_PERIOD_MINUTES` (720), storage key for the local list + ETag, `REMOTE_LIST_CATEGORIES` (malware, phishing).
+  3. `src/shared/storage.js`: read / write the remote list and its ETag in `storage.local` (AD-04 change: large datasets), fail-open read.
+  4. New `src/shared/remote-lists.js` (pure, injected `fetch` / `crypto.subtle`): `verifyEnvelope`, `parsePayload` (version, ISO date, known categories, domains through `toRequestDomains`), `fetchRemoteLists` (conditional GET, `credentials: 'omit'`, no query; any failure or lower version → keep the stored list).
+  5. `src/shared/dynamic-rules.js`: `buildCategoryRules(lists, categories, options)` — fixed ids per category, priority = user blocklist, below the allowlist; redirect / plain block page like rules 2–3.
+  6. `src/background/service-worker.js`, `src/background/background.firefox.js`: top-level `alarms.onAlarm`; create the alarm on install / startup; update when stale; include category rules in the existing rule sync; resync on category toggle changes.
+  7. `src/manifest/manifest.{chrome,edge,firefox,safari}.json`: `alarms` (AD-13 row in the same change).
+- [ ] Tests: new `tests/unit/remote-lists.test.js` (key pair generated in the test: valid envelope accepted; tampered payload, wrong signature, lower version, malformed JSON, fetch error, 304 → stored list kept; invalid domains dropped; request has no query and `credentials: 'omit'`); `dynamic-rules.test.js` (category rules, toggles OFF → none, allowlist wins); `service-worker.test.js`, `background.firefox.test.js` (alarm created, update on alarm, resync on toggle).
+- [ ] Verify: `npm test`, `npm run test:coverage`, `npm run lint`, `npm run build:all`; manual (Chrome + Firefox): list fetched after install, a listed test domain shows the block page, category OFF / allowlist → loads, offline start → previous list still applied.
+- [ ] Docs: AD-14 Status, AD-04 (`storage.local` list), AD-05 (Malware / Phishing categories block), AD-13 `alarms` row, `README.md` (list repo, key rotation), `CHANGELOG.md`.
+- [ ] Category toggles: Malware and Phishing get their domain lists from the remote lists above; Adult, Gambling, Violence stay saved but unused until their sources are chosen (licence check each).
+- [ ] No browsing data leaves the device: the update request carries no URLs or history (AD-06, AD-14) — covered by the tests above.
 
 ---
 

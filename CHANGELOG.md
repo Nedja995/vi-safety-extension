@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 #### Changed
 
 - `[DECISION]` rule-list protection closed (user, option A, 2026-12-05): new AD-14 in `docs/architecture.md` (Not implemented), AD-14 row in the `AGENTS.md` ADR index; `TODO.md` v0.5.1 gained the remote list delivery `[DECISION]`.
+- Remote list delivery decided (user, 1a 2a 3a 4a, 2026-12-05): AD-14 delivery details; `TODO.md` v0.5.1 implementation plan; new v0.6.0 *Free & Paid Tiers* `[DECISION]` (tentative). White-label ADR renumbered AD-14 → AD-15 (`TODO.md` v0.8.0, `docs/white-label.md`) — AD-14 is taken.
 
 ---
 
