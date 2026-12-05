@@ -197,3 +197,17 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 
 * **Status:** Implemented (2026-12-05). Every listed permission has a caller in `src/`; checked with a code search.
 * *(Changed 2026-12-05: removed `notifications` (all targets — no `notifications` API call), `declarativeNetRequestWithHostAccess` (chrome, edge, safari — the same capabilities as `declarativeNetRequest`, which is declared, and host access comes from `host_permissions`), `activeTab` (firefox — Firefox has no `getMatchedRules`). Reason: unused permissions; store reviews flag them. User decision, option A.)*
+
+---
+
+## AD-14: Remote Rule Updates & Rule-List Protection
+
+* **Decision (2026-12-05, user — option A):** protect the *value* of curated lists, not their text. Anything shipped or fetched is readable, and obfuscation is rejected by the stores (AGENTS.md §5).
+  * **List home & licence:** curated lists (categories — Malware, Phishing, …) live outside this public MIT repository under their own data licence; `src/rules/block_rules.json` stays an example. Lists adapted from EasyList / EasyPrivacy stay CC BY-SA (AD-11).
+  * **Delivery:** signed **data**, never code (MV3). The extension fetches a versioned JSON file and a detached signature, verifies it with WebCrypto **ECDSA P-256** (public key in `src/shared/constants.js`), stores the accepted list in `storage.local` (AD-04 large datasets) and applies it with `declarativeNetRequest.updateDynamicRules` on every target (Firefox MV2 too, AD-05). Matching stays in the browser's native DNR engine.
+  * **Privacy (AD-06):** a plain `GET` with no query parameters, cookies (`credentials: 'omit'`) or browsing data; nothing about visited pages leaves the device.
+  * **Fail-open (AD-06):** a failed fetch, signature or validation keeps the last accepted list; an invalid list is never applied.
+  * **Quota:** remote rules share the dynamic-rule quota with the user rules (AD-05 rules 1–3); the list size is capped at build time of the list.
+  * **Permissions:** a periodic update needs `alarms` — row in AD-13 with the implementation.
+  * Rejected (2026-12-05): hashed domain lists (DNR needs plain domains — overlay-only blocking, reversible by dictionary); server-side lookups (hosts leave the device, breaks AD-06); release-only updates (lists days to weeks old — useless for phishing / malware).
+* **Status:** Not implemented. Open: endpoint hosting, list sources and their licences, payload format, update interval — `TODO.md` v0.5.1 `[DECISION]`.

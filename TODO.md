@@ -33,10 +33,11 @@
 
 > Facts (checked 2026-12-04): Chrome Web Store and Firefox AMO forbid obfuscated code; minification is allowed (AMO: with source submission). MV3 forbids remotely hosted **code** but allows fetching **data** such as rule lists. `declarativeNetRequest` rules must be plain JSON the browser can read — anything shipped in the package is readable by anyone.
 
-- [ ] `[DECISION]` Rule-list protection — proposal 2026-12-04: anything shipped in the package (incl. `block_rules.json`) is readable and obfuscation would get the extension rejected; protect the *value* instead — a curated list delivered as signed remote data updates (allowed under MV3), legal protection (`LICENSE`, copyright, DMCA), optionally hashed domain lists for the overlay / Firefox path. Not scheduled before v0.5.0. Decide what to protect and how: curated list as the product + fast updates; legal protection (`LICENSE`, copyright headers, DMCA); optional hashed domain lists for the overlay / Firefox path (hides casual reading only — domains can be recovered by dictionary).
-- [ ] Remote rule updates as data, not code: fetch a signed list from an own endpoint, verify the signature in the extension, store in `storage.local`, apply via `updateDynamicRules` (MV3) / storage-backed lists (Firefox); respect dynamic-rule quotas.
+- [x] `[DECISION]` Rule-list protection — decided 2026-12-05 (user): option A — curated lists outside the public repo under their own licence, delivered as signed remote data (AD-14).
+- [ ] `[DECISION]` Remote list delivery details (AD-14 open points): endpoint hosting (e.g. GitHub Releases of a separate list repo vs. own server / CDN), list sources and their licences (own curation vs. third-party feeds), payload format (domains per category vs. ready DNR rules), update interval.
+- [ ] Remote rule updates as data, not code (AD-14): fetch the signed list, verify ECDSA P-256 in the extension, store in `storage.local`, apply via `updateDynamicRules` on every target (Firefox DNR, AD-05); respect the dynamic-rule quota; `alarms` permission (AD-13 row). Plan (files, tests) written here after the delivery `[DECISION]`.
 - [ ] Category toggles (malware, phishing, …) get their domain lists as remote signed data with the rule updates above — today saved but unused (moved from v0.3.1, user decision 2026-12-05).
-- [ ] No browsing data leaves the device: the update request carries no URLs or history (AD-06); record the endpoint and payload in a new ADR.
+- [ ] No browsing data leaves the device: the update request carries no URLs or history (AD-06, AD-14); record the endpoint and payload in AD-14 with the delivery `[DECISION]`.
 
 ---
 

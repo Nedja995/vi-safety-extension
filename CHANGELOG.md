@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ---
 
+## v0.5.0 — Rule Updates, Advanced Blocking & Device Sync 🔄 In Progress
+
+### [Unreleased] — v0.5.1 Remote Rule Updates & Rule-List Protection
+
+#### Changed
+
+- `[DECISION]` rule-list protection closed (user, option A, 2026-12-05): new AD-14 in `docs/architecture.md` (Not implemented), AD-14 row in the `AGENTS.md` ADR index; `TODO.md` v0.5.1 gained the remote list delivery `[DECISION]`.
+
+---
+
 ## v0.4.0 — Cross-Browser Packaging & CI 🔄 In Progress
 
 ### [0.4.3] - 2026-12-05 — Release Metadata
