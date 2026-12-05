@@ -178,7 +178,6 @@ async function handleMessage(msg, sender) {
         isAllowed: isInList(host, settings[STORAGE_KEYS.ALLOWLIST]),
         isBlocked: isInList(host, settings[STORAGE_KEYS.BLOCKLIST]),
         showWarnings: settings[STORAGE_KEYS.SHOW_WARNINGS],
-        blockCount: settings[STORAGE_KEYS.BLOCK_COUNT],
         pageBlockCount: tab?.id === undefined ? 0 : blockCounter.count(tab.id),
       };
     }
@@ -224,7 +223,6 @@ async function handleMessage(msg, sender) {
       return { ok: true };
     case MSG.GET_STATS:
       return {
-        blockCount: settings[STORAGE_KEYS.BLOCK_COUNT],
         allowlist: settings[STORAGE_KEYS.ALLOWLIST],
         blocklist: settings[STORAGE_KEYS.BLOCKLIST],
       };

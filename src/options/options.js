@@ -53,29 +53,57 @@ function render(s) {
   $warnings.checked = s[STORAGE_KEYS.SHOW_WARNINGS];
 
   // Categories
-  $categoriesList.innerHTML = '';
   const cats = s[STORAGE_KEYS.CATEGORIES];
-  for (const [id, { label, desc }] of Object.entries(CATEGORY_LABELS)) {
-    const row = document.createElement('label');
-    row.className = 'category-row';
-    row.innerHTML = `
-      <div class="category-info">
-        <span class="category-label">${label}</span>
-        <span class="category-desc">${desc}</span>
-      </div>
-      <label class="toggle">
-        <input type="checkbox" data-cat="${id}" ${cats[id] ? 'checked' : ''} />
-        <span class="toggle-track"><span class="toggle-thumb"></span></span>
-      </label>`;
-    $categoriesList.appendChild(row);
-  }
+  $categoriesList.replaceChildren(
+    ...Object.entries(CATEGORY_LABELS).map(([id, { label, desc }]) =>
+      createCategoryRow(id, label, desc, cats[id])
+    )
+  );
 
   renderList($allowItems, s[STORAGE_KEYS.ALLOWLIST], 'allowlist');
   renderList($blockItems, s[STORAGE_KEYS.BLOCKLIST], 'blocklist');
 }
 
+/**
+ * One category toggle row, built with DOM calls (no `innerHTML` — AMO review).
+ * @param {string} id - category id, stored in `data-cat`
+ * @param {string} label
+ * @param {string} desc
+ * @param {boolean} checked
+ * @returns {HTMLLabelElement}
+ */
+function createCategoryRow(id, label, desc, checked) {
+  const labelText = document.createElement('span');
+  labelText.className = 'category-label';
+  labelText.textContent = label;
+  const descText = document.createElement('span');
+  descText.className = 'category-desc';
+  descText.textContent = desc;
+  const info = document.createElement('div');
+  info.className = 'category-info';
+  info.append(labelText, descText);
+
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.dataset.cat = id;
+  input.checked = Boolean(checked);
+  const thumb = document.createElement('span');
+  thumb.className = 'toggle-thumb';
+  const track = document.createElement('span');
+  track.className = 'toggle-track';
+  track.append(thumb);
+  const toggle = document.createElement('label');
+  toggle.className = 'toggle';
+  toggle.append(input, track);
+
+  const row = document.createElement('label');
+  row.className = 'category-row';
+  row.append(info, toggle);
+  return row;
+}
+
 function renderList(container, list, type) {
-  container.innerHTML = '';
+  container.replaceChildren();
   if (!list.length) {
     const li = document.createElement('li');
     li.className = 'domain-list-empty';

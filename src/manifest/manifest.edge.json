@@ -3,7 +3,8 @@
   "name": "__MSG_extensionName__",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
-  "author": "Your Name",
+  "author": "ViTec",
+  "homepage_url": "https://github.com/Nedja995/vi-safety-extension",
 
   "permissions": [
     "storage",

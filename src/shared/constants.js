@@ -12,7 +12,6 @@ export const STORAGE_KEYS = {
   BLOCKLIST: 'vi_blocklist',
   CATEGORIES: 'vi_categories',
   SHOW_WARNINGS: 'vi_show_warnings',
-  BLOCK_COUNT: 'vi_block_count',
   THEME: 'vi_theme',
 };
 
@@ -57,7 +56,6 @@ export const DEFAULTS = {
     [CATEGORIES.VIOLENCE]: false,
   },
   [STORAGE_KEYS.SHOW_WARNINGS]: true,
-  [STORAGE_KEYS.BLOCK_COUNT]: 0,
   [STORAGE_KEYS.THEME]: 'system',
 };
 

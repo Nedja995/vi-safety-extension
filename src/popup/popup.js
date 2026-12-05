@@ -73,11 +73,11 @@ async function renderPageBlockCount(state) {
 // ─── Render ───────────────────────────────────────────────────────────────────
 
 function renderState(state, stats) {
-  const { enabled, host, isBlocked, isAllowed, blockCount } = state;
+  const { enabled, host, isBlocked, isAllowed } = state;
 
   $toggleEnabled.checked = enabled;
   $siteHost.textContent  = host || '—';
-  $statBlocked.textContent = blockCount ?? 0;
+  $statBlocked.textContent = '0'; // replaced by renderPageBlockCount()
   $statAllowed.textContent = (stats?.allowlist?.length ?? 0);
 
   $statusDot.className = 'status-dot';
