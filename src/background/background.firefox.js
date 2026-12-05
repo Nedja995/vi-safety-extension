@@ -24,17 +24,22 @@ browser.runtime.onInstalled.addListener(async ({ reason }) => {
 
 browser.webRequest.onBeforeRequest.addListener(
   async (details) => {
-    const settings = await getSettings();
-    if (!settings[STORAGE_KEYS.ENABLED]) return { cancel: false };
-    const host = normaliseHost(details.url);
-    if (isInList(host, settings[STORAGE_KEYS.ALLOWLIST])) return { cancel: false };
-    if (isInList(host, settings[STORAGE_KEYS.BLOCKLIST])) {
-      // Increment counter
-      const count = (settings[STORAGE_KEYS.BLOCK_COUNT] || 0) + 1;
-      storageSet({ [STORAGE_KEYS.BLOCK_COUNT]: count }).catch(() => {}); // counter only — never delay blocking
-      return { cancel: true };
+    try {
+      const settings = await getSettings();
+      if (!settings[STORAGE_KEYS.ENABLED]) return { cancel: false };
+      const host = normaliseHost(details.url);
+      if (isInList(host, settings[STORAGE_KEYS.ALLOWLIST])) return { cancel: false };
+      if (isInList(host, settings[STORAGE_KEYS.BLOCKLIST])) {
+        // Increment counter
+        const count = (settings[STORAGE_KEYS.BLOCK_COUNT] || 0) + 1;
+        storageSet({ [STORAGE_KEYS.BLOCK_COUNT]: count }).catch(() => {}); // counter only — never delay blocking
+        return { cancel: true };
+      }
+      return { cancel: false };
+    } catch (err) {
+      console.error('[VI Safety] onBeforeRequest failed — allowing request (fail-open):', err);
+      return { cancel: false };
     }
-    return { cancel: false };
   },
   { urls: ['<all_urls>'], types: ['main_frame'] },
   ['blocking']

@@ -27,6 +27,10 @@ $footerVer.textContent = `v${EXTENSION_VERSION}`;
 
 (async () => {
   const state = await sendMsg({ action: MSG.GET_STATE });
+  if (state?.ok === false) {
+    renderUnavailable(state.error);
+    return;
+  }
   const stats = await sendMsg({ action: MSG.GET_STATS });
   renderState(state, stats);
 })();
@@ -55,6 +59,16 @@ function renderState(state, stats) {
 
   $btnAllow.disabled = !host || isAllowed;
   $btnBlock.disabled = !host || isBlocked;
+}
+
+/** Fail-open view when the background cannot answer (AD-06). */
+function renderUnavailable(error) {
+  $statusDot.className = 'status-dot disabled';
+  $statusText.textContent = 'Unavailable';
+  $statusText.title = error ?? '';
+  $toggleEnabled.disabled = true;
+  $btnAllow.disabled = true;
+  $btnBlock.disabled = true;
 }
 
 // ─── Events ───────────────────────────────────────────────────────────────────
@@ -102,11 +116,24 @@ $btnOptions.addEventListener('click', () => {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+/**
+ * Send a message to the background. Never rejects (AD-06): a missing or failed
+ * background resolves to `{ ok: false, error }`.
+ * @param {object} msg
+ * @returns {Promise<object>}
+ */
 function sendMsg(msg) {
-  return new Promise((resolve, reject) => {
-    api.runtime.sendMessage(msg, (res) => {
-      if (api.runtime.lastError) return reject(api.runtime.lastError);
-      resolve(res);
-    });
+  return new Promise((resolve) => {
+    try {
+      api.runtime.sendMessage(msg, (res) => {
+        if (api.runtime.lastError) {
+          resolve({ ok: false, error: api.runtime.lastError.message });
+          return;
+        }
+        resolve(res ?? { ok: false, error: 'No response from background' });
+      });
+    } catch (err) {
+      resolve({ ok: false, error: err.message });
+    }
   });
 }

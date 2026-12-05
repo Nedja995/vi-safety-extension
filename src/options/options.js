@@ -36,9 +36,14 @@ let _settings = null;
 // ─── Init ─────────────────────────────────────────────────────────────────────
 
 (async () => {
-  _settings = await getSettings();
-  render(_settings);
-  bindEvents();
+  try {
+    _settings = await getSettings();
+    render(_settings);
+    bindEvents();
+  } catch (err) {
+    console.error('[VI Safety] Options failed to load:', err);
+    $saveStatus.textContent = 'Settings could not be loaded — reopen this page.';
+  }
 })();
 
 // ─── Render ───────────────────────────────────────────────────────────────────

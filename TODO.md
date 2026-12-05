@@ -73,10 +73,10 @@
 
 ### v0.2.3 — MV3 Service Worker Wakeup, Storage & Fail-Open
 
-- [ ] Verify MV3 `service-worker.js` re-hydrates rules cleanly after idle termination (~45s).
-- [ ] Verify large domain list handling respects `storage.sync` quota limits (offload large sets to `storage.local` / `IndexedDB` if needed).
+- [ ] Verify MV3 `service-worker.js` re-hydrates rules cleanly after idle termination (~45s). Manual (Chrome/Edge): block a site, stop the worker (`chrome://serviceworker-internals` → **Stop**, or wait ~45 s idle), open the popup and reload the site → state and overlay still correct.
+- [ ] Verify large domain list handling respects `storage.sync` quota limits (B-13: failed writes are now visible; offloading large sets is *Later — Large Lists & Device Sync*). Manual (Chrome): service-worker console → `chrome.storage.sync.set({ vi_blocklist: Array.from({ length: 365 }, (_, i) =>`site${i}.example.com`) })`; in Options add long domains until "Not saved — browser storage limit reached" appears, input keeps its text, reopening Options shows the stored list; clean up with `chrome.storage.sync.set({ vi_blocklist: [] })`.
 - [x] Decide the `storage.js` fallback → option A, sync only (user, 2026-12-05; AD-04). Fixed as B-13: a failed write is reported in Options/popup, a failed read falls back to defaults (2026-12-05).
-- [ ] Add fail-open guards (AD-06) to Firefox `onBeforeRequest`, `popup.js`, `options.js`.
+- [x] Add fail-open guards (AD-06) to Firefox `onBeforeRequest`, `popup.js`, `options.js` (2026-12-05) — manual check: popup shows **Unavailable** when the background does not answer.
 - [x] B-11: re-test overlay **Allow This Site** on `testsite.studio` after the B-01 fix → **passed** on Chrome/Edge (user, 2026-12-05); not reproducible, closed.
 
 ---
@@ -85,11 +85,11 @@
 
 Candidates found by code reading (2026-12-04); each is confirmed by its `test.failing` test (AD-07).
 
-| ID   | Description | Module | Target | Guarding Test |
+| ID | Description | Module | Target | Guarding Test |
 | :--- | :--- | :--- | :--- | :--- |
 | B-01 | A host can end up in **both** lists: popup **Block** (`BLOCK_SITE`) does not remove it from the allowlist, and Options **Add** to one list never removes it from the other. Then Chrome/Edge block it (overlay ignores the allowlist, B-07) while Firefox allows it (allowlist checked first) — inconsistent results across browsers — **reproduced manually 2026-12-04/05** (popup Allow → Block; Firefox tests) | `src/background/` (both), `src/options/options.js` | ✅ fixed 2026-12-05 | `blockHost` B-01 (`test`); manual re-test **passed** on Chrome/Edge 2026-12-05 |
 | B-02 | `addToList` dedupes by suffix match → adding `sub.example.com` when `example.com` is listed is a silent no-op | `src/shared/rules.js` | **Known issue** — later version, not scheduled (user decision 2026-12-05). Harmless: the subdomain is already covered; only the "Saved ✓" message is misleading | — |
-| B-03 | `normaliseHost` returns raw input when URL parsing fails (`"exa mple.com"`), trailing dot kept (**reproduced manually 2026-12-04**: `testsite.studio.` not blocked); `options.js` renders entries via unescaped `innerHTML` | `src/shared/rules.js`, `src/options/`, `src/popup/`, `src/background/` (both) | ✅ fixed 2026-12-05 |  7 × B-03 in `rules.test.js` (`test`) |
+| B-03 | `normaliseHost` returns raw input when URL parsing fails (`"exa mple.com"`), trailing dot kept (**reproduced manually 2026-12-04**: `testsite.studio.` not blocked); `options.js` renders entries via unescaped `innerHTML` | `src/shared/rules.js`, `src/options/`, `src/popup/`, `src/background/` (both) | ✅ fixed 2026-12-05 | 7 × B-03 in `rules.test.js` (`test`); manual re-test **passed** on Chrome/Edge 2026-12-05 |
 | B-04 | `GET_STATE` treats non-web tabs as sites: on `chrome://extensions` `normaliseHost` returns `extensions`, and the popup offers Allow/Block for it — needs an http/https check in `src/shared/rules.js` | `src/shared/rules.js`, `src/background/` | **Won't fix** (user decision 2026-12-04) — do not re-raise | — |
 | B-05 | Content script asks `GET_STATE`, but the background answers for the **active tab** (`tabs.query({active, currentWindow})`), not the tab that sent the message (`sender.tab`) — a page loading in a background tab or another window is checked against the wrong host | `src/background/` (both) | v0.3.1 | to write |
 | B-06 | Overlay can silently fail to attach: at `document_start` `document.body` may not exist yet, and `document.body?.prepend(overlay)` then does nothing (page stays visible, scrolling disabled). **Reproduced manually 2026-12-04**: `google.com` homepage blocked only on every 3rd–5th refresh (timing race); also explains test 5 and Google Maps. Fix: attach to `document.documentElement` or wait for `<body>` (`DOMContentLoaded` / `MutationObserver`) | `src/content/content.js` | ✅ fixed 2026-12-05 | manual (no DOM in Jest): Google homepage blocked on every refresh — **passed** on Chrome/Edge 2026-12-05 |

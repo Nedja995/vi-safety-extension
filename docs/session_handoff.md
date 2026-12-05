@@ -9,7 +9,7 @@
 
 - **Project:** `vi-safety-extension` (Cross-browser Content Safety & Blocker Extension)
 - **Targets:** Chrome (MV3), Edge (MV3), Safari (MV3), Firefox (MV2)
-- **Current Version:** `v0.2.2` released 2026-12-05 (`CHANGELOG.md` [0.2.2]; B-01, B-03, B-06, B-07 fixed and re-tested on Chrome/Edge; AD-09 matching semantics); **`v0.2.3` in progress** — B-13 (`storage.js` fallback) fixed 2026-12-05, uncommitted (`CHANGELOG.md` [Unreleased]); next: §3.
+- **Current Version:** `v0.2.2` released 2026-12-05 (`CHANGELOG.md` [0.2.2]; B-01, B-03, B-06, B-07 fixed and re-tested on Chrome/Edge; AD-09 matching semantics); **`v0.2.3` in progress** — B-13 (`storage.js` fallback) fixed and committed (`aaf90cc`); fail-open guards (AD-06) added 2026-12-05, uncommitted (`CHANGELOG.md` [Unreleased]); next: §3.
 - **Stack:** Node.js ≥ 20 (22 LTS), JavaScript (ES2022+ ESM), Webpack, Jest (`--experimental-vm-modules`), ESLint, Prettier, `web-ext`.
 - **Version numbers:** docs use `0.2.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (Known Gap).
 
@@ -32,10 +32,11 @@ Active sub-version: **`TODO.md` → v0.2.3 — MV3 Service Worker Wakeup, Storag
 
 **Start the next session here, in this order:**
 
-1. **Fail-open guards (AD-06)** in Firefox `onBeforeRequest`, `popup.js`, `options.js`. Already done by B-13: storage write errors in Options/popup/routers, storage read errors → defaults, Firefox counter write. Left: the rest of each handler (e.g. `sendMsg` rejection in the popup, unexpected errors in `onBeforeRequest`).
-2. **Verify** MV3 service-worker re-hydration after idle termination and `storage.sync` quota handling for large lists (manual / unit tests as fit).
+1. **Verify** MV3 service-worker re-hydration after idle termination (~30–45 s idle; `chrome://serviceworker-internals` → Stop) — code reads settings from storage on every message, no globals; manual steps in `TODO.md` v0.2.3.
+2. **Verify** `storage.sync` quota handling for large lists — B-13 made a failed write visible; manual steps in `TODO.md` v0.2.3.
+3. **Close v0.2.3** when both pass: `CHANGELOG.md` `[Unreleased]` → `[0.2.3] - <date>`, move v0.2.3 out of `TODO.md`, update this file; user commits.
 
-**Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Nothing is waiting on the user.
+**Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Waiting on the user: the two manual checks (items 1–2).
 
 **Bug plan:** v0.2.2 = B-01 ✅, B-03 ✅, B-06 ✅, B-07 ✅ (released) · B-11 closed (not reproducible) · v0.2.3 = B-13 ✅ · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
 
@@ -51,7 +52,6 @@ Active sub-version: **`TODO.md` → v0.2.3 — MV3 Service Worker Wakeup, Storag
 | "Show block warning page" (`vi_show_warnings`) saved, never read — overlay always shows | `content.js` | v0.3.1 |
 | Category toggles saved, never used for blocking | — | v0.3.x (decide data source) |
 | `browser-polyfill.js` imported by nothing (AD-04) | `src/shared/` | — |
-| Fail-open guards missing in Firefox `onBeforeRequest`, popup, options (AD-06) | — | v0.2.3 |
 | Lists capped at ~400 domains each (`storage.sync` 8 KB per item); no device sync beyond the browser's own | `storage.js` | Later (`TODO.md`) |
 | Versions `1.0.0` vs `0.2.x`; manifest placeholders (`Your Name`, `yourorg`, gecko id `vi-safety@yourorg.com`) | `package.json`, `src/manifest/*` | v0.4.0 |
 | Unused MV3 permissions (`scripting`, `notifications`, `declarativeNetRequestWithHostAccess`) | `manifest.chrome.json` etc. | v0.4.0 |

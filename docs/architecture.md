@@ -72,7 +72,7 @@ Each ADR carries a **Status** line: *Implemented*, *Partial* (what is missing is
 * **Rules:**
   * Wrap all storage reads, rule evaluations, and message handlers in defensive `try/catch` blocks that fail open (allow page load) on unexpected errors.
   * Zero external telemetry or browsing history uploads—all evaluation runs 100% locally.
-* **Status:** Partial. Zero telemetry: implemented. Fail-open: the MV3 message router and the content script catch errors; Firefox `onBeforeRequest`, `popup.js` and `options.js` have no guards.
+* **Status:** Implemented. Zero telemetry: no network calls. Fail-open: the MV3 and Firefox message routers answer `{ ok: false, error }`; Firefox `onBeforeRequest` allows the request on any error; the content script shows no overlay when the background does not answer; storage reads fall back to defaults (AD-04); the popup shows **Unavailable** and Options a load error instead of hanging (2026-12-05).
 
 ---
 

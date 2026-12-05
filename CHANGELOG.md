@@ -19,10 +19,12 @@ Verified: `npm test` 31 passed; coverage threshold met (95 % lines); `npm run li
 
 - B-13: a failed `storage.sync` write (e.g. a list over ~400 domains, 8 KB per item) silently went to `storage.local` while reads kept coming from `sync` — the change was lost while Options showed "Saved ✓". `storage.js` now uses `sync` only (user decision, option A): `storageSet` throws `STORAGE_WRITE_ERROR` ("Not saved — browser storage limit reached", original error as `cause`); `storageGet` returns `{}` on error so settings fall back to defaults (fail-open). Both background routers answer `{ ok: false, error }`; Options shows the message, keeps the input and only updates the page after a successful write (also **Reset to Defaults**); the popup shows it and reverts the master toggle. The Firefox block counter write no longer causes an unhandled rejection.
 
+- Fail-open guards (AD-06): Firefox `onBeforeRequest` allows the request and logs when anything throws; the popup's `sendMsg` never rejects (a missing background or `runtime.lastError` resolves to `{ ok: false, error }`) and the popup shows **Unavailable** with controls disabled; the Options page shows "Settings could not be loaded — reopen this page." if loading fails.
+
 #### Added
 
 - `tests/unit/storage.test.js`: 2 × B-13 tests (failed write reported, failed read → defaults without reading `local`).
-- `TODO.md`: B-13 registered; *Later — Large Lists & Device Sync* (lists in `storage.local` + device sync, not scheduled).
+- `TODO.md`: B-13 registered; B-03 register row notes the passed manual re-test; *Later — Large Lists & Device Sync* (lists in `storage.local` + device sync, not scheduled).
 
 #### Changed
 
