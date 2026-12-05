@@ -43,7 +43,7 @@ VI Safety is a production-grade browser extension skeleton implementing:
 vi-safety-extension/
 ├── .vscode/
 │   ├── settings.json       # Editor, ESLint, Prettier config
-│   ├── tasks.json          # Build / test / lint / icon tasks
+│   ├── tasks.json          # Build / filter-list / test / lint / icon tasks
 │   └── launch.json         # Chrome, Edge, Firefox, Jest debug configs
 ├── src/
 │   ├── manifest/
@@ -55,32 +55,40 @@ vi-safety-extension/
 │   │   ├── service-worker.js       # MV3 SW (Chrome/Edge/Safari)
 │   │   └── background.firefox.js   # MV2 persistent background
 │   ├── content/
-│   │   ├── content.js              # DOM overlay injection
+│   │   ├── content.js              # Block overlay fallback; asks the background for element hiding
 │   │   └── content.css             # Block overlay styles
+│   ├── blockpage/
+│   │   ├── blockpage.html / .js / .css # MV3 block page (redirect target for blocklisted pages)
 │   ├── popup/
 │   │   ├── popup.html / .js / .css # Extension action popup
 │   ├── options/
 │   │   ├── options.html / .js / .css
 │   ├── shared/
-│   │   ├── constants.js            # STORAGE_KEYS, DEFAULTS, MSG
+│   │   ├── constants.js            # STORAGE_KEYS, DEFAULTS, MSG, ruleset ids
 │   │   ├── storage.js              # Cross-browser storage wrapper
 │   │   ├── rules.js                # Blocklist/allowlist pure helpers
+│   │   ├── dynamic-rules.js        # MV3 user-list rules, block counter
+│   │   ├── cosmetic.js             # Element-hiding CSS builder
 │   │   └── browser-polyfill.js     # chrome→browser shim (swapped for Firefox)
 │   ├── rules/
-│   │   └── block_rules.json        # declarativeNetRequest static rules
+│   │   ├── block_rules.json        # Own declarativeNetRequest static rules (examples)
+│   │   ├── easylist.json           # Generated — EasyList (ads), CC BY-SA 3.0
+│   │   ├── easyprivacy.json        # Generated — EasyPrivacy (trackers), CC BY-SA 3.0
+│   │   └── cosmetic.json           # Generated — element-hiding selectors, CC BY-SA 3.0
 │   ├── _locales/en/messages.json   # i18n strings (single source, copied to dist)
 │   └── assets/icons/
 │       ├── icon.svg                # Source icon (edit this)
 │       └── icon-{16,32,48,128}.png # Generated via `npm run icons`
 ├── scripts/
-│   ├── build.js                    # Per-target runner — invokes webpack
+│   ├── build.js                    # Per-target runner — checks rule files, invokes webpack
+│   ├── build-rules.js              # Filter lists → src/rules/*.json (`npm run rules:update`)
 │   └── generate-icons.js           # SVG→PNG via sharp
-├── tests/unit/
-│   ├── rules.test.js
-│   └── storage.test.js
+├── tests/unit/                     # Jest — rules, storage, dynamic-rules, cosmetic, build-rules, both backgrounds
 ├── dist/                           # Gitignored — output of builds
 ├── webpack.config.js               # The build (bundle, transpile, copy assets)
 ├── package.json
+├── LICENSE                         # MIT — own code
+├── THIRD_PARTY_NOTICES.md          # EasyList / EasyPrivacy licence and attribution
 └── .gitignore
 ```
 
@@ -141,7 +149,7 @@ ms-edgedevtools.vscode-edge-devtools    # Edge debugging
 
 ```bash
 # Clone
-git clone https://github.com/yourorg/vi-safety-extension.git
+git clone https://github.com/Nedja995/vi-safety-extension.git
 cd vi-safety-extension
 
 # Install dependencies
@@ -200,6 +208,21 @@ npm run clean
 ```
 
 Output per target lives in `dist/<target>/`. Each directory is a self-contained, loadable extension.
+
+### Updating the filter lists
+
+The ad / tracker rules (`src/rules/easylist.json`, `easyprivacy.json`, `cosmetic.json`) are generated from EasyList / EasyPrivacy and committed — the build does not download anything and fails if one of them is missing.
+
+```bash
+# Download the current lists and regenerate the rule files (needs network;
+# uses the devDependency @eyeo/webext-ad-filtering-solution from `npm install`)
+npm run rules:update
+
+# Then rebuild and commit the changed src/rules/*.json
+npm run build:all
+```
+
+The script stops if the rules exceed Chrome's 30,000 guaranteed static rules. Licence and attribution: `THIRD_PARTY_NOTICES.md`.
 
 ---
 
@@ -330,6 +353,13 @@ Edit src/ → Ctrl+Shift+B (Build: Chrome) → Reload extension in browser → D
 ```
 
 For continuous iteration use **Watch: Chrome (webpack)** task + browser extension auto-reloader.
+
+### Filter-list Tasks (`tasks.json`)
+
+| Task                                                 | Notes                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| **Rules: Update filter lists**                       | `npm run rules:update` — regenerates `src/rules/*.json`      |
+| **Build: All Targets (update filter lists first)**   | Runs the update task, then `node scripts/build.js --target=all` |
 
 ---
 

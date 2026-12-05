@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ---
 
+## v0.4.0 — Cross-Browser Packaging & CI 🔄 In Progress
+
+### [Unreleased] — v0.4.1 Firefox MV2 & Safari MV3 Target Parity
+
+#### Changed
+
+- `scripts/build.js`: fails before webpack when a generated rule file (`easylist.json`, `easyprivacy.json`, `cosmetic.json`, `block_rules.json`) is missing, with the hint `npm run rules:update` (AD-11).
+- `.vscode/tasks.json`: tasks *Rules: Update filter lists* and *Build: All Targets (update filter lists first)*.
+- `README.md`: Project Structure (block page, shared modules, generated rule files, `build-rules.js`, `LICENSE`, `THIRD_PARTY_NOTICES.md`), *Updating the filter lists* under Building, filter-list tasks under VSCode Workflow, clone URL.
+
 ## v0.3.0 — Block Overlay, Dynamic Rules & Benchmarks ✅ Completed
 
 ### [0.3.2] - 2026-12-05 — Cosmetic Hiding & Adblock Benchmark Tuning

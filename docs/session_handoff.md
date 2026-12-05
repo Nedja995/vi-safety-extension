@@ -53,6 +53,7 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files:** `CHANGELOG.md`, `TODO.md`, `docs/architecture.md`, `docs/session_handoff.md`
-- **Verified / failed so far:** none (doc-only close-out)
-- **Exact next edit or command:** v0.4.1 queue item 1 (B-12)
+- **Uncommitted touched files:** `scripts/build.js`, `.vscode/tasks.json`, `README.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/session_handoff.md` (rule-file build check, filter-list tasks, README); last commit `f99e0dc`.
+- **Verified:** build check — missing `cosmetic.json` stops the build with the `rules:update` hint, all files present → webpack runs; `tasks.json` parses; lint 0 errors. Earlier: `npm test` 138 passed, coverage threshold met; headless Chrome and user manual checks — `CHANGELOG.md` [0.3.2] / [0.3.1] → Verification.
+- **Failed / not possible here:** `npm run build:all` in the VM (cannot delete `dist/` → webpack `clean` EPERM; user builds on Windows); `easylist.to` unreachable from VM and cloud workspace (lists fetched from `raw.githubusercontent.com`); `@eyeo/abp2dnr` needs a native C++ build (pure-JS `createConverter` used instead, AD-11); `@eyeo/webext-ad-filtering-solution` devDependency installed by the user, not by Claude.
+- **Exact next edit or command:** v0.4.1 B-12 — add `test.failing('B-12: a blocklisted main_frame is redirected to the block page', …)` to `tests/unit/background.firefox.test.js` (capture the `webRequest.onBeforeRequest` listener; expect `{ redirectUrl: <blockpage URL>#<original URL> }` instead of `{ cancel: true }`), then run `npm test`.

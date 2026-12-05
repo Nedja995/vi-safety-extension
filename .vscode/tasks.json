@@ -60,6 +60,30 @@
       },
       "problemMatcher": []
     },
+    {
+      "label": "Build: All Targets (update filter lists first)",
+      "type": "shell",
+      "command": "node scripts/build.js --target=all",
+      "dependsOn": "Rules: Update filter lists",
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    // ── Filter lists (AD-11) ───────────────────────────────────────────────────
+    {
+      "label": "Rules: Update filter lists",
+      "type": "shell",
+      "command": "npm run rules:update",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
     // ── Watch ──────────────────────────────────────────────────────────────────
     {
       "label": "Watch: Chrome (webpack)",
