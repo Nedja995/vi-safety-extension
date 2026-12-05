@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Changed
 
+- Firefox element hiding (AD-12): `background.firefox.js` answers `INJECT_COSMETIC` with a user-origin `tabs.insertCSS` (same decision as the service worker). Manual Firefox check pending.
 - Firefox uses `declarativeNetRequest` in MV2 (AD-05, user decision 2026-12-05): `manifest.firefox.json` declares the EasyList / EasyPrivacy / `block_rules` static rulesets, `declarativeNetRequestWithHostAccess` instead of `webRequestBlocking`, `strict_min_version` 109 → 128; `background.firefox.js` syncs rulesets and user rules like `service-worker.js` (`webRequest` blocking removed); `buildUserRules` option `plainBlockPageUrl` (warnings OFF → plain block page instead of `block`, B-12).
 - Firefox popup: *Blocked on this page (approx.)* from `TabBlockCounter` (`src/shared/request-counter.js`, new) fed by non-blocking `webRequest` listeners — requests aborted with `NS_ERROR_ABORT` before sending; `GET_STATE` → `pageBlockCount` (user decision C1, 2026-12-05); toolbar badge with the same number (`browserAction.setBadgeText`). Manual check 2026-12-05 **passed** (user, Firefox 161 and Chrome): 78 counted vs. 79 reported by `adblock.turtlecute.org`, badge, allowlist, toggle, block page in both modes. B-15 / B-16 → Closed Bugs Register.
 - `scripts/build.js`: fails before webpack when a generated rule file (`easylist.json`, `easyprivacy.json`, `cosmetic.json`, `block_rules.json`) is missing, with the hint `npm run rules:update` (AD-11).

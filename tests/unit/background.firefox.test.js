@@ -44,6 +44,7 @@ globalThis.browser = {
     onBeforeRequest: webRequestEvent('onBeforeRequest'),
   },
   tabs: {
+    insertCSS: jest.fn(async () => {}),
     query: jest.fn(async () => [{ id: 7, url: 'https://active.example/' }]),
     onRemoved: { addListener: jest.fn((listener) => (onTabRemoved = listener)) },
   },
@@ -59,6 +60,10 @@ globalThis.browser = {
     },
   },
 };
+
+globalThis.fetch = jest.fn(async () => ({
+  json: async () => ({ generic: ['.ad'], specific: {}, exceptions: {} }),
+}));
 
 await import('../../src/background/background.firefox.js');
 
@@ -215,5 +220,37 @@ describe('page block counter (estimate)', () => {
     webRequest.onSendHeaders({ requestId: '1' });
     webRequest.onErrorOccurred(blockedRequest('1'));
     expect((await onMessage({ action: MSG.GET_STATE }, {})).pageBlockCount).toBe(0);
+  });
+});
+
+// AD-12: element hiding — a user stylesheet inserted into the sending frame.
+describe('AD-12: INJECT_COSMETIC', () => {
+  const sender = { url: 'https://www.news.example/a', tab: { id: 7 }, frameId: 0 };
+
+  test('inserts the hiding CSS as a user stylesheet into the sending frame', async () => {
+    expect(await onMessage({ action: MSG.INJECT_COSMETIC }, sender)).toEqual({
+      ok: true,
+      injected: true,
+    });
+    expect(browser.tabs.insertCSS).toHaveBeenCalledWith(7, {
+      code: ':is(.ad){display:none!important}',
+      cssOrigin: 'user',
+      frameId: 0,
+      runAt: 'document_start',
+    });
+  });
+
+  test.each([
+    ['protection OFF', { [STORAGE_KEYS.ENABLED]: false }, sender],
+    ['allowlisted site', { [STORAGE_KEYS.ALLOWLIST]: ['news.example'] }, sender],
+    ['non-web page', {}, { ...sender, url: 'about:preferences' }],
+    ['no tab', {}, { url: sender.url }],
+  ])('does nothing for %s', async (_case, stored, from) => {
+    Object.assign(mockStore, stored);
+    expect(await onMessage({ action: MSG.INJECT_COSMETIC }, from)).toEqual({
+      ok: true,
+      injected: false,
+    });
+    expect(browser.tabs.insertCSS).not.toHaveBeenCalled();
   });
 });

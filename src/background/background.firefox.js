@@ -18,6 +18,7 @@ import { storageSet, getSettings } from '../shared/storage.js';
 import { normaliseHost, isInList, blockHost, allowHost, tabHost } from '../shared/rules.js';
 import { buildUserRules, USER_RULE_IDS } from '../shared/dynamic-rules.js';
 import { TabBlockCounter } from '../shared/request-counter.js';
+import { buildCosmeticCss } from '../shared/cosmetic.js';
 
 // ─── Install ──────────────────────────────────────────────────────────────────
 
@@ -108,6 +109,52 @@ browser.webRequest.onBeforeRequest.addListener(
 );
 browser.tabs.onRemoved.addListener((tabId) => blockCounter.resetTab(tabId));
 
+// ─── Element Hiding (AD-12) ──────────────────────────────────────────────────
+
+/** Packaged selector data — static, read once per background page. */
+let _cosmetic;
+
+/** @returns {Promise<object>} `src/rules/cosmetic.json` */
+function loadCosmetic() {
+  _cosmetic ??= fetch(browser.runtime.getURL('rules/cosmetic.json'))
+    .then((response) => response.json())
+    .catch((err) => {
+      _cosmetic = undefined;
+      throw err;
+    });
+  return _cosmetic;
+}
+
+/**
+ * Insert the hiding stylesheet into the sending frame — same decision as
+ * `service-worker.js`; Firefox MV2 uses `tabs.insertCSS` with a user-origin sheet,
+ * which overrides page CSS and is not subject to the page's CSP.
+ * @param {browser.runtime.MessageSender} sender
+ * @param {object} settings
+ * @returns {Promise<{ ok: true, injected: boolean }>}
+ */
+async function injectCosmetic(sender, settings) {
+  // Web pages only — `normaliseHost` also accepts single-label hosts such as `about:` pages.
+  const host = /^https?:/.test(sender.url ?? '') ? normaliseHost(sender.url) : '';
+  if (
+    !settings[STORAGE_KEYS.ENABLED] ||
+    !host ||
+    sender.tab?.id === undefined ||
+    isInList(host, settings[STORAGE_KEYS.ALLOWLIST])
+  ) {
+    return { ok: true, injected: false };
+  }
+  const css = buildCosmeticCss(await loadCosmetic(), host);
+  if (!css) return { ok: true, injected: false };
+  await browser.tabs.insertCSS(sender.tab.id, {
+    code: css,
+    cssOrigin: 'user',
+    frameId: sender.frameId ?? 0,
+    runAt: 'document_start',
+  });
+  return { ok: true, injected: true };
+}
+
 // ─── Message Router ───────────────────────────────────────────────────────────
 
 browser.runtime.onMessage.addListener((msg, sender) => {
@@ -170,6 +217,8 @@ async function handleMessage(msg, sender) {
       await applyRules();
       return { ok: true };
     }
+    case MSG.INJECT_COSMETIC:
+      return injectCosmetic(sender, settings);
     case MSG.UPDATE_CATEGORIES:
       await storageSet({ [STORAGE_KEYS.CATEGORIES]: msg.categories });
       return { ok: true };

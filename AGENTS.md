@@ -75,7 +75,7 @@ vi-safety-extension/
 | AD-09 | Host Matching Semantics (Allowlist / Blocklist) | `src/shared/rules.js` and every list operation |
 | AD-10 | Extension Block Page (MV3) | `src/blockpage/`, manifests `web_accessible_resources`, `webpack.config.js` |
 | AD-11 | Third-Party Filter Lists & Licensing | `scripts/build-rules.js`, `src/rules/`, `LICENSE`, `THIRD_PARTY_NOTICES.md` |
-| AD-12 | Element Hiding (Cosmetic Filtering, MV3) | `src/shared/cosmetic.js`, `src/background/service-worker.js`, `src/content/content.js`, `src/rules/cosmetic.json` |
+| AD-12 | Element Hiding (Cosmetic Filtering, MV3) | `src/shared/cosmetic.js`, `src/background/service-worker.js`, `src/background/background.firefox.js`, `src/content/content.js`, `src/rules/cosmetic.json` |
 
 ---
 
