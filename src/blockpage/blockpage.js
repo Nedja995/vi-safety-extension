@@ -3,8 +3,9 @@
  * for a blocklisted page. The original URL arrives in the fragment (`#<url>`).
  */
 
-import { MSG } from '../shared/constants.js';
-import { parseBlockedUrl } from '../shared/rules.js';
+import { MSG, STORAGE_KEYS } from '../shared/constants.js';
+import { parseBlockedUrl, isInList, shouldShowOverlay } from '../shared/rules.js';
+import { storageGet } from '../shared/storage.js';
 
 const api = typeof browser !== 'undefined' ? browser : chrome;
 
@@ -22,6 +23,26 @@ function render() {
   $host.textContent = blocked?.host ?? 'Unknown site';
   $btnAllow.disabled = !blocked;
   $error.textContent = '';
+  if (blocked) leaveIfNoLongerBlocked(blocked);
+}
+
+/**
+ * F5 on this page reloads the page itself, not the site. Go back to the site
+ * when it would no longer be redirected here (allowed, unblocked, warnings or
+ * protection OFF). Stay when the settings cannot be read — the redirect rule
+ * may still exist, and leaving would loop.
+ * @param {{ url: string, host: string }} target
+ */
+async function leaveIfNoLongerBlocked(target) {
+  const s = await storageGet(Object.values(STORAGE_KEYS));
+  if (!(STORAGE_KEYS.ENABLED in s)) return;
+  const state = {
+    enabled: s[STORAGE_KEYS.ENABLED],
+    isBlocked: isInList(target.host, s[STORAGE_KEYS.BLOCKLIST] ?? []),
+    isAllowed: isInList(target.host, s[STORAGE_KEYS.ALLOWLIST] ?? []),
+    showWarnings: s[STORAGE_KEYS.SHOW_WARNINGS],
+  };
+  if (!shouldShowOverlay(state)) location.replace(target.url);
 }
 
 render();

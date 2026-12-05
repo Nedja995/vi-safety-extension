@@ -16,12 +16,12 @@ let dynamicRules = [];
 
 globalThis.chrome = {
   runtime: {
+    getURL: (path) => `chrome-extension://abc/${path}`,
     onInstalled: { addListener: jest.fn((listener) => (onInstalled = listener)) },
     onMessage: { addListener: jest.fn((listener) => (onMessage = listener)) },
   },
   declarativeNetRequest: {
     updateEnabledRulesets: jest.fn(async () => {}),
-    getDynamicRules: jest.fn(async () => dynamicRules),
     updateDynamicRules: jest.fn(async ({ removeRuleIds, addRules }) => {
       dynamicRules = [...dynamicRules.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
     }),
@@ -37,9 +37,9 @@ globalThis.chrome = {
       }),
       set: jest.fn(async (items) => {
         Object.assign(mockStore, items);
-        // Like the browser: notify storage.onChanged listeners after a write.
+        // Like the browser: storage.onChanged arrives later, as a separate event.
         const changes = Object.fromEntries(Object.keys(items).map((k) => [k, {}]));
-        onChangedListeners.forEach((listener) => listener(changes, 'sync'));
+        setTimeout(() => onChangedListeners.forEach((listener) => listener(changes, 'sync')), 0);
       }),
     },
   },
@@ -52,8 +52,11 @@ function send(msg, sender = {}) {
   return new Promise((resolve) => onMessage(msg, sender, resolve));
 }
 
-/** Let the un-awaited storage.onChanged rule sync finish. */
-const flush = () => new Promise((resolve) => setImmediate(resolve));
+/** Deliver the pending storage.onChanged event, then let its rule sync finish. */
+const flush = () =>
+  new Promise((resolve) => setTimeout(resolve, 0)).then(
+    () => new Promise((resolve) => setImmediate(resolve))
+  );
 
 beforeEach(() => {
   Object.keys(mockStore).forEach((k) => delete mockStore[k]);
@@ -75,6 +78,7 @@ describe('GET_STATE', () => {
     );
     expect(state.host).toBe('loading.example');
     expect(state.isBlocked).toBe(true);
+    expect(state.showWarnings).toBe(true);
     expect(chrome.tabs.query).not.toHaveBeenCalled();
   });
 });
@@ -109,10 +113,34 @@ describe('B-08: master toggle switches the static ruleset', () => {
 
 // AD-05: the user lists are enforced at network level by dynamic rules.
 describe('AD-05: user-list dynamic rules', () => {
-  test('a popup Block adds the blocklist rule', async () => {
+  test('a popup Block adds the blocklist rules', async () => {
     await send({ action: MSG.BLOCK_SITE, host: 'b.com' });
     await flush();
-    expect(dynamicRules.map((r) => r.condition.requestDomains)).toEqual([['b.com']]);
+    expect(dynamicRules.map((r) => r.condition.requestDomains)).toEqual([['b.com'], ['b.com']]);
+  });
+
+  test('warnings ON (default) redirects a blocklisted page to the block page', async () => {
+    await send({ action: MSG.BLOCK_SITE, host: 'b.com' });
+    await flush();
+    expect(dynamicRules.find((r) => r.id === 3).action.redirect.regexSubstitution).toBe(
+      'chrome-extension://abc/blockpage/blockpage.html#\\0'
+    );
+  });
+
+  test('turning warnings OFF switches the page rule to block', async () => {
+    mockStore[STORAGE_KEYS.BLOCKLIST] = ['b.com'];
+    await chrome.storage.sync.set({ [STORAGE_KEYS.SHOW_WARNINGS]: false });
+    await flush();
+    expect(dynamicRules.find((r) => r.id === 3).action).toEqual({ type: 'block' });
+  });
+
+  test('Allow answers only after the page rule is gone (block page navigates at once)', async () => {
+    mockStore[STORAGE_KEYS.BLOCKLIST] = ['b.com'];
+    await chrome.storage.sync.set({ [STORAGE_KEYS.BLOCKLIST]: ['b.com'] });
+    await flush();
+    const response = await send({ action: MSG.ALLOW_SITE, host: 'b.com' }, { tab: { id: 1 } });
+    expect(response).toEqual({ ok: true });
+    expect(dynamicRules.map((r) => r.action.type)).toEqual(['allowAllRequests']);
   });
 
   test('an Options write (storage only) re-syncs the rules', async () => {

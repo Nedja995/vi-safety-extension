@@ -7,7 +7,7 @@
 import { STORAGE_KEYS, DEFAULTS, MSG, STATIC_RULESET_ID } from '../shared/constants.js';
 import { storageSet, getSettings } from '../shared/storage.js';
 import { normaliseHost, isInList, blockHost, allowHost } from '../shared/rules.js';
-import { buildUserRules } from '../shared/dynamic-rules.js';
+import { buildUserRules, USER_RULE_IDS } from '../shared/dynamic-rules.js';
 
 // ─── Install / Update ────────────────────────────────────────────────────────
 
@@ -28,7 +28,15 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
 // ─── Rule Sync ────────────────────────────────────────────────────────────────
 
 /** Settings that change the network rules. */
-const RULE_KEYS = [STORAGE_KEYS.ENABLED, STORAGE_KEYS.ALLOWLIST, STORAGE_KEYS.BLOCKLIST];
+const RULE_KEYS = [
+  STORAGE_KEYS.ENABLED,
+  STORAGE_KEYS.ALLOWLIST,
+  STORAGE_KEYS.BLOCKLIST,
+  STORAGE_KEYS.SHOW_WARNINGS,
+];
+
+/** Block page (AD-10) — redirect target of the blocklist `main_frame` rule. */
+const BLOCK_PAGE_URL = chrome.runtime.getURL('blockpage/blockpage.html');
 
 // Options writes storage directly, so storage — not the message router — drives the rules.
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -40,6 +48,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
  * Apply the stored settings to the network rules (AD-05): the master toggle
  * switches the static ruleset (B-08) and the user-list dynamic rules. Chrome
  * resets the enabled static rulesets to the manifest on extension update.
+ * Removing the fixed rule ids (instead of reading the current rules) keeps each
+ * update atomic, so overlapping syncs cannot add the same id twice.
  * @returns {Promise<void>}
  */
 async function applyRules() {
@@ -49,11 +59,13 @@ async function applyRules() {
   await chrome.declarativeNetRequest.updateEnabledRulesets(
     enabled ? { enableRulesetIds: ids } : { disableRulesetIds: ids }
   );
-  const current = await chrome.declarativeNetRequest.getDynamicRules();
   await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: current.map((rule) => rule.id),
+    removeRuleIds: Object.values(USER_RULE_IDS),
     addRules: enabled
-      ? buildUserRules(settings[STORAGE_KEYS.ALLOWLIST], settings[STORAGE_KEYS.BLOCKLIST])
+      ? buildUserRules(settings[STORAGE_KEYS.ALLOWLIST], settings[STORAGE_KEYS.BLOCKLIST], {
+          showWarnings: settings[STORAGE_KEYS.SHOW_WARNINGS],
+          blockPageUrl: BLOCK_PAGE_URL,
+        })
       : [],
   });
 }
@@ -84,6 +96,7 @@ async function handleMessage(msg, sender) {
         host,
         isAllowed: isInList(host, settings[STORAGE_KEYS.ALLOWLIST]),
         isBlocked: isInList(host, settings[STORAGE_KEYS.BLOCKLIST]),
+        showWarnings: settings[STORAGE_KEYS.SHOW_WARNINGS],
         blockCount: settings[STORAGE_KEYS.BLOCK_COUNT],
       };
     }
@@ -104,6 +117,8 @@ async function handleMessage(msg, sender) {
         [STORAGE_KEYS.ALLOWLIST]: allowlist,
         [STORAGE_KEYS.BLOCKLIST]: blocklist,
       });
+      // Answer after the rules match the lists: the block page navigates right away.
+      await applyRules();
       return { ok: true };
     }
 
@@ -119,6 +134,8 @@ async function handleMessage(msg, sender) {
         [STORAGE_KEYS.ALLOWLIST]: allowlist,
         [STORAGE_KEYS.BLOCKLIST]: blocklist,
       });
+      // Answer after the rules match the lists: the block page navigates right away.
+      await applyRules();
       return { ok: true };
     }
 

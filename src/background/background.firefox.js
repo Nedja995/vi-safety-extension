@@ -67,6 +67,7 @@ async function handleMessage(msg, sender) {
         host,
         isAllowed: isInList(host, settings[STORAGE_KEYS.ALLOWLIST]),
         isBlocked: isInList(host, settings[STORAGE_KEYS.BLOCKLIST]),
+        showWarnings: settings[STORAGE_KEYS.SHOW_WARNINGS],
         blockCount: settings[STORAGE_KEYS.BLOCK_COUNT],
       };
     }

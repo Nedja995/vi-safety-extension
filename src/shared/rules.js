@@ -110,11 +110,12 @@ export function parseBlockedUrl(hash) {
 
 /**
  * Decide whether the content script shows the block overlay.
- * The allowlist wins over the blocklist (same rule as the Firefox `webRequest` path).
- * @param {{ enabled?: boolean, isBlocked?: boolean, isAllowed?: boolean } | undefined} state
+ * The allowlist wins over the blocklist (same rule as the Firefox `webRequest` path);
+ * the *"Show block warning page"* setting turns the overlay off (AD-05).
+ * @param {{ enabled?: boolean, isBlocked?: boolean, isAllowed?: boolean, showWarnings?: boolean } | undefined} state
  *   `GET_STATE` response from the background
  * @returns {boolean}
  */
 export function shouldShowOverlay(state) {
-  return Boolean(state?.enabled && state.isBlocked && !state.isAllowed);
+  return Boolean(state?.enabled && state.isBlocked && !state.isAllowed && state.showWarnings);
 }

@@ -80,10 +80,19 @@ describe('blockHost', () => {
 
 describe('shouldShowOverlay', () => {
   test('shows for an enabled, blocked host', () => {
-    expect(shouldShowOverlay({ enabled: true, isBlocked: true, isAllowed: false })).toBe(true);
+    expect(
+      shouldShowOverlay({ enabled: true, isBlocked: true, isAllowed: false, showWarnings: true })
+    ).toBe(true);
   });
   test('hides when protection is disabled', () => {
-    expect(shouldShowOverlay({ enabled: false, isBlocked: true, isAllowed: false })).toBe(false);
+    expect(
+      shouldShowOverlay({ enabled: false, isBlocked: true, isAllowed: false, showWarnings: true })
+    ).toBe(false);
+  });
+  test('hides when the warning setting is OFF (AD-05)', () => {
+    expect(
+      shouldShowOverlay({ enabled: true, isBlocked: true, isAllowed: false, showWarnings: false })
+    ).toBe(false);
   });
   test('hides without a state', () => {
     expect(shouldShowOverlay(undefined)).toBe(false);
@@ -91,7 +100,9 @@ describe('shouldShowOverlay', () => {
 
   // B-07 (fixed 2026-12-05): the allowlist wins over the blocklist.
   test('B-07: allowlisted host shows no overlay even if blocklisted', () => {
-    expect(shouldShowOverlay({ enabled: true, isBlocked: true, isAllowed: true })).toBe(false);
+    expect(
+      shouldShowOverlay({ enabled: true, isBlocked: true, isAllowed: true, showWarnings: true })
+    ).toBe(false);
   });
 });
 

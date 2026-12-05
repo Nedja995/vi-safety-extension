@@ -9,6 +9,7 @@ import { normaliseHost } from './rules.js';
 export const USER_RULE_IDS = {
   ALLOWLIST: 1,
   BLOCKLIST_SUBRESOURCES: 2,
+  BLOCKLIST_MAIN_FRAME: 3,
 };
 
 /** Above the static ruleset (priority 1), so an allowlisted site is exempt from every rule. */
@@ -31,9 +32,11 @@ export function toRequestDomains(list) {
  * empty — `requestDomains` must not be empty.
  * @param {string[]} allowlist
  * @param {string[]} blocklist
+ * @param {{ showWarnings: boolean, blockPageUrl: string }} options - `blockPageUrl`:
+ *   absolute URL of the block page (AD-10), e.g. from `runtime.getURL`
  * @returns {chrome.declarativeNetRequest.Rule[]}
  */
-export function buildUserRules(allowlist, blocklist) {
+export function buildUserRules(allowlist, blocklist, { showWarnings, blockPageUrl }) {
   const rules = [];
   const allowed = toRequestDomains(allowlist);
   const blocked = toRequestDomains(blocklist);
@@ -52,6 +55,17 @@ export function buildUserRules(allowlist, blocklist) {
       priority: BLOCK_PRIORITY,
       action: { type: 'block' },
       condition: { requestDomains: blocked },
+    });
+    // Warnings ON: redirect to the block page with the original URL (`\\0`) in the fragment.
+    rules.push({
+      id: USER_RULE_IDS.BLOCKLIST_MAIN_FRAME,
+      priority: BLOCK_PRIORITY,
+      action: showWarnings
+        ? { type: 'redirect', redirect: { regexSubstitution: `${blockPageUrl}#\\0` } }
+        : { type: 'block' },
+      condition: showWarnings
+        ? { regexFilter: '^.+$', requestDomains: blocked, resourceTypes: ['main_frame'] }
+        : { requestDomains: blocked, resourceTypes: ['main_frame'] },
     });
   }
   return rules;
