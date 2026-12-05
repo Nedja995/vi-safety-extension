@@ -17,6 +17,9 @@ export const STORAGE_KEYS = {
   THEME: 'vi_theme',
 };
 
+/** MV3 static ruleset id — must match `declarative_net_request.rule_resources[].id` in the MV3 manifests. */
+export const STATIC_RULESET_ID = 'block_rules';
+
 /** Category IDs for content filtering. */
 export const CATEGORIES = {
   MALWARE: 'malware',

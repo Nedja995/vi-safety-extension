@@ -47,19 +47,21 @@ browser.webRequest.onBeforeRequest.addListener(
 
 // ─── Message Router ───────────────────────────────────────────────────────────
 
-browser.runtime.onMessage.addListener((msg) => {
-  return handleMessage(msg).catch((err) => {
+browser.runtime.onMessage.addListener((msg, sender) => {
+  return handleMessage(msg, sender).catch((err) => {
     console.error('[VI Safety] Message error:', err);
     return { ok: false, error: err.message };
   });
 });
 
-async function handleMessage(msg) {
+async function handleMessage(msg, sender) {
   const settings = await getSettings();
   switch (msg.action) {
     case MSG.GET_STATE: {
-      const tabs = await browser.tabs.query({ active: true, currentWindow: true });
-      const host = tabs[0]?.url ? normaliseHost(tabs[0].url) : '';
+      // B-05: a content script asks for its own tab; the popup has no sender.tab.
+      const tab =
+        sender.tab ?? (await browser.tabs.query({ active: true, currentWindow: true }))[0];
+      const host = tab?.url ? normaliseHost(tab.url) : '';
       return {
         enabled: settings[STORAGE_KEYS.ENABLED],
         host,

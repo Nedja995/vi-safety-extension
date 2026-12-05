@@ -32,6 +32,7 @@ vi-safety-extension/
 ├── scripts/                 # build.js, generate-icons.js, package.js
 ├── src/
 │   ├── background/          # service-worker.js (MV3) + background.firefox.js (MV2)
+│   ├── blockpage/           # planned (v0.3.1, AD-10): blockpage.{html,css,js} — MV3 block page (DNR redirect target)
 │   ├── content/             # content.js, content.css (document_start block overlay)
 │   ├── manifest/            # manifest.{chrome,edge,firefox,safari}.json
 │   ├── options/             # options.{html,css,js}
@@ -70,6 +71,7 @@ vi-safety-extension/
 | AD-07 | Test-First Quality Gate (Jest ESM) | `tests/`, `jest.config.js` |
 | AD-08 | Node.js Toolchain Baseline | `package.json`, `.github/workflows/` |
 | AD-09 | Host Matching Semantics (Allowlist / Blocklist) | `src/shared/rules.js` and every list operation |
+| AD-10 | Extension Block Page (MV3) | `src/blockpage/`, manifests `web_accessible_resources`, `webpack.config.js` |
 
 ---
 

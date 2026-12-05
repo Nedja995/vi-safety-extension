@@ -4,7 +4,7 @@
  * runtime declarativeNetRequest rule management.
  */
 
-import { STORAGE_KEYS, DEFAULTS, MSG } from '../shared/constants.js';
+import { STORAGE_KEYS, DEFAULTS, MSG, STATIC_RULESET_ID } from '../shared/constants.js';
 import { storageSet, getSettings } from '../shared/storage.js';
 import { normaliseHost, isInList, blockHost, allowHost } from '../shared/rules.js';
 
@@ -19,14 +19,30 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
     // Migrate: merge new defaults without clobbering user data
     const settings = await getSettings();
     await storageSet(settings);
+    await applyStaticRuleset(settings[STORAGE_KEYS.ENABLED]);
     console.info('[VI Safety] Updated — settings migrated.');
   }
 });
 
+// ─── Static Ruleset ───────────────────────────────────────────────────────────
+
+/**
+ * Switch the static ruleset with the master toggle (B-08). Chrome keeps the
+ * enabled set across restarts but resets it to the manifest on extension update.
+ * @param {boolean} enabled
+ * @returns {Promise<void>}
+ */
+async function applyStaticRuleset(enabled) {
+  const ids = [STATIC_RULESET_ID];
+  await chrome.declarativeNetRequest.updateEnabledRulesets(
+    enabled ? { enableRulesetIds: ids } : { disableRulesetIds: ids }
+  );
+}
+
 // ─── Message Router ───────────────────────────────────────────────────────────
 
-chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  handleMessage(msg).then(sendResponse).catch((err) => {
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  handleMessage(msg, sender).then(sendResponse).catch((err) => {
     console.error('[VI Safety] Message error:', err);
     sendResponse({ ok: false, error: err.message });
   });
@@ -35,12 +51,14 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
 // ─── Message Handler ──────────────────────────────────────────────────────────
 
-async function handleMessage(msg) {
+async function handleMessage(msg, sender) {
   const settings = await getSettings();
 
   switch (msg.action) {
     case MSG.GET_STATE: {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      // B-05: a content script asks for its own tab; the popup has no sender.tab.
+      const tab =
+        sender.tab ?? (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
       const host = tab?.url ? normaliseHost(tab.url) : '';
       return {
         enabled: settings[STORAGE_KEYS.ENABLED],
@@ -53,6 +71,7 @@ async function handleMessage(msg) {
 
     case MSG.SET_ENABLED:
       await storageSet({ [STORAGE_KEYS.ENABLED]: msg.value });
+      await applyStaticRuleset(msg.value);
       return { ok: true };
 
     case MSG.ALLOW_SITE: {

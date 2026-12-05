@@ -9,13 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ---
 
-## v0.2.0 — Core Storage, UI Controls & Host Blocking 🔄 In Progress
+## v0.3.0 — Block Overlay, Dynamic Rules & Benchmarks 🔄 In Progress
 
-### [Unreleased] — v0.2.4 Automated Jest Unit Tests
+### [Unreleased] — v0.3.1 Block Warning Overlay & Dynamic Rule Sync
 
 #### Fixed
 
-- B-14 (Edge only): the popup shrank to ~75 % after **Allow**, **Block** or the master toggle — `popup.js` reloaded its own document (`location.reload()`) and Edge re-rendered it at a different scale. The popup now fetches the state again and redraws (`refresh()`); no reload.
+- B-05: `GET_STATE` now answers for the tab that sent the message (`sender.tab`); only the popup, which has no `sender.tab`, gets the active tab — `src/background/service-worker.js`, `src/background/background.firefox.js`.
+
+- B-08: the master toggle now also switches the static ruleset (`updateEnabledRulesets`, `STATIC_RULESET_ID` in `src/shared/constants.js`); after an extension update a stored OFF is re-applied, because Chrome resets the enabled rulesets to the manifest — `src/background/service-worker.js`.
+
+#### Added
+
+- `tests/unit/service-worker.test.js`, `tests/unit/background.firefox.test.js`: message-router tests with mocked `chrome` / `browser` (`GET_STATE` for the popup, B-05, B-08).
+
+#### Docs
+
+- `docs/architecture.md`: AD-05 records the MV3 user-list rule set (option A) and the ads / trackers block counter; new AD-10 Extension Block Page (not implemented); categories moved to v0.5.0 (user decisions 2026-12-05). `AGENTS.md`: planned `src/blockpage/`, AD-10 in the ADR index. `TODO.md`: v0.3.1 items rewritten, B-09 reworded, findings registered (no real ad / tracker list → v0.3.2; Firefox applies no ad rules, Safari API checks → v0.4.1).
+
+## v0.2.0 — Core Storage, UI Controls & Host Blocking ✅ Completed
+
+### [0.2.4] - 2026-12-05 — Automated Jest Unit Tests
+
+#### Fixed
+
+- B-14 (Edge only): the popup shrank to ~75 % after **Allow**, **Block** or the master toggle — `popup.js` reloaded its own document (`location.reload()`) and Edge re-rendered it at a different scale. The popup now fetches the state again and redraws (`refresh()`); no reload. Manual re-test **passed** on Edge 2026-12-05 (user).
 
 #### Added
 
@@ -152,3 +170,4 @@ Rows moved unchanged from `TODO.md` → Open Bugs Register when closed.
 | B-10 | `npm run fx:run` failed: `web-ext-config.mjs` had `artifactsDir` under `build` (web-ext 8.10 accepts it only top-level → "unknown option") and forced Firefox Developer Edition | `web-ext-config.mjs` | ✅ fixed 2026-12-04 (`artifactsDir` top-level, default Firefox) | `npx web-ext build` succeeds |
 | B-11 | Overlay **Allow This Site** on `testsite.studio`: page reloads and stays blocked (works on `adblock.turtlecute.org`) — **reproduced manually 2026-12-04**, cause unknown: check Options lists right after the click and the service-worker console. Suspects: storage write going to `storage.local` after a `sync` quota/error (AD-04 gap), B-05 (wrong tab host) | `src/content/`, `src/shared/storage.js` | ✅ closed 2026-12-05 — not reproducible after the B-01 fix (likely cause: host in both lists, overlay ignored the allowlist — B-01/B-07); re-test **passed** on Chrome/Edge | — |
 | B-13 | Silent `storage.local` fallback: when a `storage.sync` write throws (e.g. `QUOTA_BYTES_PER_ITEM` 8 KB → a list of ~400+ domains), `storageSet` writes to `storage.local`, but `storageGet` keeps reading `sync` — the change is lost while Options shows "Saved ✓"; the stores diverge | `src/shared/storage.js`, `src/background/` (both), `src/options/`, `src/popup/` | ✅ fixed 2026-12-05 (user decision: option A — sync only, visible error, defaults on read error) | 2 × B-13 in `storage.test.js` (`test`); manual quota check **passed** on Chrome 2026-12-05 |
+| B-14 | Edge only: after popup **Allow** / **Block** / master toggle the popup shrinks (~75 %, fonts included) — `popup.js` called `location.reload()` inside the open popup and Edge re-renders it at a different scale; Chrome unaffected. CSS is fixed px — **reproduced manually 2026-12-05** (user) | `src/popup/popup.js` | ✅ fixed 2026-12-05 | manual (no DOM in Jest): popup keeps its size after Allow / Block / toggle — **passed** on Edge 2026-12-05 (user) |

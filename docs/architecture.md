@@ -61,11 +61,19 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * **Chrome, Edge & Safari (MV3):** Static `declarativeNetRequest` rules (`src/rules/block_rules.json`) + runtime `updateDynamicRules` for user allowlist/blocklist changes.
   * **Firefox (MV2):** Persistent background page (`src/background/background.firefox.js`) using `webRequest.onBeforeRequest` (`{ blocking }`) evaluated against storage-backed lists.
   * **Block Overlay:** Injected by `src/content/content.js` at `document_start` when *"Show block warning page"* is enabled.
+* **MV3 user-list rule set (decided 2026-12-05, user — option A):** the background keeps the dynamic rules in sync with storage on install, update and every list / setting change, and removes them when the master toggle is OFF:
+  1. Allowlist → `allowAllRequests` (`main_frame`, `sub_frame`), highest priority — an allowlisted site is exempt from every rule, static ad rules included.
+  2. Blocklist domains (`requestDomains`) → `block` for every resource type except `main_frame`.
+  3. Blocklist `main_frame`: *"Show block warning page"* ON → `redirect` (`regexSubstitution`, original URL in the fragment) to the extension block page (AD-10); OFF → `block` (browser error page).
+  * Matching: `requestDomains` covers subdomains on a label boundary, consistent with AD-09.
+* **Block counter (decided 2026-12-05, user):** counts ads / trackers per page, not blocked or allowed pages. MV3: toolbar badge via `declarativeNetRequest.setExtensionActionOptions({ displayActionCountAsBadgeText: true })`; the popup shows *Blocked on this page* from `getMatchedRules({ tabId })` (granted by `activeTab` on the toolbar click; no `declarativeNetRequestFeedback`). No lifetime total.
 * **Status:** Partial.
-  * Implemented: Firefox `webRequest` blocking (`main_frame` only); MV3 static rules (3 example rules); content-script overlay for blocklisted hosts. On both paths the allowlist wins over the blocklist, and adding a host to one list removes it from the other (B-01, B-07 fixed 2026-12-05).
-  * Not implemented: `updateDynamicRules` is never called — on MV3 a user-blocklisted site is stopped only by the overlay, not at network level.
+  * Implemented: Firefox `webRequest` blocking (`main_frame` only); MV3 static rules (3 example rules), switched with the master toggle (B-08, 2026-12-05); content-script overlay for blocklisted hosts. On both paths the allowlist wins over the blocklist, and adding a host to one list removes it from the other (B-01, B-07 fixed 2026-12-05).
+  * Not implemented: the MV3 user-list rule set above — `updateDynamicRules` is never called; on MV3 a user-blocklisted site is stopped only by the overlay, not at network level.
   * Not implemented: the *"Show block warning page"* setting (`vi_show_warnings`) is saved but never read; the overlay always shows.
-  * Not implemented: category toggles are saved but never used for blocking.
+  * Not implemented: the block counter above — the popup shows `vi_block_count`, which only Firefox increments (B-09).
+  * Not implemented: category toggles are saved but never used for blocking (moved to v0.5.0, user decision 2026-12-05).
+  * Known gap: `block_rules.json` holds 3 example rules, no real ad / tracker list (`TODO.md` v0.3.2); Firefox applies no ad / tracker rules at all (`TODO.md` v0.4.1).
 
 ---
 
@@ -87,7 +95,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * Browser APIs must be mocked in tests—no live network requests.
   * Logic that decides something (list updates, overlay yes/no) lives in `src/shared/` as pure functions so it can be tested; content/background scripts only call it. Code that needs a real DOM (overlay attach) is verified manually and the check is listed in `TODO.md` — Jest runs in Node without a DOM.
   * A module that reads a global at load time (`storage.js` → `chrome.storage`) is loaded with `await import(...)` after the mock is set up — static ESM imports are hoisted above the test body.
-* **Status:** Implemented for `src/shared/`: `rules.js` and `storage.js` tested, no `test.failing` left; coverage threshold met (measured numbers: `docs/session_handoff.md` §2). `jest.config.js` still lists `src/utils/` for coverage — new `dom-utils.js` code must arrive with tests.
+* **Status:** Implemented for `src/shared/`: `rules.js` and `storage.js` tested, no `test.failing` left. The background message routers (`service-worker.js`, `background.firefox.js`) are tested with mocked browser APIs (2026-12-05); they are not in `collectCoverageFrom`; coverage threshold met (measured numbers: `docs/session_handoff.md` §2). `jest.config.js` still lists `src/utils/` for coverage — new `dom-utils.js` code must arrive with tests.
 * *(Changed 2026-12-04: "a failing Jest test before the fix" → `test.failing()` with a bug ID and register entry. Reason: a plain failing test turns the suite red until the fix; `test.failing` keeps it green and still forces marker removal.)*
 
 ---
@@ -116,3 +124,14 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * **Legacy entries:** raw invalid entries stored before B-03 stay in storage, never match, and are removed by exact string with ✕ in Options.
 * **Scope:** user lists only. MV3 static `declarativeNetRequest` rules (`block_rules.json`) follow DNR `urlFilter` semantics, not these rules; MV3 network-level enforcement of user lists is not implemented (AD-05).
 * **Status:** Implemented and unit-tested (`tests/unit/rules.test.js`); manual results 2026-12-04/05 in `CHANGELOG.md` [0.2.2].
+
+---
+
+## AD-10: Extension Block Page (MV3)
+
+* **Decision (2026-12-05, user — AD-05 option A):** a blocklisted `main_frame` with *"Show block warning page"* ON is redirected by `declarativeNetRequest` to an extension page instead of loading under the overlay — the blocked site never runs.
+  * **Module:** `src/blockpage/` (`blockpage.{html,css,js}`), an extension page like `popup/` and `options/`; may import `src/shared/` and later `src/utils/`; listed in `web_accessible_resources` (required for a DNR redirect target) and built as a webpack entry.
+  * **Input:** the original URL in the fragment (`blockpage.html#<url>`); the host is taken with `normaliseHost` (AD-09).
+  * **Actions:** **Go Back**; **Allow This Site** → `ALLOW_SITE` message, then navigate to the original URL.
+  * Firefox: the same page is the intended B-12 fix (`TODO.md` v0.4.1).
+* **Status:** Not implemented (`TODO.md` v0.3.1).

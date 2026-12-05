@@ -9,10 +9,10 @@
 ## 1. Active Pointer
 
 - **Project:** `vi-safety-extension` | **Targets:** Chrome, Edge, Safari (MV3) · Firefox (MV2)
-- **Branch:** `main` | **Last release:** `v0.2.3` (2026-12-05, `CHANGELOG.md` [0.2.3])
-- **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f`
-- **Active milestone:** `TODO.md` → `v0.2.4 — Automated Jest Unit Tests`
-- **Current focus:** v0.2.4 test items done (`rules.test.js` AD-09 gaps, `storage.test.js`; uncommitted). B-14 committed (`a62e4b4`), Edge re-test pending before closing v0.2.4.
+- **Branch:** `main` | **Last release:** `v0.2.4` (2026-12-05, `CHANGELOG.md` [0.2.4]; close-out docs uncommitted)
+- **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`
+- **Active milestone:** `TODO.md` → `v0.3.1 — Block Warning Overlay & Dynamic Rule Sync`
+- **Current focus:** v0.3.1 — B-05, B-08 fixed, decisions recorded (AD-05, new AD-10); all uncommitted. Next: MV3 user-list rule set.
 - **Version numbers:** docs use `0.2.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (`TODO.md` v0.4.3).
 
 ---
@@ -21,22 +21,22 @@
 
 | Check | Command (`cmd.exe`) | Measured result |
 | :--- | :--- | :--- |
-| Tests | `npm test` | 2 suites, **50 passed**, no `test.failing` left |
-| Coverage | `npm run test:coverage` | threshold met: 97.5 % lines, 85 % branches, 100 % functions |
+| Tests | `npm test` | 4 suites, **57 passed**, no `test.failing` left |
+| Coverage | `npm run test:coverage` | threshold met: 97.6 % lines, 92.6 % branches, 100 % functions |
 | Lint | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) |
-| Build | `npm run build:all` | all 4 targets build; each `dist/<target>/` has `_locales/`, `rules/`, `assets/icons/` |
+| Build | `npm run build:all` | all 4 targets build (Windows, user 2026-12-05) |
 
 ---
 
 ## 3. Next Queue (execute in order)
 
-1. **Close v0.2.4:** `CHANGELOG.md` `[Unreleased]` → `[0.2.4] - <date>`, move v0.2.4 out of `TODO.md` (B-14 row → Closed Bugs Register after the Edge re-test), overwrite this file; user commits.
+1. **v0.3.1 remaining items** in `TODO.md` order: MV3 user-list rule set → block page (AD-10) → warning setting → B-09 (AD-05).
 
 ---
 
 ## 4. Blockers, Open User Decisions & Do-Not-Raise
 
-- **Waiting on the user:** Edge re-test of B-14 (popup keeps its size after Allow / Block / toggle).
+- **Waiting on the user:** nothing.
 - **Open decisions (not scheduled before v0.5.0):** rule-list protection — `TODO.md` v0.5.0 `[DECISION]`.
 - **Known gaps** (documented or intended, not implemented — never "verify" these): AD-04, AD-05 Status lines; `TODO.md` v0.3.1, v0.4.3, *Later — Large Lists & Device Sync*.
 - **Do-not-raise (user decisions):**
@@ -50,6 +50,6 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files:** `tests/unit/rules.test.js`, `tests/unit/storage.test.js`, `TODO.md`, `CHANGELOG.md`, `docs/session_handoff.md`
-- **Verified / failed so far:** `npm test` 50 passed, `npm run test:coverage` threshold met, `npm run lint` 0 errors (Linux VM, Node 22); `npm run build:all` not verified — the VM cannot delete files, so webpack `clean` fails with EPERM on `dist/chrome/_metadata` (sandbox, not code)
-- **Exact next edit or command:** user runs `npm run build:all` on Windows and the Edge re-test of B-14, then queue item 1
+- **Uncommitted touched files:** `src/background/service-worker.js`, `src/background/background.firefox.js`, `src/shared/constants.js`, `tests/unit/service-worker.test.js`, `tests/unit/background.firefox.test.js`, `AGENTS.md`, `TODO.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/session_handoff.md`
+- **Verified / failed so far:** B-05, B-08 confirmed by `test.failing`, then fixed; `npm test` 57 passed, lint 0 errors (VM); `npm run build:all`, B-08 Chrome/Edge check and B-14 Edge re-test **passed** (user, Windows)
+- **Exact next edit or command:** MV3 user-list rule set (`TODO.md` v0.3.1)
