@@ -41,17 +41,24 @@ async function refresh() {
   }
   const stats = await sendMsg({ action: MSG.GET_STATS });
   renderState(state, stats);
-  await renderPageBlockCount();
+  await renderPageBlockCount(state);
 }
 
 /**
  * MV3 (B-09, AD-05): requests blocked on the current tab, from the browser's
  * rule matches — `activeTab` is granted by the toolbar click, so no
- * `declarativeNetRequestFeedback` is needed. Firefox MV2 has no
- * `declarativeNetRequest` and keeps the stored count from `renderState`.
+ * `declarativeNetRequestFeedback` is needed. Firefox has no `getMatchedRules`:
+ * it shows the background's estimate (`pageBlockCount`, `request-counter.js`).
+ * @param {{ pageBlockCount?: number }} state - `GET_STATE` response
  */
-async function renderPageBlockCount() {
-  if (!api.declarativeNetRequest?.getMatchedRules) return;
+async function renderPageBlockCount(state) {
+  if (!api.declarativeNetRequest?.getMatchedRules) {
+    if (typeof state.pageBlockCount === 'number') {
+      $statBlocked.textContent = state.pageBlockCount;
+      $statBlockedLabel.textContent = 'Blocked on this page (approx.)';
+    }
+    return;
+  }
   try {
     const [tab] = await api.tabs.query({ active: true, currentWindow: true });
     if (tab?.id === undefined) return;

@@ -109,6 +109,18 @@ export function parseBlockedUrl(hash) {
 }
 
 /**
+ * Host of the site a tab shows (B-16): on the block page (AD-10, full or plain mode)
+ * the blocked site from the fragment — the page URL itself only holds the extension id.
+ * @param {string} tabUrl
+ * @param {string} blockPageUrl - `runtime.getURL('blockpage/blockpage.html')`
+ * @returns {string} normalised host, or `''`
+ */
+export function tabHost(tabUrl, blockPageUrl) {
+  if (!tabUrl.startsWith(blockPageUrl)) return normaliseHost(tabUrl);
+  return parseBlockedUrl(new URL(tabUrl).hash)?.host ?? '';
+}
+
+/**
  * Decide whether the content script shows the block overlay.
  * The allowlist wins over the blocklist (same rule as the Firefox `webRequest` path);
  * the *"Show block warning page"* setting turns the overlay off (AD-05).
@@ -118,4 +130,17 @@ export function parseBlockedUrl(hash) {
  */
 export function shouldShowOverlay(state) {
   return Boolean(state?.enabled && state.isBlocked && !state.isAllowed && state.showWarnings);
+}
+
+/**
+ * Decide whether the block page stays on reload (AD-10): only while the site
+ * would still be redirected to this page mode — the full page needs warnings ON,
+ * the plain page (Firefox, B-12) warnings OFF. Otherwise the page returns to the site.
+ * @param {{ enabled?: boolean, isBlocked?: boolean, isAllowed?: boolean, showWarnings?: boolean } | undefined} state
+ * @param {boolean} plain - the page was opened in plain mode
+ * @returns {boolean}
+ */
+export function shouldStayOnBlockPage(state, plain) {
+  if (!plain) return shouldShowOverlay(state);
+  return Boolean(state?.enabled && state.isBlocked && !state.isAllowed && !state.showWarnings);
 }

@@ -1,24 +1,54 @@
 /**
- * @fileoverview Unit tests — background.firefox.js message router (MV2, mocked browser)
+ * @fileoverview Unit tests — background.firefox.js: message router, DNR rule sync and
+ * page block counter (MV2, mocked browser)
  * Run: npm test
  */
 
 import { jest } from '@jest/globals';
-import { MSG, STORAGE_KEYS } from '../../src/shared/constants.js';
+import { MSG, STORAGE_KEYS, STATIC_RULESET_IDS } from '../../src/shared/constants.js';
+import { USER_RULE_IDS } from '../../src/shared/dynamic-rules.js';
 
 // background.firefox.js registers its listeners and storage.js resolves the
 // storage API at module evaluation — the mock must exist before the dynamic import below.
 const mockStore = {};
+const BLOCK_PAGE_URL = 'moz-extension://vi-safety-test/blockpage/blockpage.html';
 let onMessage;
+let onInstalled;
+let onStorageChanged;
+let dynamicRules = [];
+const webRequest = {};
+let onTabRemoved;
+
+/** Mock of a `webRequest` event that keeps its listener under `name`. */
+const webRequestEvent = (name) => ({
+  addListener: jest.fn((listener) => (webRequest[name] = listener)),
+});
 
 globalThis.browser = {
   runtime: {
-    onInstalled: { addListener: jest.fn() },
+    getURL: jest.fn((path) => `moz-extension://vi-safety-test/${path}`),
+    onInstalled: { addListener: jest.fn((listener) => (onInstalled = listener)) },
     onMessage: { addListener: jest.fn((listener) => (onMessage = listener)) },
   },
-  webRequest: { onBeforeRequest: { addListener: jest.fn() } },
-  tabs: { query: jest.fn(async () => [{ url: 'https://active.example/' }]) },
+  browserAction: { setBadgeText: jest.fn(async () => {}) },
+  declarativeNetRequest: {
+    updateEnabledRulesets: jest.fn(async () => {}),
+    updateDynamicRules: jest.fn(async ({ removeRuleIds, addRules }) => {
+      dynamicRules = [...dynamicRules.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
+    }),
+  },
+  webRequest: {
+    onSendHeaders: webRequestEvent('onSendHeaders'),
+    onCompleted: webRequestEvent('onCompleted'),
+    onErrorOccurred: webRequestEvent('onErrorOccurred'),
+    onBeforeRequest: webRequestEvent('onBeforeRequest'),
+  },
+  tabs: {
+    query: jest.fn(async () => [{ id: 7, url: 'https://active.example/' }]),
+    onRemoved: { addListener: jest.fn((listener) => (onTabRemoved = listener)) },
+  },
   storage: {
+    onChanged: { addListener: jest.fn((listener) => (onStorageChanged = listener)) },
     sync: {
       get: jest.fn(async (keys) => {
         const result = {};
@@ -32,8 +62,25 @@ globalThis.browser = {
 
 await import('../../src/background/background.firefox.js');
 
+/** Deliver a storage.onChanged event and let its rule sync finish. */
+async function changeStorage(items) {
+  Object.assign(mockStore, items);
+  const changes = Object.fromEntries(Object.keys(items).map((k) => [k, {}]));
+  onStorageChanged(changes, 'sync');
+  await new Promise((resolve) => setImmediate(resolve));
+}
+
+/** A subresource request of tab 7 that Firefox aborted before sending (DNR block). */
+const blockedRequest = (requestId) => ({
+  requestId,
+  tabId: 7,
+  type: 'image',
+  error: 'NS_ERROR_ABORT',
+});
+
 beforeEach(() => {
   Object.keys(mockStore).forEach((k) => delete mockStore[k]);
+  dynamicRules = [];
   jest.clearAllMocks();
 });
 
@@ -47,10 +94,126 @@ describe('GET_STATE', () => {
     mockStore[STORAGE_KEYS.BLOCKLIST] = ['loading.example'];
     const state = await onMessage(
       { action: MSG.GET_STATE },
-      { tab: { url: 'https://loading.example/page' } }
+      { tab: { id: 3, url: 'https://loading.example/page' } }
     );
     expect(state.host).toBe('loading.example');
     expect(state.isBlocked).toBe(true);
     expect(browser.tabs.query).not.toHaveBeenCalled();
+  });
+
+  // B-16 (fixed 2026-12-05): on the block page the popup got the extension id as host, so Allow saved the id.
+  test('B-16: on the plain block page the host is the blocked site', async () => {
+    mockStore[STORAGE_KEYS.BLOCKLIST] = ['blocked.example'];
+    browser.tabs.query.mockResolvedValueOnce([
+      { id: 7, url: `${BLOCK_PAGE_URL}?plain#https://www.blocked.example/a` },
+    ]);
+    const state = await onMessage({ action: MSG.GET_STATE }, {});
+    expect([state.host, state.isBlocked]).toEqual(['blocked.example', true]);
+  });
+});
+
+describe('DNR rule sync (AD-05)', () => {
+  test('a list change enables the static rulesets and applies the user rules', async () => {
+    await changeStorage({ [STORAGE_KEYS.BLOCKLIST]: ['blocked.example'] });
+    expect(browser.declarativeNetRequest.updateEnabledRulesets).toHaveBeenCalledWith({
+      enableRulesetIds: STATIC_RULESET_IDS,
+    });
+    expect(dynamicRules.map((r) => r.id)).toEqual([
+      USER_RULE_IDS.BLOCKLIST_SUBRESOURCES,
+      USER_RULE_IDS.BLOCKLIST_MAIN_FRAME,
+    ]);
+  });
+
+  test('warnings ON → blocklisted page redirects to the block page', async () => {
+    await changeStorage({
+      [STORAGE_KEYS.BLOCKLIST]: ['blocked.example'],
+      [STORAGE_KEYS.SHOW_WARNINGS]: true,
+    });
+    const rule = dynamicRules.find((r) => r.id === USER_RULE_IDS.BLOCKLIST_MAIN_FRAME);
+    expect(rule.action.redirect.regexSubstitution).toBe(`${BLOCK_PAGE_URL}#\\0`);
+  });
+
+  // B-12 (fixed 2026-12-05): Firefox keeps the old page for a blocked navigation — plain block page.
+  test('B-12: warnings OFF → blocklisted page redirects to the plain block page', async () => {
+    await changeStorage({
+      [STORAGE_KEYS.BLOCKLIST]: ['blocked.example'],
+      [STORAGE_KEYS.SHOW_WARNINGS]: false,
+    });
+    const rule = dynamicRules.find((r) => r.id === USER_RULE_IDS.BLOCKLIST_MAIN_FRAME);
+    expect(rule.action.redirect.regexSubstitution).toBe(`${BLOCK_PAGE_URL}?plain#\\0`);
+  });
+
+  test('master toggle OFF disables the static rulesets and removes the user rules', async () => {
+    await changeStorage({ [STORAGE_KEYS.BLOCKLIST]: ['blocked.example'] });
+    await changeStorage({ [STORAGE_KEYS.ENABLED]: false });
+    expect(browser.declarativeNetRequest.updateEnabledRulesets).toHaveBeenLastCalledWith({
+      disableRulesetIds: STATIC_RULESET_IDS,
+    });
+    expect(dynamicRules).toEqual([]);
+  });
+
+  test('ignores unrelated keys and other storage areas', async () => {
+    onStorageChanged({ [STORAGE_KEYS.THEME]: {} }, 'sync');
+    onStorageChanged({ [STORAGE_KEYS.BLOCKLIST]: {} }, 'local');
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(browser.declarativeNetRequest.updateDynamicRules).not.toHaveBeenCalled();
+  });
+
+  test('BLOCK_SITE answers after the rules contain the host', async () => {
+    const response = await onMessage({ action: MSG.BLOCK_SITE, host: 'new.example' }, {});
+    expect(response).toEqual({ ok: true });
+    expect(dynamicRules[0].condition.requestDomains).toEqual(['new.example']);
+  });
+
+  test('ALLOW_SITE answers after the allowlist rule exists', async () => {
+    await onMessage({ action: MSG.ALLOW_SITE, host: 'ok.example' }, {});
+    expect(dynamicRules.map((r) => r.id)).toEqual([USER_RULE_IDS.ALLOWLIST]);
+  });
+
+  test('an extension update re-applies the rules', async () => {
+    await onInstalled({ reason: 'update' });
+    expect(browser.declarativeNetRequest.updateDynamicRules).toHaveBeenCalled();
+  });
+});
+
+describe('page block counter (estimate)', () => {
+  beforeEach(() => webRequest.onBeforeRequest({ tabId: 7, type: 'main_frame' }));
+
+  test('GET_STATE reports requests aborted before sending on the tab', async () => {
+    webRequest.onErrorOccurred(blockedRequest('1'));
+    webRequest.onErrorOccurred(blockedRequest('2'));
+    expect((await onMessage({ action: MSG.GET_STATE }, {})).pageBlockCount).toBe(2);
+  });
+
+  test('a new page resets the count', async () => {
+    webRequest.onErrorOccurred(blockedRequest('1'));
+    webRequest.onBeforeRequest({ tabId: 7, type: 'main_frame' });
+    expect((await onMessage({ action: MSG.GET_STATE }, {})).pageBlockCount).toBe(0);
+  });
+
+  test('a closed tab drops its count', async () => {
+    webRequest.onErrorOccurred(blockedRequest('1'));
+    onTabRemoved(7);
+    expect((await onMessage({ action: MSG.GET_STATE }, {})).pageBlockCount).toBe(0);
+  });
+
+  test('the toolbar badge shows the tab count and is cleared for a new page', () => {
+    webRequest.onErrorOccurred(blockedRequest('1'));
+    webRequest.onErrorOccurred(blockedRequest('2'));
+    expect(browser.browserAction.setBadgeText).toHaveBeenLastCalledWith({ tabId: 7, text: '2' });
+    webRequest.onBeforeRequest({ tabId: 7, type: 'main_frame' });
+    expect(browser.browserAction.setBadgeText).toHaveBeenLastCalledWith({ tabId: 7, text: '' });
+  });
+
+  test('an uncounted error does not touch the badge', () => {
+    browser.browserAction.setBadgeText.mockClear();
+    webRequest.onErrorOccurred({ ...blockedRequest('1'), error: 'NS_ERROR_NET_RESET' });
+    expect(browser.browserAction.setBadgeText).not.toHaveBeenCalled();
+  });
+
+  test('a request aborted after sending is not counted', async () => {
+    webRequest.onSendHeaders({ requestId: '1' });
+    webRequest.onErrorOccurred(blockedRequest('1'));
+    expect((await onMessage({ action: MSG.GET_STATE }, {})).pageBlockCount).toBe(0);
   });
 });

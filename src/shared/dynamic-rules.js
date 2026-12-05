@@ -1,5 +1,6 @@
 /**
- * @fileoverview MV3 `declarativeNetRequest` dynamic rules for the user lists (AD-05).
+ * @fileoverview `declarativeNetRequest` dynamic rules for the user lists (AD-05) —
+ * MV3 targets and Firefox MV2.
  * Pure functions — no browser API calls. Call from any context.
  */
 
@@ -36,11 +37,17 @@ export function toRequestDomains(list) {
  * empty — `requestDomains` must not be empty.
  * @param {string[]} allowlist
  * @param {string[]} blocklist
- * @param {{ showWarnings: boolean, blockPageUrl: string }} options - `blockPageUrl`:
- *   absolute URL of the block page (AD-10), e.g. from `runtime.getURL`
+ * @param {{ showWarnings: boolean, blockPageUrl: string, plainBlockPageUrl?: string }} options -
+ *   `blockPageUrl`: absolute URL of the block page (AD-10), e.g. from `runtime.getURL`;
+ *   `plainBlockPageUrl` (Firefox): with warnings OFF, redirect there instead of `block` —
+ *   Firefox shows no error page for a blocked navigation and keeps the old page (B-12)
  * @returns {chrome.declarativeNetRequest.Rule[]}
  */
-export function buildUserRules(allowlist, blocklist, { showWarnings, blockPageUrl }) {
+export function buildUserRules(
+  allowlist,
+  blocklist,
+  { showWarnings, blockPageUrl, plainBlockPageUrl }
+) {
   const rules = [];
   const allowed = toRequestDomains(allowlist);
   const blocked = toRequestDomains(blocklist);
@@ -60,14 +67,16 @@ export function buildUserRules(allowlist, blocklist, { showWarnings, blockPageUr
       action: { type: 'block' },
       condition: { requestDomains: blocked },
     });
-    // Warnings ON: redirect to the block page with the original URL (`\\0`) in the fragment.
+    // Redirect to the block page with the original URL (`\\0`) in the fragment:
+    // warnings ON → full page; OFF → plain page where given (Firefox), else `block`.
+    const target = showWarnings ? blockPageUrl : plainBlockPageUrl;
     rules.push({
       id: USER_RULE_IDS.BLOCKLIST_MAIN_FRAME,
       priority: BLOCK_PRIORITY,
-      action: showWarnings
-        ? { type: 'redirect', redirect: { regexSubstitution: `${blockPageUrl}#\\0` } }
+      action: target
+        ? { type: 'redirect', redirect: { regexSubstitution: `${target}#\\0` } }
         : { type: 'block' },
-      condition: showWarnings
+      condition: target
         ? { regexFilter: '^.+$', requestDomains: blocked, resourceTypes: ['main_frame'] }
         : { requestDomains: blocked, resourceTypes: ['main_frame'] },
     });

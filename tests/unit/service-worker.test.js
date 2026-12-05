@@ -87,6 +87,16 @@ describe('GET_STATE', () => {
     expect(state.showWarnings).toBe(true);
     expect(chrome.tabs.query).not.toHaveBeenCalled();
   });
+
+  // B-16 (fixed 2026-12-05): on the block page the popup got the extension id as host, so Allow saved the id.
+  test('B-16: on the block page the host is the blocked site', async () => {
+    mockStore[STORAGE_KEYS.BLOCKLIST] = ['blocked.example'];
+    chrome.tabs.query.mockResolvedValueOnce([
+      { url: 'chrome-extension://abc/blockpage/blockpage.html#https://www.blocked.example/a' },
+    ]);
+    const state = await send({ action: MSG.GET_STATE });
+    expect([state.host, state.isBlocked]).toEqual(['blocked.example', true]);
+  });
 });
 
 // B-08 (fixed 2026-12-05): the master toggle also switches the static rulesets.

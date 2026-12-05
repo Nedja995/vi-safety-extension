@@ -9,7 +9,7 @@
 
 - **Project:** `vi-safety-extension` — cross-browser content safety & blocker extension (**Chrome, Edge, Safari** MV3; **Firefox** MV2).
 - **Goals** (not the current state — what is implemented: ADR **Status** lines in `docs/architecture.md`):
-  1. **Ad, tracker & harmful content blocking:** network request blocking (`declarativeNetRequest` on MV3; `webRequest.onBeforeRequest` on Firefox MV2) and `document_start` block overlay injection.
+  1. **Ad, tracker & harmful content blocking:** network request blocking (`declarativeNetRequest` on every target — Firefox MV2 from Firefox 128, AD-05) and `document_start` block overlay injection.
   2. **Configurable categories & site overrides:** toggle categories (*Malware*, *Phishing*, *Adult*, *Gambling*, *Violence*) plus per-site Allowlist and Blocklist persisted in `storage.sync`.
   3. **Multi-browser packaging:** webpack build per target (`npm run build:<target>`, `npm run build:all`) outputting to `dist/{chrome,edge,firefox,safari}`.
 - **Stack:** Node.js ≥ 20 (22 LTS recommended), JavaScript (ES2022+ ESM), webpack (`webpack.config.js`), Jest (`--experimental-vm-modules`), ESLint (`eslint.config.js`), Prettier (`.prettierrc.json`), `web-ext` (`web-ext-config.mjs`).
@@ -21,6 +21,7 @@
   - Build: `npm run build:all` (one target: `npm run build:chrome`)
   - Firefox run: `npm run fx:run` (`web-ext run`)
   - Update the EasyList / EasyPrivacy rulesets: `npm run rules:update` (AD-11)
+  - Commit & push (always together, one line): `git add -A && git commit -m "<subject>" -m "<trailer>" && git push`
 
 ---
 
@@ -33,13 +34,13 @@ vi-safety-extension/
 ├── scripts/                 # build.js, build-rules.js, generate-icons.js, package.js
 ├── src/
 │   ├── background/          # service-worker.js (MV3) + background.firefox.js (MV2)
-│   ├── blockpage/           # blockpage.{html,css,js} — MV3 block page, DNR redirect target (AD-10)
+│   ├── blockpage/           # blockpage.{html,css,js} — block page, DNR redirect target (AD-10)
 │   ├── content/             # content.js, content.css (document_start block overlay)
 │   ├── manifest/            # manifest.{chrome,edge,firefox,safari}.json
 │   ├── options/             # options.{html,css,js}
 │   ├── popup/               # popup.{html,css,js} (360px)
 │   ├── rules/               # block_rules.json + generated easylist.json, easyprivacy.json (MV3 static rulesets, AD-11), cosmetic.json (AD-12)
-│   ├── shared/              # browser-polyfill.js, constants.js, cosmetic.js, dynamic-rules.js, rules.js, storage.js
+│   ├── shared/              # browser-polyfill.js, constants.js, cosmetic.js, dynamic-rules.js, request-counter.js, rules.js, storage.js
 │   ├── utils/               # empty — DOM helpers arrive with the feature that needs them (AD-02)
 │   ├── assets/icons/        # icon.svg + generated icon-{16,32,48,128}.png
 │   └── _locales/en/         # messages.json (single i18n source, copied to dist by webpack)
@@ -49,15 +50,15 @@ vi-safety-extension/
 
 - **`src/background/`** (`service-worker.js` & `background.firefox.js`):
   - **Stateless MV3 lifecycle (`service-worker.js`):** terminates after ~30 s. Never rely on in-memory globals — hydrate from `src/shared/storage.js` on startup/events. Register all `runtime.onMessage` and `declarativeNetRequest` listeners synchronously at the top level.
-  - **Firefox MV2 (`background.firefox.js`):** persistent background page using `webRequest.onBeforeRequest` (`{ blocking }`) checked against lists loaded from storage.
+  - **Firefox MV2 (`background.firefox.js`):** persistent background page; the same `declarativeNetRequest` rule sync as the service worker, plus non-blocking `webRequest` listeners for the page block estimate (AD-05).
 - **`src/content/`** (`content.js`, `content.css`): isolated-world DOM access at `document_start`. Never call `tabs`, `scripting` or `declarativeNetRequest` directly — message the background worker instead. Prefix all injected CSS/IDs.
-- **`src/shared/`** (`browser-polyfill.js`, `constants.js`, `cosmetic.js`, `dynamic-rules.js`, `rules.js`, `storage.js`): core business logic, normalized rule helpers, storage wrapper and cross-browser API shim (`chrome`→`browser` on MV3; replaced by `webextension-polyfill` in Firefox builds). Must remain 100 % free of `window`/`document` DOM calls.
+- **`src/shared/`** (`browser-polyfill.js`, `constants.js`, `cosmetic.js`, `dynamic-rules.js`, `request-counter.js`, `rules.js`, `storage.js`): core business logic, normalized rule helpers, storage wrapper and cross-browser API shim (`chrome`→`browser` on MV3; replaced by `webextension-polyfill` in Firefox builds). Must remain 100 % free of `window`/`document` DOM calls.
 - **`src/utils/`** (empty): DOM helpers for `content/`, `popup/` and `options/` only, created with the feature that needs them (element hiding needs none — AD-12). **Never** import it inside `background/` or `shared/`. Pure, non-DOM helpers (URL checks, list logic) belong in `src/shared/`.
 
 ### 2b. Platform Constraints
 
 - **Chrome, Edge & Safari (MV3):** use `declarativeNetRequest` static rules (`src/rules/block_rules.json`). Runtime allow/block overrides via `updateDynamicRules` are the target design (AD-05, not implemented yet).
-- **Firefox (MV2):** route promise-based WebExtensions APIs via `src/shared/browser-polyfill.js`; validate with `web-ext-config.mjs`.
+- **Firefox (MV2, 128+):** `declarativeNetRequest` static + dynamic rules like MV3, but no `getMatchedRules` / `setExtensionActionOptions` (no badge) and no error page for a blocked navigation (redirect instead, AD-10); route promise-based WebExtensions APIs via `src/shared/browser-polyfill.js`; validate with `web-ext-config.mjs`.
 
 **ADR index** (titles only — status and details live in `docs/architecture.md`):
 
@@ -89,6 +90,7 @@ vi-safety-extension/
 - **No secrets** in the repo or in git remote URLs (existing exception: see handoff §4 Do-Not-Raise).
 - **Scope:** work only on the active sub-version (`TODO.md`, queue in `docs/session_handoff.md` §3). Findings outside it are reported and registered in `TODO.md`, not fixed.
 - **Decisions:** items marked `[DECISION]` get options + trade-offs + a recommendation; wait for the user before coding.
+- **Commit commands:** whenever a commit is proposed or made, give the push in the same single-line `cmd.exe` command (`git add -A && git commit … && git push`) — never a commit without its push (user rule 2026-12-05).
 - **Definition of Done (per sub-version):** `npm test` green, `npm run lint` without errors, `npm run build:all` succeeds, docs synced (§4), one commit per sub-version (the user commits).
 
 ---

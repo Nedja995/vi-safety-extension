@@ -81,6 +81,10 @@ body {
   line-height: 1.5;
 }
 
+.actions[hidden] {
+  display: none;
+}
+
 .actions {
   display: flex;
   gap: 12px;

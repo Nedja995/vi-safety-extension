@@ -29,7 +29,9 @@
 - [ ] Single version source: `package.json` `version` injected into all manifests and `EXTENSION_VERSION` at build time (today `1.0.0` everywhere vs. `0.2.x` in docs).
 - [ ] Before making the repo public: revoke the GitHub token embedded in the `origin` URL and run `git remote set-url origin https://github.com/Nedja995/vi-safety-extension.git` (user decision 2026-12-05: keep until then).
 - [ ] `src/options/options.js` still assigns `innerHTML` (category rows, list reset) — replace with DOM construction before store submission; `web-ext lint` / AMO review flag `innerHTML` assignments (finding 2026-12-05).
+- [ ] `web-ext lint` (Firefox build) warns `COINMINER_USAGE_DETECTED` in `rules/easyprivacy.json` — check whether AMO review accepts it or the matching rule text must be avoided (finding 2026-12-05, B-12 session).
 - [ ] Replace manifest placeholders: `author` (`Your Name`), `homepage_url` (`yourorg`), Firefox gecko id (`vi-safety@yourorg.com`).
+- [ ] `vi_block_count` (`STORAGE_KEYS.BLOCK_COUNT`) is no longer incremented on any target since Firefox moved to DNR — remove it with its `GET_STATE` / `GET_STATS` fields and the popup fallback, or give it a meaning (finding 2026-12-05).
 - [ ] Permissions policy ADR; remove unused MV3 permissions (`notifications`, `declarativeNetRequestWithHostAccess`) unless a feature needs them — `scripting` is used by element hiding (AD-12).
 - [ ] `[DECISION]` Root `public/` for files copied as-is (`_locales/`, icons, maybe `rules/*.json`) vs. everything under `src/` (today, AD-01). Styles stay colocated with their page in `src/`. If adopted: `webpack.config.js` copy paths, `generate-icons.js` output, README/AGENTS trees, AD-01 changed-decision note.
 
@@ -49,9 +51,13 @@
 
 ### v0.4.1 — Firefox MV2 & Safari MV3 Target Parity
 
-- [ ] Fix B-12: Firefox redirects a blocked page to an extension block page instead of cancelling the request.
+- [x] Fix B-12: Firefox redirects a blocked page to an extension block page instead of cancelling the request (code + unit test 2026-12-05).
 - [ ] Test Firefox MV2 build (`npm run build:firefox`) with `web-ext` (`webRequest.onBeforeRequest` blocking + `webextension-polyfill` swap).
-- [ ] Firefox applies no ad / tracker rules — only the user blocklist on `main_frame` (finding 2026-12-05): verify Firefox `declarativeNetRequest` support in MV2 or apply the same list via `webRequest`.
+- [x] Firefox applies no ad / tracker rules — only the user blocklist on `main_frame` (finding 2026-12-05). Checked 2026-12-05 (MDN BCD, Mozilla add-ons blog): `declarativeNetRequest` and the `declarative_net_request` key work in MV2 from Firefox 113 (`updateDynamicRules`, `updateEnabledRulesets`, redirect, header rules); `getMatchedRules` and `setExtensionActionOptions` are **not** supported; a rule with unknown properties is dropped before Firefox 128. Manifest `strict_min_version` is 109.
+  - [x] Decided 2026-12-05 (user): option A — DNR static + dynamic rules on Firefox MV2, minimum Firefox 128 (AD-05 change note).
+  - [x] Implemented 2026-12-05: DNR on Firefox (AD-05) and the page counter estimate (option C1, user decision 2026-12-05).
+  - [ ] `[DECISION]` B-17: Firefox `data:` redirect rules — packaged redirect files (`extensionPath`), convert to `block`, or leave them Chrome-only.
+  - [x] Manual check (Firefox ≥ 128, `npm run fx:run`): extension loads without rule errors (Browser Console); ad / tracker requests blocked on `adblock.turtlecute.org`; popup shows *Blocked on this page (approx.)* > 0 (**passed** 2026-12-05: 78 vs. 79) and it resets on a new page; toolbar badge shows the same number; no `webbundle` warnings on `about:debugging` (B-15); allowlisted site → nothing blocked; toggle OFF → nothing blocked; blocklisted site → block page (warnings ON) / plain block page (OFF). — **passed** 2026-12-05 (user, Firefox 161 and Chrome), except 8 redirect rules → B-17.
 - [ ] Firefox element hiding (AD-12): `tabs.insertCSS` with `cssOrigin: 'user'` in `background.firefox.js`.
 - [ ] Verify Safari supports `setExtensionActionOptions` (badge), `getMatchedRules` and `regexSubstitution` redirects (AD-05, AD-10).
 - [ ] Test Safari build (`npm run build:safari`) and Xcode conversion (`xcrun safari-web-extension-converter`).
@@ -65,4 +71,4 @@ Only unresolved bugs. Candidates found by code reading (2026-12-04); each is con
 | ID | Description | Module | Target | Guarding Test |
 | :--- | :--- | :--- | :--- | :--- |
 | B-02 | `addToList` dedupes by suffix match → adding `sub.example.com` when `example.com` is listed is a silent no-op | `src/shared/rules.js` | **Known issue** — later version, not scheduled (user decision 2026-12-05). Harmless: the subdomain is already covered; only the "Saved ✓" message is misleading | — |
-| B-12 | Firefox: blocking a site and pressing **F5** looks like "nothing happens" — DevTools → Network shows the request **was blocked**, but cancelling a reload leaves the old page on screen. A fresh navigation shows Firefox's error page; after an extension reload the overlay appears instead. **Reproduced manually 2026-12-05** (again after the B-01 fix: DevTools shows `GET / — Blocked By VI Safety` on `adblock.turtlecute.org` while the old page stays visible; also after popup **Block**). Fix direction: redirect the blocked `main_frame` to an extension block page (`redirectUrl`) instead of `cancel` | `src/background/background.firefox.js` | v0.4.1 (user decision 2026-12-05: keep for later) | to write |
+| B-17 | Firefox skips 8 list rules (`easylist` 7, `easyprivacy` 1): EasyList `$redirect` filters convert to DNR `redirect` with a `data:` URL (empty MP4 / empty script), and Firefox refuses `data:` redirect targets (`Access denied for URL data:…` on `about:debugging`, **reproduced manually 2026-12-05**, Firefox 161). Chrome / Edge load them | `scripts/build-rules.js`, `src/rules/` | v0.4.1 — `[DECISION]` below | to write |

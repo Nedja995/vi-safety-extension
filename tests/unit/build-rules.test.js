@@ -8,8 +8,10 @@ import {
   assignRuleIds,
   assertListPriorities,
   parseCosmeticFilters,
+  removeChromeOnlyResourceTypes,
 } from '../../scripts/build-rules.js';
 import { MAX_LIST_RULE_PRIORITY, NON_BLOCKING_RULE_ID_MIN } from '../../src/shared/constants.js';
+import { readFileSync } from 'fs';
 
 const block = (condition, priority = 1000) => ({ priority, condition, action: { type: 'block' } });
 
@@ -130,5 +132,46 @@ describe('parseCosmeticFilters (AD-12)', () => {
   });
   test('keeps :has() (native CSS)', () => {
     expect(parseCosmeticFilters(['##div:has(> .ad)']).generic).toEqual(['div:has(> .ad)']);
+  });
+});
+
+describe('removeChromeOnlyResourceTypes (B-15)', () => {
+  test('removes webbundle and webtransport, keeps the other types', () => {
+    const [rule] = removeChromeOnlyResourceTypes([
+      block({ urlFilter: 'ad', resourceTypes: ['script', 'webbundle', 'webtransport'] }),
+    ]);
+    expect(rule.condition.resourceTypes).toEqual(['script']);
+  });
+  test('drops a rule that named only Chrome-only types — empty would match every type', () => {
+    expect(removeChromeOnlyResourceTypes([block({ resourceTypes: ['webbundle'] })])).toEqual([]);
+  });
+  test('removes them from excludedResourceTypes and drops an emptied list', () => {
+    const [rule] = removeChromeOnlyResourceTypes([
+      block({ urlFilter: 'ad', excludedResourceTypes: ['webbundle'] }),
+    ]);
+    expect(rule.condition).toEqual({ urlFilter: 'ad' });
+  });
+  test('leaves rules without resource types unchanged', () => {
+    const rule = block({ urlFilter: 'ad' });
+    expect(removeChromeOnlyResourceTypes([rule])[0]).toBe(rule);
+  });
+});
+
+describe('generated rulesets (src/rules)', () => {
+  /** Read a generated ruleset from the repository. */
+  const ruleset = (name) =>
+    JSON.parse(readFileSync(new URL(`../../src/rules/${name}.json`, import.meta.url), 'utf8'));
+
+  // B-15 (fixed 2026-12-05): Firefox dropped a whole rule that named a resource type it does not know.
+  test('B-15: no rule names a Chrome-only resource type (webbundle, webtransport)', () => {
+    const chromeOnly = ['webbundle', 'webtransport'];
+    for (const name of ['easylist', 'easyprivacy', 'block_rules']) {
+      const offending = ruleset(name).filter(({ condition }) =>
+        [...(condition.resourceTypes ?? []), ...(condition.excludedResourceTypes ?? [])].some((t) =>
+          chromeOnly.includes(t)
+        )
+      );
+      expect(offending).toEqual([]);
+    }
   });
 });

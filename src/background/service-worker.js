@@ -6,7 +6,7 @@
 
 import { STORAGE_KEYS, DEFAULTS, MSG, STATIC_RULESET_IDS } from '../shared/constants.js';
 import { storageSet, getSettings } from '../shared/storage.js';
-import { normaliseHost, isInList, blockHost, allowHost } from '../shared/rules.js';
+import { normaliseHost, isInList, blockHost, allowHost, tabHost } from '../shared/rules.js';
 import { buildUserRules, USER_RULE_IDS } from '../shared/dynamic-rules.js';
 import { buildCosmeticCss } from '../shared/cosmetic.js';
 
@@ -138,7 +138,7 @@ async function handleMessage(msg, sender) {
       // B-05: a content script asks for its own tab; the popup has no sender.tab.
       const tab =
         sender.tab ?? (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
-      const host = tab?.url ? normaliseHost(tab.url) : '';
+      const host = tab?.url ? tabHost(tab.url, BLOCK_PAGE_URL) : ''; // B-16
       return {
         enabled: settings[STORAGE_KEYS.ENABLED],
         host,

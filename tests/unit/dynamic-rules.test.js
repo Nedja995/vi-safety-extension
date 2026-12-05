@@ -78,6 +78,20 @@ describe('buildUserRules', () => {
       condition: { requestDomains: ['b.com'], resourceTypes: ['main_frame'] },
     });
   });
+  // B-12 (fixed 2026-12-05): Firefox keeps the old page for a blocked navigation — plain block page instead.
+  test('B-12: warnings OFF with plainBlockPageUrl → main_frame redirects to the plain block page', () => {
+    const plain = `${BLOCK_PAGE_URL}?plain`;
+    expect(buildUserRules([], ['b.com'], { ...WARN_OFF, plainBlockPageUrl: plain })[1]).toEqual({
+      id: USER_RULE_IDS.BLOCKLIST_MAIN_FRAME,
+      priority: 10_000,
+      action: { type: 'redirect', redirect: { regexSubstitution: `${plain}#\\0` } },
+      condition: { regexFilter: '^.+$', requestDomains: ['b.com'], resourceTypes: ['main_frame'] },
+    });
+  });
+  test('warnings ON ignores plainBlockPageUrl', () => {
+    const rule = buildUserRules([], ['b.com'], { ...WARN_ON, plainBlockPageUrl: 'x' })[1];
+    expect(rule.action.redirect.regexSubstitution).toBe(`${BLOCK_PAGE_URL}#\\0`);
+  });
   test('both lists → all three rules with distinct ids', () => {
     expect(buildUserRules(['a.com'], ['b.com'], WARN_ON).map((r) => r.id)).toEqual([
       USER_RULE_IDS.ALLOWLIST,

@@ -11,6 +11,8 @@ import {
   blockHost,
   allowHost,
   shouldShowOverlay,
+  shouldStayOnBlockPage,
+  tabHost,
   parseBlockedUrl,
 } from '../../src/shared/rules.js';
 
@@ -209,4 +211,55 @@ describe('AD-10: parseBlockedUrl', () => {
       expect(parseBlockedUrl(hash)).toBeNull();
     }
   );
+});
+
+describe('AD-10: shouldStayOnBlockPage', () => {
+  const blocked = { enabled: true, isBlocked: true, isAllowed: false };
+  test('full page stays while warnings are ON', () => {
+    expect(shouldStayOnBlockPage({ ...blocked, showWarnings: true }, false)).toBe(true);
+  });
+  test('full page leaves when warnings are OFF', () => {
+    expect(shouldStayOnBlockPage({ ...blocked, showWarnings: false }, false)).toBe(false);
+  });
+  test('B-12: plain page stays while warnings are OFF', () => {
+    expect(shouldStayOnBlockPage({ ...blocked, showWarnings: false }, true)).toBe(true);
+  });
+  test('B-12: plain page leaves when warnings are ON', () => {
+    expect(shouldStayOnBlockPage({ ...blocked, showWarnings: true }, true)).toBe(false);
+  });
+  test('plain page leaves when the site is allowed, unblocked or protection is OFF', () => {
+    expect(shouldStayOnBlockPage({ ...blocked, isAllowed: true, showWarnings: false }, true)).toBe(
+      false
+    );
+    expect(shouldStayOnBlockPage({ ...blocked, isBlocked: false, showWarnings: false }, true)).toBe(
+      false
+    );
+    expect(shouldStayOnBlockPage({ ...blocked, enabled: false, showWarnings: false }, true)).toBe(
+      false
+    );
+  });
+  test('plain page leaves without a state', () => {
+    expect(shouldStayOnBlockPage(undefined, true)).toBe(false);
+  });
+});
+
+describe('B-16: tabHost', () => {
+  const BLOCK_PAGE = 'moz-extension://uuid/blockpage/blockpage.html';
+  test('a web page → its host', () => {
+    expect(tabHost('https://www.example.com/a', BLOCK_PAGE)).toBe('example.com');
+  });
+  test('the block page → the blocked site from the fragment', () => {
+    expect(tabHost(`${BLOCK_PAGE}#https://www.blocked.example/a`, BLOCK_PAGE)).toBe(
+      'blocked.example'
+    );
+  });
+  test('the plain block page → the blocked site', () => {
+    expect(tabHost(`${BLOCK_PAGE}?plain#https://blocked.example/`, BLOCK_PAGE)).toBe(
+      'blocked.example'
+    );
+  });
+  test('the block page without a valid fragment → no host, never the extension id', () => {
+    expect(tabHost(`${BLOCK_PAGE}#javascript:alert(1)`, BLOCK_PAGE)).toBe('');
+    expect(tabHost(BLOCK_PAGE, BLOCK_PAGE)).toBe('');
+  });
 });

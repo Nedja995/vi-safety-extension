@@ -34,6 +34,12 @@ const STATIC_RULE_BUDGET = 30_000;
 /** Actions counted as blocked (B-09); every other action gets a non-blocking id. */
 const BLOCKING_ACTIONS = new Set(['block', 'redirect']);
 
+/**
+ * Resource types only Chrome knows. Firefox rejects a whole rule that names one (B-15),
+ * so they are removed — the rules ship unchanged to every target.
+ */
+export const CHROME_ONLY_RESOURCE_TYPES = new Set(['webbundle', 'webtransport']);
+
 /** `||domain^` matches the domain and its subdomains — the same as `requestDomains`. */
 const DOMAIN_FILTER = /^\|\|([a-z0-9.-]+)\^$/;
 
@@ -62,6 +68,30 @@ export function mergeDomainRules(rules) {
     condition: { ...condition, requestDomains: [...domains].sort() },
   }));
   return [...rest, ...merged];
+}
+
+/**
+ * Remove Chrome-only resource types (B-15). A rule whose `resourceTypes` named only
+ * such types is dropped — an empty list would match every type instead.
+ * @param {object[]} rules
+ * @returns {object[]}
+ */
+export function removeChromeOnlyResourceTypes(rules) {
+  const keep = (types) => types.filter((type) => !CHROME_ONLY_RESOURCE_TYPES.has(type));
+  return rules.flatMap((rule) => {
+    const { resourceTypes, excludedResourceTypes } = rule.condition;
+    if (!resourceTypes && !excludedResourceTypes) return [rule];
+    const condition = { ...rule.condition };
+    if (resourceTypes) {
+      condition.resourceTypes = keep(resourceTypes);
+      if (condition.resourceTypes.length === 0) return [];
+    }
+    if (excludedResourceTypes) {
+      condition.excludedResourceTypes = keep(excludedResourceTypes);
+      if (condition.excludedResourceTypes.length === 0) delete condition.excludedResourceTypes;
+    }
+    return [{ ...rule, condition }];
+  });
 }
 
 /**
@@ -196,7 +226,7 @@ async function main() {
     listTexts.push(text);
     const version = /^! Version: (.+)$/m.exec(text)?.[1] ?? 'unknown';
     const converted = await convertList(text, convert);
-    const rules = assignRuleIds(mergeDomainRules(converted));
+    const rules = assignRuleIds(mergeDomainRules(removeChromeOnlyResourceTypes(converted)));
     assertListPriorities(rules);
     total += rules.length;
     // One rule per line keeps list updates reviewable in git diffs.

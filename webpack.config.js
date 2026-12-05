@@ -26,14 +26,11 @@ export default (env = {}) => {
     { from: 'src/assets',             to: 'assets' },
   ];
 
-  // MV3 block page (AD-10) — DNR redirect target; not used by Firefox MV2
-  const blockPageEntry = isFirefox ? {} : { 'blockpage/blockpage': './src/blockpage/blockpage.js' };
-  if (!isFirefox) {
-    copyPatterns.push(
-      { from: 'src/blockpage/blockpage.html', to: 'blockpage/blockpage.html' },
-      { from: 'src/blockpage/blockpage.css', to: 'blockpage/blockpage.css' },
-    );
-  }
+  // Block page (AD-10) — redirect target of DNR (MV3) and webRequest (Firefox MV2, B-12)
+  copyPatterns.push(
+    { from: 'src/blockpage/blockpage.html', to: 'blockpage/blockpage.html' },
+    { from: 'src/blockpage/blockpage.css', to: 'blockpage/blockpage.css' },
+  );
 
   // Include webextension-polyfill for Firefox builds
   if (isFirefox) {
@@ -52,7 +49,7 @@ export default (env = {}) => {
       'content/content': './src/content/content.js',
       'popup/popup':     './src/popup/popup.js',
       'options/options': './src/options/options.js',
-      ...blockPageEntry,
+      'blockpage/blockpage': './src/blockpage/blockpage.js',
     },
 
     output: {

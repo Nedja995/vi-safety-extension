@@ -30,6 +30,12 @@ export const NON_BLOCKING_RULE_ID_MIN = 1_000_000;
 /** Highest priority a generated list rule may have — the user's rules sit above it (AD-05). */
 export const MAX_LIST_RULE_PRIORITY = 9_999;
 
+/**
+ * Query parameter of the plain block page (AD-10): Firefox redirects a blocklisted
+ * page there when *"Show block warning page"* is OFF — no actions, like a browser error page (B-12).
+ */
+export const BLOCK_PAGE_PLAIN_PARAM = 'plain';
+
 /** Category IDs for content filtering. */
 export const CATEGORIES = {
   MALWARE: 'malware',

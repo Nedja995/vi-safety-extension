@@ -1,10 +1,11 @@
 /**
- * @fileoverview Block page (AD-10) — MV3 `declarativeNetRequest` redirect target
- * for a blocklisted page. The original URL arrives in the fragment (`#<url>`).
+ * @fileoverview Block page (AD-10) — redirect target for a blocklisted page:
+ * MV3 `declarativeNetRequest`, Firefox MV2 `webRequest` (B-12). The original URL
+ * arrives in the fragment (`#<url>`); `?plain` (Firefox, warnings OFF) hides the actions.
  */
 
-import { MSG, STORAGE_KEYS } from '../shared/constants.js';
-import { parseBlockedUrl, isInList, shouldShowOverlay } from '../shared/rules.js';
+import { MSG, STORAGE_KEYS, BLOCK_PAGE_PLAIN_PARAM } from '../shared/constants.js';
+import { parseBlockedUrl, isInList, shouldStayOnBlockPage } from '../shared/rules.js';
 import { storageGet } from '../shared/storage.js';
 
 const api = typeof browser !== 'undefined' ? browser : chrome;
@@ -13,6 +14,10 @@ const $host = document.getElementById('blocked-host');
 const $btnBack = /** @type {HTMLButtonElement} */ (document.getElementById('btn-back'));
 const $btnAllow = /** @type {HTMLButtonElement} */ (document.getElementById('btn-allow'));
 const $error = document.getElementById('error');
+const $actions = document.getElementById('actions');
+
+const isPlain = new URLSearchParams(location.search).has(BLOCK_PAGE_PLAIN_PARAM);
+$actions.hidden = isPlain;
 
 /** @type {{ url: string, host: string } | null} */
 let blocked = null;
@@ -28,8 +33,8 @@ function render() {
 
 /**
  * F5 on this page reloads the page itself, not the site. Go back to the site
- * when it would no longer be redirected here (allowed, unblocked, warnings or
- * protection OFF). Stay when the settings cannot be read — the redirect rule
+ * when it would no longer be redirected to this page mode (allowed, unblocked,
+ * protection OFF, or the warning setting switched). Stay when the settings cannot be read — the redirect rule
  * may still exist, and leaving would loop.
  * @param {{ url: string, host: string }} target
  */
@@ -42,7 +47,7 @@ async function leaveIfNoLongerBlocked(target) {
     isAllowed: isInList(target.host, s[STORAGE_KEYS.ALLOWLIST] ?? []),
     showWarnings: s[STORAGE_KEYS.SHOW_WARNINGS],
   };
-  if (!shouldShowOverlay(state)) location.replace(target.url);
+  if (!shouldStayOnBlockPage(state, isPlain)) location.replace(target.url);
 }
 
 render();
