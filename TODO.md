@@ -60,7 +60,8 @@
 
 ### v0.3.1 — Block Warning Overlay & Dynamic Rule Sync
 
-- [ ] **Implement** the MV3 user-list rule set (AD-05, option A, user 2026-12-05): sync allowlist/blocklist to `declarativeNetRequest.updateDynamicRules` on install, update and every list / setting change; remove the rules when the master toggle is OFF.
+- [x] **Implement** the MV3 user-list rule set (AD-05, option A, user 2026-12-05): rules 1–2 synced to `declarativeNetRequest.updateDynamicRules` on every `storage.onChanged` and on update; removed when the master toggle is OFF. Rule 3 (`main_frame`) arrives with the warning-setting item below.
+- [x] **Manual check** (Chrome / Edge) — **passed** 2026-12-05 (user; an overlay shown before an Options change clears on reload): allowlisted site → static rules no longer block on it; blocklisted domain → its scripts / frames blocked on other sites (DevTools → Network `ERR_BLOCKED_BY_CLIENT`); Options add / remove applies without a popup action; toggle OFF → nothing blocked.
 - [ ] **Implement** the MV3 block page `src/blockpage/` (AD-10): webpack entry, `web_accessible_resources` in the Chrome / Edge / Safari manifests, **Go Back** / **Allow This Site**.
 - [ ] **Implement** the *"Show block warning page"* setting: MV3 redirect to the block page when ON, `block` when OFF (AD-05); `content.js` overlay reads `vi_show_warnings` (today the setting is never read).
 - [x] Fix B-05: `GET_STATE` answers for `sender.tab`, not the active tab.

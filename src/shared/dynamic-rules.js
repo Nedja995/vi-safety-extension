@@ -1,0 +1,58 @@
+/**
+ * @fileoverview MV3 `declarativeNetRequest` dynamic rules for the user lists (AD-05).
+ * Pure functions — no browser API calls. Call from any context.
+ */
+
+import { normaliseHost } from './rules.js';
+
+/** Fixed dynamic rule ids — every sync replaces all dynamic rules. */
+export const USER_RULE_IDS = {
+  ALLOWLIST: 1,
+  BLOCKLIST_SUBRESOURCES: 2,
+};
+
+/** Above the static ruleset (priority 1), so an allowlisted site is exempt from every rule. */
+const ALLOW_PRIORITY = 2;
+const BLOCK_PRIORITY = 1;
+
+/**
+ * Convert a stored list to `requestDomains` (matches subdomains on a label boundary, AD-09).
+ * Drops invalid legacy entries (B-03) and bracketed IPv6 literals, which are not domain names.
+ * @param {string[]} list
+ * @returns {string[]} unique, normalised hosts
+ */
+export function toRequestDomains(list) {
+  const hosts = list.map(normaliseHost).filter((h) => h !== '' && !h.startsWith('['));
+  return [...new Set(hosts)];
+}
+
+/**
+ * Build the dynamic rules for the user lists. A rule is omitted when its list is
+ * empty — `requestDomains` must not be empty.
+ * @param {string[]} allowlist
+ * @param {string[]} blocklist
+ * @returns {chrome.declarativeNetRequest.Rule[]}
+ */
+export function buildUserRules(allowlist, blocklist) {
+  const rules = [];
+  const allowed = toRequestDomains(allowlist);
+  const blocked = toRequestDomains(blocklist);
+  if (allowed.length) {
+    rules.push({
+      id: USER_RULE_IDS.ALLOWLIST,
+      priority: ALLOW_PRIORITY,
+      action: { type: 'allowAllRequests' },
+      condition: { requestDomains: allowed, resourceTypes: ['main_frame', 'sub_frame'] },
+    });
+  }
+  if (blocked.length) {
+    // No resourceTypes: DNR then matches every type except main_frame.
+    rules.push({
+      id: USER_RULE_IDS.BLOCKLIST_SUBRESOURCES,
+      priority: BLOCK_PRIORITY,
+      action: { type: 'block' },
+      condition: { requestDomains: blocked },
+    });
+  }
+  return rules;
+}

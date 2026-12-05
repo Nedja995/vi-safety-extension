@@ -11,22 +11,36 @@ import { MSG, STORAGE_KEYS } from '../../src/shared/constants.js';
 const mockStore = {};
 let onMessage;
 let onInstalled;
+const onChangedListeners = [];
+let dynamicRules = [];
 
 globalThis.chrome = {
   runtime: {
     onInstalled: { addListener: jest.fn((listener) => (onInstalled = listener)) },
     onMessage: { addListener: jest.fn((listener) => (onMessage = listener)) },
   },
-  declarativeNetRequest: { updateEnabledRulesets: jest.fn(async () => {}) },
+  declarativeNetRequest: {
+    updateEnabledRulesets: jest.fn(async () => {}),
+    getDynamicRules: jest.fn(async () => dynamicRules),
+    updateDynamicRules: jest.fn(async ({ removeRuleIds, addRules }) => {
+      dynamicRules = [...dynamicRules.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
+    }),
+  },
   tabs: { query: jest.fn(async () => [{ url: 'https://active.example/' }]) },
   storage: {
+    onChanged: { addListener: jest.fn((listener) => onChangedListeners.push(listener)) },
     sync: {
       get: jest.fn(async (keys) => {
         const result = {};
         for (const k of keys) if (k in mockStore) result[k] = mockStore[k];
         return result;
       }),
-      set: jest.fn(async (items) => Object.assign(mockStore, items)),
+      set: jest.fn(async (items) => {
+        Object.assign(mockStore, items);
+        // Like the browser: notify storage.onChanged listeners after a write.
+        const changes = Object.fromEntries(Object.keys(items).map((k) => [k, {}]));
+        onChangedListeners.forEach((listener) => listener(changes, 'sync'));
+      }),
     },
   },
 };
@@ -38,8 +52,12 @@ function send(msg, sender = {}) {
   return new Promise((resolve) => onMessage(msg, sender, resolve));
 }
 
+/** Let the un-awaited storage.onChanged rule sync finish. */
+const flush = () => new Promise((resolve) => setImmediate(resolve));
+
 beforeEach(() => {
   Object.keys(mockStore).forEach((k) => delete mockStore[k]);
+  dynamicRules = [];
   jest.clearAllMocks();
 });
 
@@ -65,6 +83,7 @@ describe('GET_STATE', () => {
 describe('B-08: master toggle switches the static ruleset', () => {
   test('B-08: SET_ENABLED false disables the static ruleset', async () => {
     expect(await send({ action: MSG.SET_ENABLED, value: false })).toEqual({ ok: true });
+    await flush();
     expect(chrome.declarativeNetRequest.updateEnabledRulesets).toHaveBeenCalledWith({
       disableRulesetIds: ['block_rules'],
     });
@@ -72,6 +91,7 @@ describe('B-08: master toggle switches the static ruleset', () => {
 
   test('B-08: SET_ENABLED true enables the static ruleset', async () => {
     await send({ action: MSG.SET_ENABLED, value: true });
+    await flush();
     expect(chrome.declarativeNetRequest.updateEnabledRulesets).toHaveBeenCalledWith({
       enableRulesetIds: ['block_rules'],
     });
@@ -84,5 +104,59 @@ describe('B-08: master toggle switches the static ruleset', () => {
     expect(chrome.declarativeNetRequest.updateEnabledRulesets).toHaveBeenCalledWith({
       disableRulesetIds: ['block_rules'],
     });
+  });
+});
+
+// AD-05: the user lists are enforced at network level by dynamic rules.
+describe('AD-05: user-list dynamic rules', () => {
+  test('a popup Block adds the blocklist rule', async () => {
+    await send({ action: MSG.BLOCK_SITE, host: 'b.com' });
+    await flush();
+    expect(dynamicRules.map((r) => r.condition.requestDomains)).toEqual([['b.com']]);
+  });
+
+  test('an Options write (storage only) re-syncs the rules', async () => {
+    await chrome.storage.sync.set({ [STORAGE_KEYS.ALLOWLIST]: ['a.com'] });
+    await flush();
+    expect(dynamicRules.map((r) => r.action.type)).toEqual(['allowAllRequests']);
+  });
+
+  test('every sync replaces the previous rules', async () => {
+    await chrome.storage.sync.set({ [STORAGE_KEYS.BLOCKLIST]: ['b.com'] });
+    await flush();
+    await chrome.storage.sync.set({ [STORAGE_KEYS.BLOCKLIST]: [] });
+    await flush();
+    expect(dynamicRules).toEqual([]);
+  });
+
+  test('master toggle OFF removes the rules', async () => {
+    mockStore[STORAGE_KEYS.BLOCKLIST] = ['b.com'];
+    await send({ action: MSG.SET_ENABLED, value: false });
+    await flush();
+    expect(dynamicRules).toEqual([]);
+  });
+
+  test('Options Reset re-enables the static ruleset', async () => {
+    mockStore[STORAGE_KEYS.ENABLED] = false;
+    await chrome.storage.sync.set({ [STORAGE_KEYS.ENABLED]: true });
+    await flush();
+    expect(chrome.declarativeNetRequest.updateEnabledRulesets).toHaveBeenCalledWith({
+      enableRulesetIds: ['block_rules'],
+    });
+  });
+
+  test('unrelated keys do not trigger a sync', async () => {
+    await chrome.storage.sync.set({ [STORAGE_KEYS.THEME]: 'dark' });
+    await flush();
+    expect(chrome.declarativeNetRequest.updateDynamicRules).not.toHaveBeenCalled();
+  });
+
+  test('a failed rule update is logged, not thrown (fail-open)', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    chrome.declarativeNetRequest.updateDynamicRules.mockRejectedValueOnce(new Error('invalid'));
+    await chrome.storage.sync.set({ [STORAGE_KEYS.BLOCKLIST]: ['b.com'] });
+    await flush();
+    expect(error).toHaveBeenCalledWith('[VI Safety] Rule sync failed:', expect.any(Error));
+    error.mockRestore();
   });
 });

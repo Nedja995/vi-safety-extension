@@ -69,7 +69,8 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 * **Block counter (decided 2026-12-05, user):** counts ads / trackers per page, not blocked or allowed pages. MV3: toolbar badge via `declarativeNetRequest.setExtensionActionOptions({ displayActionCountAsBadgeText: true })`; the popup shows *Blocked on this page* from `getMatchedRules({ tabId })` (granted by `activeTab` on the toolbar click; no `declarativeNetRequestFeedback`). No lifetime total.
 * **Status:** Partial.
   * Implemented: Firefox `webRequest` blocking (`main_frame` only); MV3 static rules (3 example rules), switched with the master toggle (B-08, 2026-12-05); content-script overlay for blocklisted hosts. On both paths the allowlist wins over the blocklist, and adding a host to one list removes it from the other (B-01, B-07 fixed 2026-12-05).
-  * Not implemented: the MV3 user-list rule set above — `updateDynamicRules` is never called; on MV3 a user-blocklisted site is stopped only by the overlay, not at network level.
+  * Implemented (2026-12-05): MV3 user-list rules 1 and 2 — built by `src/shared/dynamic-rules.js`, applied by `service-worker.js` on every `storage.onChanged` of the toggle or a list (Options writes storage directly) and on extension update; toggle OFF removes them and disables the static ruleset. Invalid legacy entries and bracketed IPv6 literals are not passed to `requestDomains` — IPv6 list entries are enforced by the overlay only.
+  * Not implemented: rule 3 (blocklisted `main_frame` → block page / `block`) — a user-blocklisted page still loads and is stopped by the overlay; its sub-resources are blocked.
   * Not implemented: the *"Show block warning page"* setting (`vi_show_warnings`) is saved but never read; the overlay always shows.
   * Not implemented: the block counter above — the popup shows `vi_block_count`, which only Firefox increments (B-09).
   * Not implemented: category toggles are saved but never used for blocking (moved to v0.5.0, user decision 2026-12-05).
@@ -122,7 +123,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * **Exclusivity:** adding a host to one list removes it from the other (B-01).
   * **Dedupe:** adding a host already covered by a listed parent is a no-op (B-02, known issue: "Saved ✓" is misleading).
   * **Legacy entries:** raw invalid entries stored before B-03 stay in storage, never match, and are removed by exact string with ✕ in Options.
-* **Scope:** user lists only. MV3 static `declarativeNetRequest` rules (`block_rules.json`) follow DNR `urlFilter` semantics, not these rules; MV3 network-level enforcement of user lists is not implemented (AD-05).
+* **Scope:** user lists only. MV3 static `declarativeNetRequest` rules (`block_rules.json`) follow DNR `urlFilter` semantics, not these rules; on MV3 the user lists are also applied as `requestDomains` dynamic rules (AD-05), which match on the same label boundary.
 * **Status:** Implemented and unit-tested (`tests/unit/rules.test.js`); manual results 2026-12-04/05 in `CHANGELOG.md` [0.2.2].
 
 ---

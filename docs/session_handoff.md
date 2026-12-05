@@ -12,7 +12,7 @@
 - **Branch:** `main` | **Last release:** `v0.2.4` (2026-12-05, `CHANGELOG.md` [0.2.4]; close-out docs uncommitted)
 - **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`
 - **Active milestone:** `TODO.md` → `v0.3.1 — Block Warning Overlay & Dynamic Rule Sync`
-- **Current focus:** v0.3.1 — B-05, B-08 fixed, decisions recorded (AD-05, new AD-10); all uncommitted. Next: MV3 user-list rule set.
+- **Current focus:** v0.3.1 — MV3 user-list rules 1–2 implemented, manual check passed (uncommitted); next block page (AD-10).
 - **Version numbers:** docs use `0.2.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (`TODO.md` v0.4.3).
 
 ---
@@ -21,8 +21,8 @@
 
 | Check | Command (`cmd.exe`) | Measured result |
 | :--- | :--- | :--- |
-| Tests | `npm test` | 4 suites, **57 passed**, no `test.failing` left |
-| Coverage | `npm run test:coverage` | threshold met: 97.6 % lines, 92.6 % branches, 100 % functions |
+| Tests | `npm test` | 5 suites, **73 passed**, no `test.failing` left |
+| Coverage | `npm run test:coverage` | threshold met: 98.1 % lines, 93.9 % branches, 100 % functions |
 | Lint | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) |
 | Build | `npm run build:all` | all 4 targets build (Windows, user 2026-12-05) |
 
@@ -30,13 +30,13 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **v0.3.1 remaining items** in `TODO.md` order: MV3 user-list rule set → block page (AD-10) → warning setting → B-09 (AD-05).
+1. **v0.3.1 remaining items** in `TODO.md` order: block page (AD-10) → warning setting + rule 3 → B-09 (AD-05).
 
 ---
 
 ## 4. Blockers, Open User Decisions & Do-Not-Raise
 
-- **Waiting on the user:** nothing.
+- **Waiting on the user:** commit of the user-list rules.
 - **Open decisions (not scheduled before v0.5.0):** rule-list protection — `TODO.md` v0.5.0 `[DECISION]`.
 - **Known gaps** (documented or intended, not implemented — never "verify" these): AD-04, AD-05 Status lines; `TODO.md` v0.3.1, v0.4.3, *Later — Large Lists & Device Sync*.
 - **Do-not-raise (user decisions):**
@@ -50,6 +50,6 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files:** `src/background/service-worker.js`, `src/background/background.firefox.js`, `src/shared/constants.js`, `tests/unit/service-worker.test.js`, `tests/unit/background.firefox.test.js`, `AGENTS.md`, `TODO.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/session_handoff.md`
-- **Verified / failed so far:** B-05, B-08 confirmed by `test.failing`, then fixed; `npm test` 57 passed, lint 0 errors (VM); `npm run build:all`, B-08 Chrome/Edge check and B-14 Edge re-test **passed** (user, Windows)
-- **Exact next edit or command:** MV3 user-list rule set (`TODO.md` v0.3.1)
+- **Uncommitted touched files:** `src/shared/dynamic-rules.js` (new), `src/background/service-worker.js`, `tests/unit/dynamic-rules.test.js` (new), `tests/unit/service-worker.test.js`, `AGENTS.md`, `TODO.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/session_handoff.md`
+- **Verified / failed so far:** `npm test` 73 passed, coverage threshold met, lint 0 errors (VM); manual check passed on Chrome/Edge (user)
+- **Exact next edit or command:** block page (AD-10)

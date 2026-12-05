@@ -7,6 +7,7 @@
 import { STORAGE_KEYS, DEFAULTS, MSG, STATIC_RULESET_ID } from '../shared/constants.js';
 import { storageSet, getSettings } from '../shared/storage.js';
 import { normaliseHost, isInList, blockHost, allowHost } from '../shared/rules.js';
+import { buildUserRules } from '../shared/dynamic-rules.js';
 
 // ─── Install / Update ────────────────────────────────────────────────────────
 
@@ -19,24 +20,42 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
     // Migrate: merge new defaults without clobbering user data
     const settings = await getSettings();
     await storageSet(settings);
-    await applyStaticRuleset(settings[STORAGE_KEYS.ENABLED]);
+    await applyRules();
     console.info('[VI Safety] Updated — settings migrated.');
   }
 });
 
-// ─── Static Ruleset ───────────────────────────────────────────────────────────
+// ─── Rule Sync ────────────────────────────────────────────────────────────────
+
+/** Settings that change the network rules. */
+const RULE_KEYS = [STORAGE_KEYS.ENABLED, STORAGE_KEYS.ALLOWLIST, STORAGE_KEYS.BLOCKLIST];
+
+// Options writes storage directly, so storage — not the message router — drives the rules.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'sync' || !RULE_KEYS.some((key) => key in changes)) return;
+  applyRules().catch((err) => console.error('[VI Safety] Rule sync failed:', err));
+});
 
 /**
- * Switch the static ruleset with the master toggle (B-08). Chrome keeps the
- * enabled set across restarts but resets it to the manifest on extension update.
- * @param {boolean} enabled
+ * Apply the stored settings to the network rules (AD-05): the master toggle
+ * switches the static ruleset (B-08) and the user-list dynamic rules. Chrome
+ * resets the enabled static rulesets to the manifest on extension update.
  * @returns {Promise<void>}
  */
-async function applyStaticRuleset(enabled) {
+async function applyRules() {
+  const settings = await getSettings();
+  const enabled = settings[STORAGE_KEYS.ENABLED];
   const ids = [STATIC_RULESET_ID];
   await chrome.declarativeNetRequest.updateEnabledRulesets(
     enabled ? { enableRulesetIds: ids } : { disableRulesetIds: ids }
   );
+  const current = await chrome.declarativeNetRequest.getDynamicRules();
+  await chrome.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds: current.map((rule) => rule.id),
+    addRules: enabled
+      ? buildUserRules(settings[STORAGE_KEYS.ALLOWLIST], settings[STORAGE_KEYS.BLOCKLIST])
+      : [],
+  });
 }
 
 // ─── Message Router ───────────────────────────────────────────────────────────
@@ -71,7 +90,6 @@ async function handleMessage(msg, sender) {
 
     case MSG.SET_ENABLED:
       await storageSet({ [STORAGE_KEYS.ENABLED]: msg.value });
-      await applyStaticRuleset(msg.value);
       return { ok: true };
 
     case MSG.ALLOW_SITE: {

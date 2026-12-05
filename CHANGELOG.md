@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Added
 
+- MV3 user lists at network level (AD-05 rules 1–2): allowlist → `allowAllRequests` above the static ruleset, blocklist domains → `block` for every resource type except `main_frame`. New `src/shared/dynamic-rules.js` (`buildUserRules`, `toRequestDomains`); `service-worker.js` re-applies the rules on every `storage.onChanged` of the toggle or a list and on extension update, so Options edits apply too. Options **Reset** now also re-enables the static ruleset (gap in the first B-08 fix). Tests: `tests/unit/dynamic-rules.test.js`, AD-05 cases in `service-worker.test.js`.
 - `tests/unit/service-worker.test.js`, `tests/unit/background.firefox.test.js`: message-router tests with mocked `chrome` / `browser` (`GET_STATE` for the popup, B-05, B-08).
 
 #### Docs

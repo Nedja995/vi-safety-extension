@@ -38,7 +38,7 @@ vi-safety-extension/
 │   ├── options/             # options.{html,css,js}
 │   ├── popup/               # popup.{html,css,js} (360px)
 │   ├── rules/               # block_rules.json (MV3 declarativeNetRequest rules)
-│   ├── shared/              # browser-polyfill.js, constants.js, rules.js, storage.js
+│   ├── shared/              # browser-polyfill.js, constants.js, dynamic-rules.js, rules.js, storage.js
 │   ├── utils/               # planned (v0.3.2): dom-utils.js — DOM helpers for cosmetic filtering
 │   ├── assets/icons/        # icon.svg + generated icon-{16,32,48,128}.png
 │   └── _locales/en/         # messages.json (single i18n source, copied to dist by webpack)
@@ -50,7 +50,7 @@ vi-safety-extension/
   - **Stateless MV3 lifecycle (`service-worker.js`):** terminates after ~30 s. Never rely on in-memory globals — hydrate from `src/shared/storage.js` on startup/events. Register all `runtime.onMessage` and `declarativeNetRequest` listeners synchronously at the top level.
   - **Firefox MV2 (`background.firefox.js`):** persistent background page using `webRequest.onBeforeRequest` (`{ blocking }`) checked against lists loaded from storage.
 - **`src/content/`** (`content.js`, `content.css`): isolated-world DOM access at `document_start`. Never call `tabs`, `scripting` or `declarativeNetRequest` directly — message the background worker instead. Prefix all injected CSS/IDs.
-- **`src/shared/`** (`browser-polyfill.js`, `constants.js`, `rules.js`, `storage.js`): core business logic, normalized rule helpers, storage wrapper and cross-browser API shim (`chrome`→`browser` on MV3; replaced by `webextension-polyfill` in Firefox builds). Must remain 100 % free of `window`/`document` DOM calls.
+- **`src/shared/`** (`browser-polyfill.js`, `constants.js`, `dynamic-rules.js`, `rules.js`, `storage.js`): core business logic, normalized rule helpers, storage wrapper and cross-browser API shim (`chrome`→`browser` on MV3; replaced by `webextension-polyfill` in Firefox builds). Must remain 100 % free of `window`/`document` DOM calls.
 - **`src/utils/`** (`dom-utils.js`, planned v0.3.2): DOM helpers (cosmetic filtering: hide-selector stylesheet injection, debounced `MutationObserver`, collapsing removed elements) for `content/`, `popup/` and `options/` only. **Never** import it inside `background/` or `shared/`. Pure, non-DOM helpers (URL checks, list logic) belong in `src/shared/`.
 
 ### 2b. Platform Constraints
