@@ -28,19 +28,5 @@
         "sub_frame"
       ]
     }
-  },
-  {
-    "id": 3,
-    "priority": 1,
-    "action": {
-      "type": "block"
-    },
-    "condition": {
-      "urlFilter": "*adblock-tester.com*",
-      "resourceTypes": [
-        "main_frame",
-        "sub_frame"
-      ]
-    }
   }
 ]

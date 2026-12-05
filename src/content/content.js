@@ -45,33 +45,37 @@ function sendMessage(msg) {
 function showBlockOverlay(host) {
   if (document.getElementById(OVERLAY_ID)) return;
 
-  const overlay = document.createElement('div');
+  const overlay = createElement('div');
   overlay.id = OVERLAY_ID;
   overlay.setAttribute('role', 'alertdialog');
   overlay.setAttribute('aria-modal', 'true');
   overlay.setAttribute('aria-label', 'Site blocked by VI Safety');
-  overlay.innerHTML = `
-    <div class="vi-overlay-card">
-      <div class="vi-overlay-icon" aria-hidden="true">🛡️</div>
-      <h1 class="vi-overlay-title">Site Blocked</h1>
-      <p class="vi-overlay-host">${escapeHtml(host)}</p>
-      <p class="vi-overlay-desc">
-        This site has been blocked by <strong>VI Safety</strong>.
-      </p>
-      <div class="vi-overlay-actions">
-        <button id="vi-btn-back" class="vi-btn vi-btn-primary">Go Back</button>
-        <button id="vi-btn-allow" class="vi-btn vi-btn-secondary">Allow This Site</button>
-      </div>
-    </div>
-  `;
+
+  const icon = createElement('div', 'vi-overlay-icon', '🛡️');
+  icon.setAttribute('aria-hidden', 'true');
+  const desc = createElement('p', 'vi-overlay-desc', 'This site has been blocked by ');
+  desc.append(createElement('strong', '', 'VI Safety'), '.');
+  const btnBack = createElement('button', 'vi-btn vi-btn-primary', 'Go Back');
+  const btnAllow = createElement('button', 'vi-btn vi-btn-secondary', 'Allow This Site');
+  const actions = createElement('div', 'vi-overlay-actions');
+  actions.append(btnBack, btnAllow);
+  const card = createElement('div', 'vi-overlay-card');
+  card.append(
+    icon,
+    createElement('h1', 'vi-overlay-title', 'Site Blocked'),
+    createElement('p', 'vi-overlay-host', host), // textContent — no HTML escaping needed
+    desc,
+    actions
+  );
+  overlay.append(card);
 
   // Prevent the page from rendering beneath overlay
   document.documentElement.style.overflow = 'hidden';
   // B-06: at document_start <body> may not exist yet; <html> always does.
   document.documentElement.append(overlay);
 
-  document.getElementById('vi-btn-back')?.addEventListener('click', () => history.back());
-  document.getElementById('vi-btn-allow')?.addEventListener('click', async () => {
+  btnBack.addEventListener('click', () => history.back());
+  btnAllow.addEventListener('click', async () => {
     await sendMessage({ action: MSG.ALLOW_SITE, host });
     overlay.remove();
     document.documentElement.style.overflow = '';
@@ -79,8 +83,16 @@ function showBlockOverlay(host) {
   });
 }
 
-function escapeHtml(str) {
-  return str.replace(/[&<>"']/g, (c) =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
-  );
+/**
+ * Create an element without `innerHTML` — page text never becomes markup.
+ * @param {string} tag
+ * @param {string} [className]
+ * @param {string} [text]
+ * @returns {HTMLElement}
+ */
+function createElement(tag, className = '', text = '') {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
 }

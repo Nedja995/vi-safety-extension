@@ -28,6 +28,7 @@
 
 - [ ] Single version source: `package.json` `version` injected into all manifests and `EXTENSION_VERSION` at build time (today `1.0.0` everywhere vs. `0.2.x` in docs).
 - [ ] Before making the repo public: revoke the GitHub token embedded in the `origin` URL and run `git remote set-url origin https://github.com/Nedja995/vi-safety-extension.git` (user decision 2026-12-05: keep until then).
+- [ ] `src/options/options.js` still assigns `innerHTML` (category rows, list reset) — replace with DOM construction before store submission; `web-ext lint` / AMO review flag `innerHTML` assignments (finding 2026-12-05).
 - [ ] Replace manifest placeholders: `author` (`Your Name`), `homepage_url` (`yourorg`), Firefox gecko id (`vi-safety@yourorg.com`).
 - [ ] Permissions policy ADR; remove unused MV3 permissions (`notifications`, `declarativeNetRequestWithHostAccess`) unless a feature needs them — `scripting` is used by element hiding (AD-12).
 - [ ] `[DECISION]` Root `public/` for files copied as-is (`_locales/`, icons, maybe `rules/*.json`) vs. everything under `src/` (today, AD-01). Styles stay colocated with their page in `src/`. If adopted: `webpack.config.js` copy paths, `generate-icons.js` output, README/AGENTS trees, AD-01 changed-decision note.
@@ -62,11 +63,11 @@
 ### v0.3.2 — Cosmetic Hiding & Adblock Benchmark Tuning
 
 - [x] Element hiding (option A, user 2026-12-05 — AD-12): `cosmetic.json` from EasyList / EasyPrivacy, user stylesheet inserted by the background (`scripting.insertCSS`, `origin: 'USER'`); replaces the planned `src/utils/dom-utils.js`.
-- [ ] **Manual check** (Chrome / Edge): an ad-heavy site shows fewer empty ad boxes than with protection OFF; an allowlisted site looks unchanged.
+- [x] **Manual check** (Chrome / Edge) — **passed** 2026-12-05 (user): an ad-heavy site shows fewer empty ad boxes than with protection OFF; an allowlisted site looks unchanged.
 - [x] Add a real ad / tracker list (option A, user 2026-12-05): EasyList + EasyPrivacy as static rulesets `easylist`, `easyprivacy` (AD-11); 13,131 static rules; user rules above list priorities (AD-05).
 - [x] Repository licence: `LICENSE` MIT © 2026 ViTec (user 2026-12-05); list files CC BY-SA 3.0 (`THIRD_PARTY_NOTICES.md`).
 - [x] **Manual check** (Chrome / Edge) — **passed** 2026-12-05 (user: 79 blocked on `adblock.turtlecute.org`): ad-heavy site → badge and *Blocked on this page* count ads; allowlisted site → 0 and the site works; toggle OFF → nothing blocked; `npm run rules:update` runs after installing the devDependency.
-- [ ] Test against *AdBlock Tester* and *Can You Block It*; refine `src/content/content.js` (zero `innerHTML`, prefixed CSS classes).
+- [x] Test against *AdBlock Tester* and *Can You Block It* — **passed** 2026-12-05 (user); `src/content/content.js` overlay built without `innerHTML` (`createElement` + `textContent`), CSS classes already prefixed `vi-` — overlay verified in headless Chrome.
 
 ---
 

@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Changed
 
+- `src/content/content.js`: block overlay built with `createElement` / `textContent` instead of `innerHTML` (`escapeHtml` removed); buttons wired by reference, not by id. AdBlock Tester / Can You Block It checks passed (user 2026-12-05).
 - AD-05: user rule priorities allowlist 2 → 20,000, blocklist 1 → 10,000 (above EasyList's 1000–2010); `countBlockedRequests` skips non-blocking list rules (ids ≥ `NON_BLOCKING_RULE_ID_MIN`).
 - `webpack.config.js`: bundle-size hints ignore `rules/` (static rule files).
 

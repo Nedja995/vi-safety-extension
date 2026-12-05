@@ -12,7 +12,7 @@
 - **Branch:** `main` | **Last release:** `v0.3.1` (2026-12-05, `CHANGELOG.md` [0.3.1]; close-out docs uncommitted)
 - **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`
 - **Active milestone:** `TODO.md` → `v0.3.2 — Cosmetic Hiding & Adblock Benchmark Tuning`
-- **Current focus:** v0.3.2 — rulesets + licence committed (`f7a6fca`); element hiding (AD-12) implemented, verified in headless Chrome (uncommitted); manual check pending.
+- **Current focus:** v0.3.2 — all items done (element hiding `06ba4d8`; overlay without `innerHTML` uncommitted); next: close v0.3.2.
 - **Version numbers:** docs use `0.2.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (`TODO.md` v0.4.3).
 
 ---
@@ -30,13 +30,13 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **v0.3.2 benchmarks:** *AdBlock Tester*, *Can You Block It*; `content.js` without `innerHTML`.
+1. **Close v0.3.2:** `CHANGELOG.md` `[Unreleased] — v0.3.2` → `[0.3.2] - <date>`; v0.3.0 milestone ✅; move v0.3.2 out of `TODO.md`; next milestone v0.4.1 (Firefox / Safari parity — Firefox ad / tracker rules and element hiding).
 
 ---
 
 ## 4. Blockers, Open User Decisions & Do-Not-Raise
 
-- **Waiting on the user:** element-hiding manual check (`TODO.md` v0.3.2), commit.
+- **Waiting on the user:** commit; decision on the uncommitted `src/rules/block_rules.json` change (not made by Claude).
 - **Open decisions (not scheduled before v0.5.0):** rule-list protection — `TODO.md` v0.5.0 `[DECISION]`.
 - **Known gaps** (documented or intended, not implemented — never "verify" these): AD-04, AD-05 Status lines; `TODO.md` v0.3.1, v0.4.3, *Later — Large Lists & Device Sync*.
 - **Do-not-raise (user decisions):**
@@ -50,6 +50,6 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files:** `scripts/build-rules.js`, `src/rules/{cosmetic,easylist,easyprivacy}.json`, `src/shared/{cosmetic,constants}.js`, `src/background/service-worker.js`, `src/content/content.js`, `tests/unit/{cosmetic,build-rules,service-worker}.test.js`, `.prettierignore`, `THIRD_PARTY_NOTICES.md`, `AGENTS.md`, `TODO.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/session_handoff.md`
-- **Verified / failed so far:** `npm test` 138 passed, lint 0 errors, webpack chrome build clean; `rules:update` (lists 202612051259) in the cloud workspace; headless Chrome: `:is()` skips invalid selectors, generic + late-inserted ads hidden, allowlist / toggle OFF show everything
-- **Exact next edit or command:** user manual check + commit; then benchmarks (*AdBlock Tester*, *Can You Block It*)
+- **Uncommitted touched files:** `src/content/content.js`, `TODO.md`, `CHANGELOG.md`, `docs/session_handoff.md` (+ `src/rules/block_rules.json`, user's change)
+- **Verified / failed so far:** lint 0 errors; overlay in headless Chrome (content, scroll lock, Allow → allowlist + reload) correct
+- **Exact next edit or command:** close v0.3.2
