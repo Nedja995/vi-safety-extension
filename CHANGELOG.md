@@ -11,9 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## v0.2.0 — Core Storage, UI Controls & Host Blocking 🔄 In Progress
 
-### [Unreleased] — v0.2.3 MV3 Service Worker Wakeup, Storage & Fail-Open
+### [0.2.3] - 2026-12-05 — MV3 Service Worker Wakeup, Storage & Fail-Open
 
-Verified: `npm test` 31 passed; coverage threshold met (95 % lines); `npm run lint` 0 errors, 2 warnings; `npm run build:all` builds all 4 targets.
+Manual (user, 2026-12-05, Chrome/Edge): service worker stopped (`chrome://serviceworker-internals` → Stop) → popup state and overlay still correct; blocklist filled to ~365 entries → adding more in Options shows "Not saved — browser storage limit reached", input kept, stored list unchanged. B-11 re-test passed, closed. Verified: `npm test` 31 passed; coverage threshold met (95 % lines); `npm run lint` 0 errors, 2 warnings; `npm run build:all` builds all 4 targets.
 
 #### Fixed
 

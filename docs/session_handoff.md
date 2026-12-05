@@ -9,7 +9,7 @@
 
 - **Project:** `vi-safety-extension` (Cross-browser Content Safety & Blocker Extension)
 - **Targets:** Chrome (MV3), Edge (MV3), Safari (MV3), Firefox (MV2)
-- **Current Version:** `v0.2.2` released 2026-12-05 (`CHANGELOG.md` [0.2.2]; B-01, B-03, B-06, B-07 fixed and re-tested on Chrome/Edge; AD-09 matching semantics); **`v0.2.3` in progress** — B-13 (`storage.js` fallback) fixed and committed (`aaf90cc`); fail-open guards (AD-06) added 2026-12-05, uncommitted (`CHANGELOG.md` [Unreleased]); next: §3.
+- **Current Version:** `v0.2.3` released 2026-12-05 (`CHANGELOG.md` [0.2.3]; B-13 `storage.sync` only, fail-open guards AD-06, service-worker restart and quota checks passed); **`v0.2.4` next** (§3).
 - **Stack:** Node.js ≥ 20 (22 LTS), JavaScript (ES2022+ ESM), Webpack, Jest (`--experimental-vm-modules`), ESLint, Prettier, `web-ext`.
 - **Version numbers:** docs use `0.2.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (Known Gap).
 
@@ -28,19 +28,19 @@
 
 ## 3. Next Active Tasks
 
-Active sub-version: **`TODO.md` → v0.2.3 — MV3 Service Worker Wakeup, Storage & Fail-Open**. Work only from there (do not copy task lists into this file).
+Active sub-version: **`TODO.md` → v0.2.4 — Automated Jest Unit Tests**. Work only from there (do not copy task lists into this file).
 
 **Start the next session here, in this order:**
 
-1. **Verify** MV3 service-worker re-hydration after idle termination (~30–45 s idle; `chrome://serviceworker-internals` → Stop) — code reads settings from storage on every message, no globals; manual steps in `TODO.md` v0.2.3.
-2. **Verify** `storage.sync` quota handling for large lists — B-13 made a failed write visible; manual steps in `TODO.md` v0.2.3.
-3. **Close v0.2.3** when both pass: `CHANGELOG.md` `[Unreleased]` → `[0.2.3] - <date>`, move v0.2.3 out of `TODO.md`, update this file; user commits.
+1. **`rules.test.js` gap audit against AD-09:** list which AD-09 rules have no test yet (e.g. port/path/query/fragment dropped, IDN → punycode, IPv4/IPv6, single-label hosts, only one leading `www.` stripped, `site.studio` vs `testsite.studio`), then add only those tests.
+2. **`storage.test.js`:** the TODO item says "item removal", but `storage.js` has no remove function (lists are rewritten via `storageSet`) — propose rewording to what the code does, user decides; then add what is missing (e.g. `updateSettings`, multi-key round trip).
+3. **Close v0.2.4:** `CHANGELOG.md` `[Unreleased]` → `[0.2.4] - <date>`, move v0.2.4 out of `TODO.md`, update this file; user commits.
 
-**Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Waiting on the user: the two manual checks (items 1–2).
+**Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Nothing is waiting on the user.
 
-**Bug plan:** v0.2.2 = B-01 ✅, B-03 ✅, B-06 ✅, B-07 ✅ (released) · B-11 closed (not reproducible) · v0.2.3 = B-13 ✅ · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
+**Bug plan:** v0.2.2 = B-01 ✅, B-03 ✅, B-06 ✅, B-07 ✅ (released) · B-11 closed (not reproducible) · v0.2.3 = B-13 ✅ (released) · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
 
-**Open user items (outside the code):** the git `origin` URL embeds a GitHub token — **user decision 2026-12-05: keep it until the repo is made public** (`TODO.md` v0.4.3); do not raise it again before then. v0.2.2 commits: `13e452c`, `b1deb0f`, `a3b3fe8` (B-03), `85af92c` (B-06, AD-09) and the release commit closing v0.2.2.
+**Open user items (outside the code):** the git `origin` URL embeds a GitHub token — **user decision 2026-12-05: keep it until the repo is made public** (`TODO.md` v0.4.3); do not raise it again before then. Release commits: v0.2.2 `83abc59`; v0.2.3 = `aaf90cc`, `95d7fa4` and the release commit closing v0.2.3.
 
 ---
 
