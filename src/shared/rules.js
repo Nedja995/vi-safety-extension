@@ -52,3 +52,42 @@ export function removeFromList(host, list) {
   const h = normaliseHost(host);
   return list.filter((entry) => normaliseHost(entry) !== h);
 }
+
+/**
+ * Put a host on the blocklist and take it off the allowlist.
+ * @param {string} host
+ * @param {string[]} allowlist
+ * @param {string[]} blocklist
+ * @returns {{ allowlist: string[], blocklist: string[] }} updated lists
+ */
+export function blockHost(host, allowlist, blocklist) {
+  return {
+    allowlist: removeFromList(host, allowlist),
+    blocklist: addToList(host, blocklist),
+  };
+}
+
+/**
+ * Put a host on the allowlist and take it off the blocklist.
+ * @param {string} host
+ * @param {string[]} allowlist
+ * @param {string[]} blocklist
+ * @returns {{ allowlist: string[], blocklist: string[] }} updated lists
+ */
+export function allowHost(host, allowlist, blocklist) {
+  return {
+    allowlist: addToList(host, allowlist),
+    blocklist: removeFromList(host, blocklist),
+  };
+}
+
+/**
+ * Decide whether the content script shows the block overlay.
+ * The allowlist wins over the blocklist (same rule as the Firefox `webRequest` path).
+ * @param {{ enabled?: boolean, isBlocked?: boolean, isAllowed?: boolean } | undefined} state
+ *   `GET_STATE` response from the background
+ * @returns {boolean}
+ */
+export function shouldShowOverlay(state) {
+  return Boolean(state?.enabled && state.isBlocked && !state.isAllowed);
+}

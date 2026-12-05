@@ -4,7 +4,7 @@
 
 import { STORAGE_KEYS, CATEGORIES, DEFAULTS, MSG } from '../shared/constants.js';
 import { getSettings, updateSettings } from '../shared/storage.js';
-import { addToList, removeFromList, normaliseHost } from '../shared/rules.js';
+import { removeFromList, normaliseHost, allowHost, blockHost } from '../shared/rules.js';
 
 const api = typeof browser !== 'undefined' ? browser : chrome;
 
@@ -127,9 +127,13 @@ async function addEntry(type) {
   const raw = input.value.trim();
   if (!raw) return;
   const host = normaliseHost(raw);
-  const key = type === 'allowlist' ? STORAGE_KEYS.ALLOWLIST : STORAGE_KEYS.BLOCKLIST;
-  const updated = addToList(host, _settings[key]);
-  await save({ [key]: updated });
+  const update = type === 'allowlist' ? allowHost : blockHost;
+  const { allowlist, blocklist } = update(
+    host,
+    _settings[STORAGE_KEYS.ALLOWLIST],
+    _settings[STORAGE_KEYS.BLOCKLIST],
+  );
+  await save({ [STORAGE_KEYS.ALLOWLIST]: allowlist, [STORAGE_KEYS.BLOCKLIST]: blocklist });
   input.value = '';
 }
 

@@ -58,7 +58,7 @@ Each ADR carries a **Status** line: *Implemented*, *Partial* (what is missing is
   * **Firefox (MV2):** Persistent background page (`src/background/background.firefox.js`) using `webRequest.onBeforeRequest` (`{ blocking }`) evaluated against storage-backed lists.
   * **Block Overlay:** Injected by `src/content/content.js` at `document_start` when *"Show block warning page"* is enabled.
 * **Status:** Partial.
-  * Implemented: Firefox `webRequest` blocking (`main_frame` only); MV3 static rules (3 example rules); content-script overlay for blocklisted hosts.
+  * Implemented: Firefox `webRequest` blocking (`main_frame` only); MV3 static rules (3 example rules); content-script overlay for blocklisted hosts. On both paths the allowlist wins over the blocklist, and adding a host to one list removes it from the other (B-01, B-07 fixed 2026-12-05).
   * Not implemented: `updateDynamicRules` is never called — on MV3 a user-blocklisted site is stopped only by the overlay, not at network level.
   * Not implemented: the *"Show block warning page"* setting (`vi_show_warnings`) is saved but never read; the overlay always shows.
   * Not implemented: category toggles are saved but never used for blocking.
@@ -81,8 +81,9 @@ Each ADR carries a **Status** line: *Implemented*, *Partial* (what is missing is
 * **Rules:**
   * Every confirmed bug gets a test with the **correct** expectation marked `test.failing(...)` (Jest ≥ 28), named after its bug ID (`B-01: …`) and registered in `TODO.md` → Open Bugs Register. It passes while the bug exists; the fix makes it fail, which forces the switch to `test(...)` in the fixing commit — no fix lands without proof, no stale marker survives.
   * Browser APIs must be mocked in tests—no live network requests.
+  * Logic that decides something (list updates, overlay yes/no) lives in `src/shared/` as pure functions so it can be tested; content/background scripts only call it. Code that needs a real DOM (overlay attach) is verified manually and the check is listed in `TODO.md` — Jest runs in Node without a DOM.
   * A module that reads a global at load time (`storage.js` → `chrome.storage`) is loaded with `await import(...)` after the mock is set up — static ESM imports are hoisted above the test body.
-* **Status:** Implemented for `src/shared/`: `rules.js` and `storage.js` tested (15 tests); coverage threshold met (84 % lines, 79 % branches, 91 % functions on 2026-12-04). `jest.config.js` still lists `src/utils/` for coverage — new `dom-utils.js` code must arrive with tests.
+* **Status:** Implemented for `src/shared/`: `rules.js` and `storage.js` tested (27 tests, 5 of them `test.failing` for B-03); coverage threshold met (88 % lines, 81 % branches, 93 % functions on 2026-12-05). `jest.config.js` still lists `src/utils/` for coverage — new `dom-utils.js` code must arrive with tests.
 * *(Changed 2026-12-04: "a failing Jest test before the fix" → `test.failing()` with a bug ID and register entry. Reason: a plain failing test turns the suite red until the fix; `test.failing` keeps it green and still forces marker removal.)*
 
 ---

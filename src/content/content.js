@@ -5,6 +5,7 @@
  */
 
 import { MSG } from '../shared/constants.js';
+import { shouldShowOverlay } from '../shared/rules.js';
 
 const OVERLAY_ID = 'vi-safety-overlay';
 
@@ -21,8 +22,7 @@ const OVERLAY_ID = 'vi-safety-overlay';
     return; // Extension context invalidated or not ready
   }
 
-  if (!response?.enabled) return;
-  if (response.isBlocked) showBlockOverlay(response.host);
+  if (shouldShowOverlay(response)) showBlockOverlay(response.host);
 })();
 
 // ─── Messaging ────────────────────────────────────────────────────────────────

@@ -8,6 +8,9 @@ import {
   isInList,
   addToList,
   removeFromList,
+  blockHost,
+  allowHost,
+  shouldShowOverlay,
 } from '../../src/shared/rules.js';
 
 describe('normaliseHost', () => {
@@ -48,5 +51,64 @@ describe('removeFromList', () => {
   });
   test('no-op if absent', () => {
     expect(removeFromList('c.com', ['a.com', 'b.com'])).toEqual(['a.com', 'b.com']);
+  });
+});
+
+describe('allowHost', () => {
+  test('adds to allowlist and removes from blocklist', () => {
+    expect(allowHost('a.com', [], ['a.com', 'b.com'])).toEqual({
+      allowlist: ['a.com'],
+      blocklist: ['b.com'],
+    });
+  });
+});
+
+describe('blockHost', () => {
+  test('adds to blocklist', () => {
+    expect(blockHost('a.com', [], []).blocklist).toEqual(['a.com']);
+  });
+
+  // B-01 (fixed 2026-12-05): a host must never end up in both lists.
+  test('B-01: blocking removes the host from the allowlist', () => {
+    expect(blockHost('testsite.studio', ['testsite.studio'], [])).toEqual({
+      allowlist: [],
+      blocklist: ['testsite.studio'],
+    });
+  });
+});
+
+describe('shouldShowOverlay', () => {
+  test('shows for an enabled, blocked host', () => {
+    expect(shouldShowOverlay({ enabled: true, isBlocked: true, isAllowed: false })).toBe(true);
+  });
+  test('hides when protection is disabled', () => {
+    expect(shouldShowOverlay({ enabled: false, isBlocked: true, isAllowed: false })).toBe(false);
+  });
+  test('hides without a state', () => {
+    expect(shouldShowOverlay(undefined)).toBe(false);
+  });
+
+  // B-07 (fixed 2026-12-05): the allowlist wins over the blocklist.
+  test('B-07: allowlisted host shows no overlay even if blocklisted', () => {
+    expect(shouldShowOverlay({ enabled: true, isBlocked: true, isAllowed: true })).toBe(false);
+  });
+});
+
+// Known bug B-03 (TODO.md): invalid input is stored raw; trailing dot kept.
+describe('B-03: normaliseHost rejects invalid input', () => {
+  test.failing('B-03: trailing dot is stripped', () => {
+    expect(normaliseHost('testsite.studio.')).toBe('testsite.studio');
+  });
+  test.failing('B-03: host with a space is rejected', () => {
+    expect(normaliseHost('exa mple.com')).toBe('');
+  });
+  test.failing('B-03: scheme without host is rejected', () => {
+    expect(normaliseHost('http://')).toBe('');
+  });
+  test.failing('B-03: comma-separated list is rejected', () => {
+    expect(normaliseHost('exa mple.com, testsite, http://')).toBe('');
+  });
+  test.failing('B-03: invalid input is not added to a list', () => {
+    expect(addToList('exa mple.com', [])).toEqual([]);
   });
 });

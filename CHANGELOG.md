@@ -13,15 +13,23 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ### [Unreleased] — v0.2.2 Repo Hygiene & URL Normalization Audit
 
-Pre-work and first hygiene task (2026-12-04). Verified: `npm test` 15 passed; coverage threshold met (84 % lines); `npm run lint` 0 errors, 2 warnings; `npm run build:all` builds all 4 targets with `_locales/`, `rules/` and `assets/icons/` in each `dist/<target>/`.
+Pre-work and first hygiene task (2026-12-04). Manual (user, 3 rounds, Chrome + Edge): URL/bare-domain/path normalization, overlay Go Back, master toggle, persistence, reset and service-worker wake-up work; B-01, B-03, B-06 … B-12 reproduced (B-12 on Firefox); B-01 and B-07 fixes re-tested on Chrome/Edge; B-05 registered; B-10 fixed from the results. Verified: `npm test` 15 passed; coverage threshold met (84 % lines); `npm run lint` 0 errors, 2 warnings; `npm run build:all` builds all 4 targets with `_locales/`, `rules/` and `assets/icons/` in each `dist/<target>/`.
+
+#### Added
+
+- `tests/unit/rules.test.js`: tests for `allowHost`, `blockHost`, `shouldShowOverlay`, and 8 known-bug tests for B-01, B-03, B-07 (27 tests total; B-01 and B-07 switched to `test` after their fixes).
 
 #### Fixed
 
+- B-01: a host could end up in both lists — popup **Block** and Options **Add** now remove it from the other list (`blockHost`, `allowHost`). Before, Chrome/Edge blocked such a host while Firefox allowed it.
+- B-07: the MV3 overlay ignored the allowlist — `shouldShowOverlay` now lets the allowlist win, matching Firefox.
 - `tests/unit/storage.test.js` failed on every run ("No storage API available"): static ESM imports are hoisted, so `storage.js` evaluated before the `chrome` mock existed. The module is now loaded with `await import()` after the mock; `jest` imported from `@jest/globals`.
+- B-10: `npm run fx:run` failed with "unknown option artifactsDir" — `web-ext-config.mjs`: `artifactsDir` moved to the top level (web-ext 8.10), Firefox Developer Edition no longer forced (uses the installed Firefox).
 - `package.json` `engines` claimed Node ≥ 18, but `cross-env@10` requires Node ≥ 20 → `>=20.0.0` (also in `package-lock.json`).
 
 #### Changed
 
+- `src/shared/rules.js`: new `blockHost`, `allowHost`, `shouldShowOverlay`; both background scripts and `content.js` call them instead of inline list/overlay logic. No behaviour change — makes B-01 and B-07 unit-testable.
 - Build locale source: root `_locales/` → `src/_locales/` (`webpack.config.js`).
 - `webpack.config.js`: `_locales` and `src/rules` copied without `noErrorOnMissing` — a missing folder now fails the build instead of producing an extension that does not load.
 - `webpack.config.js`: Babel Firefox target `128` → `109`, matching `manifest.firefox.json` `strict_min_version`.
@@ -44,6 +52,7 @@ Pre-work and first hygiene task (2026-12-04). Verified: `npm test` 15 passed; co
 - `README.md`: build section, project tree (`src/_locales`), Node ≥ 20, polyfill and MV3 blocking statements corrected to match the code.
 - `docs/dev_ai.md`: end-of-task checklist follows the docs rule.
 - This file: grouped by milestone like `TODO.md`; version numbers on past entries.
+- Bug plan: B-01, B-03, B-06, B-07 → v0.2.2; B-11 → v0.2.3; B-05, B-08, B-09 → v0.3.1; B-12 → v0.4.1; B-02 proposed won't-fix. AD-07: decision logic in `src/shared/`, DOM-only code checked manually.
 - `AGENTS.md`, AD-02, AD-07, handoff, `TODO.md`: `src/utils/` planned for v0.3.2 cosmetic filtering; coverage met; bug B-04 registered as won't-fix (user decision); Pitfall "no speculative helpers".
 
 ### [0.2.1] - 2026-12-04 — MVP Verification & Dev Docs

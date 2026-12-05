@@ -8,7 +8,7 @@
 
 import { STORAGE_KEYS, DEFAULTS, MSG } from '../shared/constants.js';
 import { storageSet, getSettings } from '../shared/storage.js';
-import { normaliseHost, addToList, removeFromList, isInList } from '../shared/rules.js';
+import { normaliseHost, isInList, blockHost, allowHost } from '../shared/rules.js';
 
 // ─── Install ──────────────────────────────────────────────────────────────────
 
@@ -64,16 +64,27 @@ async function handleMessage(msg) {
       await storageSet({ [STORAGE_KEYS.ENABLED]: msg.value });
       return { ok: true };
     case MSG.ALLOW_SITE: {
-      const host = normaliseHost(msg.host);
+      const { allowlist, blocklist } = allowHost(
+        normaliseHost(msg.host),
+        settings[STORAGE_KEYS.ALLOWLIST],
+        settings[STORAGE_KEYS.BLOCKLIST],
+      );
       await storageSet({
-        [STORAGE_KEYS.ALLOWLIST]: addToList(host, settings[STORAGE_KEYS.ALLOWLIST]),
-        [STORAGE_KEYS.BLOCKLIST]: removeFromList(host, settings[STORAGE_KEYS.BLOCKLIST]),
+        [STORAGE_KEYS.ALLOWLIST]: allowlist,
+        [STORAGE_KEYS.BLOCKLIST]: blocklist,
       });
       return { ok: true };
     }
     case MSG.BLOCK_SITE: {
-      const host = normaliseHost(msg.host);
-      await storageSet({ [STORAGE_KEYS.BLOCKLIST]: addToList(host, settings[STORAGE_KEYS.BLOCKLIST]) });
+      const { allowlist, blocklist } = blockHost(
+        normaliseHost(msg.host),
+        settings[STORAGE_KEYS.ALLOWLIST],
+        settings[STORAGE_KEYS.BLOCKLIST],
+      );
+      await storageSet({
+        [STORAGE_KEYS.ALLOWLIST]: allowlist,
+        [STORAGE_KEYS.BLOCKLIST]: blocklist,
+      });
       return { ok: true };
     }
     case MSG.UPDATE_CATEGORIES:
