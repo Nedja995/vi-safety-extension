@@ -15,6 +15,9 @@ const OVERLAY_ID = 'vi-safety-overlay';
   // Only act on top-level frame
   if (window.self !== window.top) return;
 
+  // Element hiding (AD-12): the background inserts the stylesheet; nothing to wait for.
+  sendMessage({ action: MSG.INJECT_COSMETIC }).catch(() => {});
+
   let response;
   try {
     response = await sendMessage({ action: MSG.GET_STATE });

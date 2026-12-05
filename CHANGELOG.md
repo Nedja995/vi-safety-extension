@@ -15,7 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Added
 
-- EasyList / EasyPrivacy static rulesets (AD-11): `scripts/build-rules.js` (`npm run rules:update`) converts the lists with `@eyeo/webext-ad-filtering-solution` (devDependency), merges `||domain^` filters into `requestDomains` rules (109,206 → 13,128 rules) and writes `src/rules/easylist.json`, `src/rules/easyprivacy.json`; rulesets in the Chrome / Edge / Safari manifests; master toggle switches all static rulesets (`STATIC_RULESET_IDS`). Tests: `tests/unit/build-rules.test.js`.
+- EasyList / EasyPrivacy static rulesets (AD-11): `scripts/build-rules.js` (`npm run rules:update`) converts the lists with `@eyeo/webext-ad-filtering-solution` (devDependency), merges `||domain^` filters into `requestDomains` rules (lists 202612051259: 109,212 → 13,128 rules) and writes `src/rules/easylist.json`, `src/rules/easyprivacy.json`; rulesets in the Chrome / Edge / Safari manifests; master toggle switches all static rulesets (`STATIC_RULESET_IDS`). Tests: `tests/unit/build-rules.test.js`.
+- Element hiding (AD-12): `scripts/build-rules.js` writes `src/rules/cosmetic.json` (13,637 generic selectors, 7,774 sites); `content.js` asks the background (`INJECT_COSMETIC`), which inserts a user stylesheet with `buildCosmeticCss` (`src/shared/cosmetic.js`) unless protection is OFF, the site is allowlisted or the page is not http(s). Tests: `tests/unit/cosmetic.test.js`, `parseCosmeticFilters` in `build-rules.test.js`, AD-12 cases in `service-worker.test.js`. The planned `src/utils/dom-utils.js` is not needed (AD-02 change note).
+- `TODO.md` Later — Advanced Blocking: streaming-site ads, more lists, fingerprinting protection (user goal 2026-12-05).
 - `LICENSE` (MIT © 2026 ViTec), `THIRD_PARTY_NOTICES.md` (EasyList / EasyPrivacy, CC BY-SA 3.0), `.prettierignore` (generated rule files), `package.json` `license` and `rules:update`; `README.md` License section.
 
 #### Changed

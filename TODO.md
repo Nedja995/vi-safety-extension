@@ -29,8 +29,14 @@
 - [ ] Single version source: `package.json` `version` injected into all manifests and `EXTENSION_VERSION` at build time (today `1.0.0` everywhere vs. `0.2.x` in docs).
 - [ ] Before making the repo public: revoke the GitHub token embedded in the `origin` URL and run `git remote set-url origin https://github.com/Nedja995/vi-safety-extension.git` (user decision 2026-12-05: keep until then).
 - [ ] Replace manifest placeholders: `author` (`Your Name`), `homepage_url` (`yourorg`), Firefox gecko id (`vi-safety@yourorg.com`).
-- [ ] Permissions policy ADR; remove unused MV3 permissions (`scripting`, `notifications`, `declarativeNetRequestWithHostAccess`) unless a feature needs them.
+- [ ] Permissions policy ADR; remove unused MV3 permissions (`notifications`, `declarativeNetRequestWithHostAccess`) unless a feature needs them — `scripting` is used by element hiding (AD-12).
 - [ ] `[DECISION]` Root `public/` for files copied as-is (`_locales/`, icons, maybe `rules/*.json`) vs. everything under `src/` (today, AD-01). Styles stay colocated with their page in `src/`. If adopted: `webpack.config.js` copy paths, `generate-icons.js` output, README/AGENTS trees, AD-01 changed-decision note.
+
+### Later — Advanced Blocking (user goal 2026-12-05, not scheduled)
+
+- [ ] Ads on video-streaming sites (pop-unders, click-hijack overlays, injected players): needs scriptlets (MAIN-world scripts, `scripting.registerContentScripts`), procedural filters (`:has-text` etc. — AD-12 drops them) and extra lists (e.g. uBlock filters, AdGuard) — licence check per list (AD-11).
+- [ ] More ad / tracker categories: extra lists within the static-rule budget (AD-11, 30,000 guaranteed rules).
+- [ ] Fingerprinting protection (canvas / WebGL / audio / navigator): MAIN-world scripts at `document_start`; needs an ADR (compatibility vs. protection).
 
 ### Later — Large Lists & Device Sync (not scheduled)
 
@@ -45,6 +51,7 @@
 - [ ] Fix B-12: Firefox redirects a blocked page to an extension block page instead of cancelling the request.
 - [ ] Test Firefox MV2 build (`npm run build:firefox`) with `web-ext` (`webRequest.onBeforeRequest` blocking + `webextension-polyfill` swap).
 - [ ] Firefox applies no ad / tracker rules — only the user blocklist on `main_frame` (finding 2026-12-05): verify Firefox `declarativeNetRequest` support in MV2 or apply the same list via `webRequest`.
+- [ ] Firefox element hiding (AD-12): `tabs.insertCSS` with `cssOrigin: 'user'` in `background.firefox.js`.
 - [ ] Verify Safari supports `setExtensionActionOptions` (badge), `getMatchedRules` and `regexSubstitution` redirects (AD-05, AD-10).
 - [ ] Test Safari build (`npm run build:safari`) and Xcode conversion (`xcrun safari-web-extension-converter`).
 
@@ -54,10 +61,11 @@
 
 ### v0.3.2 — Cosmetic Hiding & Adblock Benchmark Tuning
 
-- [ ] Create `src/utils/dom-utils.js` with tested helpers for cosmetic filtering: hide-selector stylesheet injection (`display: none !important`), debounced `MutationObserver` for late-inserted ads, collapsing empty frames/images. Selector lists live in `src/rules/` or storage, not in utils.
+- [x] Element hiding (option A, user 2026-12-05 — AD-12): `cosmetic.json` from EasyList / EasyPrivacy, user stylesheet inserted by the background (`scripting.insertCSS`, `origin: 'USER'`); replaces the planned `src/utils/dom-utils.js`.
+- [ ] **Manual check** (Chrome / Edge): an ad-heavy site shows fewer empty ad boxes than with protection OFF; an allowlisted site looks unchanged.
 - [x] Add a real ad / tracker list (option A, user 2026-12-05): EasyList + EasyPrivacy as static rulesets `easylist`, `easyprivacy` (AD-11); 13,131 static rules; user rules above list priorities (AD-05).
 - [x] Repository licence: `LICENSE` MIT © 2026 ViTec (user 2026-12-05); list files CC BY-SA 3.0 (`THIRD_PARTY_NOTICES.md`).
-- [ ] **Manual check** (Chrome / Edge): ad-heavy site → badge and *Blocked on this page* count ads; allowlisted site → 0 and the site works; toggle OFF → nothing blocked; `npm run rules:update` runs after installing the devDependency.
+- [x] **Manual check** (Chrome / Edge) — **passed** 2026-12-05 (user: 79 blocked on `adblock.turtlecute.org`): ad-heavy site → badge and *Blocked on this page* count ads; allowlisted site → 0 and the site works; toggle OFF → nothing blocked; `npm run rules:update` runs after installing the devDependency.
 - [ ] Test against *AdBlock Tester* and *Can You Block It*; refine `src/content/content.js` (zero `innerHTML`, prefixed CSS classes).
 
 ---

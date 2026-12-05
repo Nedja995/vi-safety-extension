@@ -7,6 +7,7 @@ import {
   mergeDomainRules,
   assignRuleIds,
   assertListPriorities,
+  parseCosmeticFilters,
 } from '../../scripts/build-rules.js';
 import { MAX_LIST_RULE_PRIORITY, NON_BLOCKING_RULE_ID_MIN } from '../../src/shared/constants.js';
 
@@ -85,5 +86,49 @@ describe('assertListPriorities', () => {
     expect(() => assertListPriorities([block({}, MAX_LIST_RULE_PRIORITY + 1)])).toThrow(
       `List rule priority ${MAX_LIST_RULE_PRIORITY + 1} exceeds ${MAX_LIST_RULE_PRIORITY}`
     );
+  });
+});
+
+describe('parseCosmeticFilters (AD-12)', () => {
+  test('generic, site-specific and sorted output', () => {
+    expect(parseCosmeticFilters(['##.b', '##.a', 'x.com,y.com##.promo', 'x.com##.top'])).toEqual({
+      generic: ['.a', '.b'],
+      specific: { 'x.com': ['.promo', '.top'], 'y.com': ['.promo'] },
+      exceptions: {},
+    });
+  });
+  test('domain exceptions (#@#) and negated domains (~)', () => {
+    expect(parseCosmeticFilters(['##.ad', 'x.com#@#.ad', '~y.com##.banner'])).toEqual({
+      generic: ['.ad', '.banner'],
+      specific: {},
+      exceptions: { 'x.com': ['.ad'], 'y.com': ['.banner'] },
+    });
+  });
+  test('mixed included and negated domains', () => {
+    expect(parseCosmeticFilters(['a.com,~b.a.com##.x'])).toEqual({
+      generic: [],
+      specific: { 'a.com': ['.x'] },
+      exceptions: { 'b.a.com': ['.x'] },
+    });
+  });
+  test('a generic exception removes the generic selector', () => {
+    expect(parseCosmeticFilters(['##.ad', '##.keep', '#@#.ad']).generic).toEqual(['.keep']);
+  });
+  test.each([
+    'x.com#?#.ad:-abp-has(span)',
+    'x.com#$#abort-on-property-read ads',
+    '##div:has-text(Sponsored)',
+    '##.a:xpath(//div)',
+    'example.*##.ad',
+    '##.a{color:red}',
+    '##.a } body { display:none',
+    '||ads.com^',
+    '@@||ads.com^$document',
+    '! comment ##.ad',
+  ])('drops %s', (line) => {
+    expect(parseCosmeticFilters([line])).toEqual({ generic: [], specific: {}, exceptions: {} });
+  });
+  test('keeps :has() (native CSS)', () => {
+    expect(parseCosmeticFilters(['##div:has(> .ad)']).generic).toEqual(['div:has(> .ad)']);
   });
 });

@@ -29,8 +29,9 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * `src/utils/dom-utils.js` — DOM helpers (cosmetic filtering). Allowed only in `content/`, `popup/`, and `options/`. Pure, non-DOM helpers belong in `src/shared/`.
   * `src/background/` — `service-worker.js` (MV3) and `background.firefox.js` (MV2).
   * `src/content/` — Isolated-world content scripts (`content.js`, `content.css`) injected at `document_start`. Communicates with background workers exclusively via `runtime.sendMessage`.
-* **Status:** Implemented. `src/utils/` is empty until v0.3.2 (cosmetic filtering); the block overlay is built in `content.js`.
+* **Status:** Implemented. `src/utils/` is empty — no feature needs a DOM helper yet; the block overlay is built in `content.js`.
 * *(Changed 2026-12-04: scaffold `dom-utils.js` (`getRegistrableDomain`, `isWebUrl`, `svgToDataUri`, `debounce` — imported by nothing) → removed; recreated in v0.3.2 with the helpers cosmetic filtering needs. Reason: speculative code, none of it DOM-related, and it alone failed the coverage threshold.)*
+* *(Changed 2026-12-05: `dom-utils.js` recreated in v0.3.2 for cosmetic filtering → not created. Reason: element hiding is a user stylesheet inserted by the background (AD-12); CSS already hides late-inserted elements, so no `MutationObserver` or DOM helper is needed. User decision, option A.)*
 
 ---
 
@@ -146,6 +147,17 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 
 * **Decision (2026-12-05, user — option A):** ads and trackers are blocked on MV3 by EasyList and EasyPrivacy, converted to `declarativeNetRequest` static rulesets.
   * **Conversion:** `scripts/build-rules.js` (`npm run rules:update`, development time only) downloads the compiled lists from the EasyList GitHub Pages branch and converts them with `createConverter` from `@eyeo/webext-ad-filtering-solution` (GPL-3.0, devDependency, not shipped). Regex filters are dropped (no native RE2 check); plain `||domain^` filters are merged into `requestDomains` rules; blocking rules get ids from 1, non-blocking ones (`allow`, `allowAllRequests`, `modifyHeaders`) from `NON_BLOCKING_RULE_ID_MIN` (B-09 counter); rule priorities must stay ≤ `MAX_LIST_RULE_PRIORITY` (AD-05); the build fails above 30,000 static rules (Chrome's guaranteed minimum).
-  * **Output:** `src/rules/easylist.json`, `src/rules/easyprivacy.json` — committed, one rule per line, excluded from Prettier (`.prettierignore`); rulesets `easylist`, `easyprivacy` in the Chrome / Edge / Safari manifests; ids in `STATIC_RULESET_IDS`.
+  * **Output:** `src/rules/easylist.json`, `src/rules/easyprivacy.json` — committed, one rule per line, excluded from Prettier (`.prettierignore`); rulesets `easylist`, `easyprivacy` in the Chrome / Edge / Safari manifests; ids in `STATIC_RULESET_IDS`. `src/rules/cosmetic.json` — element-hiding data from the same lists (AD-12).
   * **Licensing:** own code MIT (`LICENSE`, © 2026 ViTec); the list files are adaptations of EasyList / EasyPrivacy under CC BY-SA 3.0 with attribution (`THIRD_PARTY_NOTICES.md`, `README.md` → License). Not legal advice — confirm before a commercial release.
 * **Status:** Implemented (2026-12-05): 3,776 + 9,352 rules (lists version 202612051218), 13,131 static rules in total; verified in headless Chrome. The devDependency must be installed before `npm run rules:update` (`docs/session_handoff.md` §4).
+
+---
+
+## AD-12: Element Hiding (Cosmetic Filtering, MV3)
+
+* **Decision (2026-12-05, user — option A):** list elements are hidden by a user-origin stylesheet that the background inserts into the page.
+  * **Data:** `scripts/build-rules.js` parses `##` / `#@#` filters of EasyList / EasyPrivacy into `src/rules/cosmetic.json` (`generic` selectors, `specific` and `exceptions` per domain; CC BY-SA, AD-11). Dropped: snippet (`#$#`), extended (`#?#`) and procedural filters (`:has-text`, `:-abp-…`, `:xpath` …), entity domains (`example.*`), selectors containing `{` / `}`. Native `:has()` is kept.
+  * **Flow:** `content.js` (top frame, `document_start`) sends `INJECT_COSMETIC`; `service-worker.js` answers only for `http(s)` pages with protection ON and the host not allowlisted, builds the CSS with `buildCosmeticCss` (`src/shared/cosmetic.js`: generic + the host's and its parent domains' selectors, minus their exceptions) and calls `scripting.insertCSS({ origin: 'USER' })` for the sending frame. The packaged data is cached per worker lifetime (static, re-read after a restart — AD-03).
+  * **CSS:** `:is(<≤1000 selectors>){display:none!important}` — `:is()` skips an invalid selector instead of dropping the whole rule (verified in Chrome 2026-12-05). A user-origin `!important` rule beats page CSS, the page cannot remove it, and the page CSP does not apply.
+* **Status:** Implemented (2026-12-05): 13,637 generic selectors (~208 KB CSS per page), 7,774 sites with specific selectors, 524 with exceptions; verified in headless Chrome (generic ad hidden despite a page `!important`, late-inserted ad hidden, allowlist and toggle OFF show everything).
+  * Known gaps: top frame only (the content script has no `all_frames`); a toggle / allowlist change applies on the next page load; 300 procedural filters and scriptlets are not supported; Firefox not implemented (`tabs.insertCSS` with `cssOrigin: 'user'`, `TODO.md` v0.4.1).

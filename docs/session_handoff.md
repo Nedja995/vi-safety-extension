@@ -12,7 +12,7 @@
 - **Branch:** `main` | **Last release:** `v0.3.1` (2026-12-05, `CHANGELOG.md` [0.3.1]; close-out docs uncommitted)
 - **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`
 - **Active milestone:** `TODO.md` → `v0.3.2 — Cosmetic Hiding & Adblock Benchmark Tuning`
-- **Current focus:** v0.3.2 — EasyList / EasyPrivacy rulesets + MIT licence implemented, verified in headless Chrome (uncommitted); manual check pending.
+- **Current focus:** v0.3.2 — rulesets + licence committed (`f7a6fca`); element hiding (AD-12) implemented, verified in headless Chrome (uncommitted); manual check pending.
 - **Version numbers:** docs use `0.2.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (`TODO.md` v0.4.3).
 
 ---
@@ -21,8 +21,8 @@
 
 | Check | Command (`cmd.exe`) | Measured result |
 | :--- | :--- | :--- |
-| Tests | `npm test` | 6 suites, **111 passed**, no `test.failing` left |
-| Coverage | `npm run test:coverage` | threshold met: 98.5 % lines, 93.5 % branches, 100 % functions |
+| Tests | `npm test` | 7 suites, **138 passed**, no `test.failing` left |
+| Coverage | `npm run test:coverage` | threshold met: 98.8 % lines, 93.8 % branches, 100 % functions |
 | Lint | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) |
 | Build | `npm run build:all` | all 4 targets build (Windows, user 2026-12-05) |
 
@@ -30,14 +30,13 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **v0.3.2 cosmetic hiding:** `src/utils/dom-utils.js` with tests (AD-02).
-2. **v0.3.2 benchmarks:** *AdBlock Tester*, *Can You Block It*; `content.js` without `innerHTML`.
+1. **v0.3.2 benchmarks:** *AdBlock Tester*, *Can You Block It*; `content.js` without `innerHTML`.
 
 ---
 
 ## 4. Blockers, Open User Decisions & Do-Not-Raise
 
-- **Waiting on the user:** `npm install -D --save-exact @eyeo/webext-ad-filtering-solution@3.0.2` (devDependency for `npm run rules:update`, AD-11; not installed by Claude — `package.json` / lock change), manual check (`TODO.md` v0.3.2), commit.
+- **Waiting on the user:** element-hiding manual check (`TODO.md` v0.3.2), commit.
 - **Open decisions (not scheduled before v0.5.0):** rule-list protection — `TODO.md` v0.5.0 `[DECISION]`.
 - **Known gaps** (documented or intended, not implemented — never "verify" these): AD-04, AD-05 Status lines; `TODO.md` v0.3.1, v0.4.3, *Later — Large Lists & Device Sync*.
 - **Do-not-raise (user decisions):**
@@ -51,6 +50,6 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files:** `LICENSE`, `THIRD_PARTY_NOTICES.md`, `.prettierignore`, `README.md`, `package.json`, `webpack.config.js`, `scripts/build-rules.js`, `src/rules/easylist.json`, `src/rules/easyprivacy.json`, `src/manifest/manifest.{chrome,edge,safari}.json`, `src/shared/constants.js`, `src/shared/dynamic-rules.js`, `src/background/service-worker.js`, `tests/unit/{build-rules,dynamic-rules,service-worker}.test.js`, `AGENTS.md`, `TODO.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/session_handoff.md`
-- **Verified / failed so far:** `npm test` 111 passed, lint 0 errors, webpack chrome build clean; `rules:update` run in the cloud workspace (lists 202612051218); headless Chrome: 3 rulesets enabled, EasyList / EasyPrivacy block, allowlist wins, toggle OFF/ON
-- **Exact next edit or command:** user installs the devDependency, manual check, commit; then cosmetic hiding (`dom-utils.js`)
+- **Uncommitted touched files:** `scripts/build-rules.js`, `src/rules/{cosmetic,easylist,easyprivacy}.json`, `src/shared/{cosmetic,constants}.js`, `src/background/service-worker.js`, `src/content/content.js`, `tests/unit/{cosmetic,build-rules,service-worker}.test.js`, `.prettierignore`, `THIRD_PARTY_NOTICES.md`, `AGENTS.md`, `TODO.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/session_handoff.md`
+- **Verified / failed so far:** `npm test` 138 passed, lint 0 errors, webpack chrome build clean; `rules:update` (lists 202612051259) in the cloud workspace; headless Chrome: `:is()` skips invalid selectors, generic + late-inserted ads hidden, allowlist / toggle OFF show everything
+- **Exact next edit or command:** user manual check + commit; then benchmarks (*AdBlock Tester*, *Can You Block It*)

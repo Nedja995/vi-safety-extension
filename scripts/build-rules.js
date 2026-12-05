@@ -1,6 +1,7 @@
 /**
  * @fileoverview Convert EasyList / EasyPrivacy to MV3 `declarativeNetRequest`
- * static rulesets (`src/rules/<name>.json`). Development time only:
+ * static rulesets (`src/rules/<name>.json`) and element-hiding data
+ * (`src/rules/cosmetic.json`, AD-12). Development time only:
  *   npm run rules:update
  * Licences: THIRD_PARTY_NOTICES.md. The output files are committed; the
  * extension build only copies them.
@@ -89,6 +90,76 @@ export function assertListPriorities(rules) {
   }
 }
 
+/** Domain part of an element-hiding filter: plain, negated (`~`) domains; no entity wildcards. */
+const COSMETIC_DOMAINS = /^[a-z0-9.,~_-]*$/;
+
+/** Extended-syntax markers that plain CSS cannot express — such filters are dropped. */
+const PROCEDURAL_MARKERS = [
+  ':-abp-',
+  ':has-text(',
+  ':xpath(',
+  ':matches-css',
+  ':matches-path(',
+  ':matches-attr(',
+  ':min-text-length(',
+  ':upward(',
+  ':remove(',
+  ':style(',
+  ':watch-attr(',
+  ':others(',
+];
+
+/**
+ * Parse element-hiding filters (`##`, `#@#`). Snippet (`#$#`), extended (`#?#`),
+ * procedural and entity (`example.*`) filters are dropped; selectors with `{` or
+ * `}` are dropped so a selector can never end the CSS rule it is placed in.
+ * @param {string[]} lines - filter list lines
+ * @returns {{ generic: string[], specific: Record<string, string[]>, exceptions: Record<string, string[]> }}
+ *   sorted selectors; `exceptions[domain]` removes selectors on that domain and its subdomains
+ */
+export function parseCosmeticFilters(lines) {
+  const generic = new Set();
+  const genericExceptions = new Set();
+  const specific = new Map();
+  const exceptions = new Map();
+  const add = (map, domain, selector) => {
+    if (!map.has(domain)) map.set(domain, new Set());
+    map.get(domain).add(selector);
+  };
+  for (const line of lines) {
+    const match = /^([^#]*)#(@?)#(.+)$/.exec(line.trim());
+    if (!match) continue;
+    const [, domainPart, exception, selector] = match;
+    if (
+      !COSMETIC_DOMAINS.test(domainPart) ||
+      /[{}]/.test(selector) ||
+      PROCEDURAL_MARKERS.some((marker) => selector.includes(marker))
+    ) {
+      continue;
+    }
+    const domains = domainPart.split(',').filter(Boolean);
+    const included = domains.filter((d) => !d.startsWith('~'));
+    const excluded = domains.filter((d) => d.startsWith('~')).map((d) => d.slice(1));
+    if (exception) {
+      if (domains.length === 0) genericExceptions.add(selector);
+      else included.forEach((d) => add(exceptions, d, selector));
+      continue;
+    }
+    if (included.length === 0) generic.add(selector);
+    else included.forEach((d) => add(specific, d, selector));
+    excluded.forEach((d) => add(exceptions, d, selector));
+  }
+  const sorted = (map) =>
+    Object.fromEntries(
+      [...map.keys()].sort().map((domain) => [domain, [...map.get(domain)].sort()])
+    );
+  return {
+    generic: [...generic].filter((s) => !genericExceptions.has(s)).sort(),
+    specific: sorted(specific),
+    exceptions: sorted(exceptions),
+  };
+}
+
 /**
  * Convert a filter list text to rules (no ids). Comments, element-hiding and
  * other non-network filters are dropped.
@@ -117,10 +188,12 @@ async function main() {
 
   const own = JSON.parse(await readFile(path.join(RULES_DIR, 'block_rules.json'), 'utf8'));
   let total = own.length;
+  const listTexts = [];
   for (const { name, url } of LISTS) {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${name}: HTTP ${response.status} for ${url}`);
     const text = await response.text();
+    listTexts.push(text);
     const version = /^! Version: (.+)$/m.exec(text)?.[1] ?? 'unknown';
     const converted = await convertList(text, convert);
     const rules = assignRuleIds(mergeDomainRules(converted));
@@ -131,6 +204,13 @@ async function main() {
     await writeFile(path.join(RULES_DIR, `${name}.json`), json);
     console.info(`${name} ${version}: ${converted.length} converted → ${rules.length} rules`);
   }
+  const cosmetic = parseCosmeticFilters(listTexts.join('\n').split(/\r?\n/));
+  await writeFile(path.join(RULES_DIR, 'cosmetic.json'), `${JSON.stringify(cosmetic, null, 1)}\n`);
+  console.info(
+    `cosmetic: ${cosmetic.generic.length} generic selectors, ` +
+      `${Object.keys(cosmetic.specific).length} sites, ` +
+      `${Object.keys(cosmetic.exceptions).length} sites with exceptions`
+  );
   if (total > STATIC_RULE_BUDGET) {
     throw new Error(`${total} static rules exceed the guaranteed ${STATIC_RULE_BUDGET}`);
   }

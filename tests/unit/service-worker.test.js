@@ -27,6 +27,7 @@ globalThis.chrome = {
       dynamicRules = [...dynamicRules.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
     }),
   },
+  scripting: { insertCSS: jest.fn(async () => {}) },
   tabs: { query: jest.fn(async () => [{ url: 'https://active.example/' }]) },
   storage: {
     onChanged: { addListener: jest.fn((listener) => onChangedListeners.push(listener)) },
@@ -45,6 +46,10 @@ globalThis.chrome = {
     },
   },
 };
+
+globalThis.fetch = jest.fn(async () => ({
+  json: async () => ({ generic: ['.ad'], specific: {}, exceptions: {} }),
+}));
 
 await import('../../src/background/service-worker.js');
 
@@ -197,5 +202,36 @@ describe('B-09: toolbar badge shows the per-page block count', () => {
     expect(chrome.declarativeNetRequest.setExtensionActionOptions).toHaveBeenCalledWith({
       displayActionCountAsBadgeText: true,
     });
+  });
+});
+
+// AD-12: element hiding — a user stylesheet inserted into the sending frame.
+describe('AD-12: INJECT_COSMETIC', () => {
+  const sender = { url: 'https://www.news.example/a', tab: { id: 7 }, frameId: 0 };
+
+  test('inserts the hiding CSS as a user stylesheet into the sending frame', async () => {
+    expect(await send({ action: MSG.INJECT_COSMETIC }, sender)).toEqual({
+      ok: true,
+      injected: true,
+    });
+    expect(chrome.scripting.insertCSS).toHaveBeenCalledWith({
+      target: { tabId: 7, frameIds: [0] },
+      css: ':is(.ad){display:none!important}',
+      origin: 'USER',
+    });
+  });
+
+  test.each([
+    ['protection OFF', { [STORAGE_KEYS.ENABLED]: false }, sender],
+    ['allowlisted site', { [STORAGE_KEYS.ALLOWLIST]: ['news.example'] }, sender],
+    ['non-web page', {}, { ...sender, url: 'chrome://settings/' }],
+    ['no tab', {}, { url: sender.url }],
+  ])('does nothing for %s', async (_case, stored, from) => {
+    Object.assign(mockStore, stored);
+    expect(await send({ action: MSG.INJECT_COSMETIC }, from)).toEqual({
+      ok: true,
+      injected: false,
+    });
+    expect(chrome.scripting.insertCSS).not.toHaveBeenCalled();
   });
 });
