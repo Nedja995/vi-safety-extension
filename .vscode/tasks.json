@@ -6,8 +6,14 @@
       "label": "Build: Chrome",
       "type": "shell",
       "command": "node scripts/build.js --target=chrome",
-      "group": { "kind": "build", "isDefault": true },
-      "presentation": { "reveal": "always", "panel": "shared" },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
       "problemMatcher": []
     },
     {
@@ -15,7 +21,10 @@
       "type": "shell",
       "command": "node scripts/build.js --target=firefox",
       "group": "build",
-      "presentation": { "reveal": "always", "panel": "shared" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
       "problemMatcher": []
     },
     {
@@ -23,7 +32,10 @@
       "type": "shell",
       "command": "node scripts/build.js --target=edge",
       "group": "build",
-      "presentation": { "reveal": "always", "panel": "shared" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
       "problemMatcher": []
     },
     {
@@ -31,7 +43,10 @@
       "type": "shell",
       "command": "node scripts/build.js --target=safari",
       "group": "build",
-      "presentation": { "reveal": "always", "panel": "shared" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
       "problemMatcher": []
     },
     {
@@ -39,7 +54,10 @@
       "type": "shell",
       "command": "node scripts/build.js --target=all",
       "group": "build",
-      "presentation": { "reveal": "always", "panel": "shared" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
       "problemMatcher": []
     },
     // ── Watch ──────────────────────────────────────────────────────────────────
@@ -49,10 +67,15 @@
       "command": "npm run watch",
       "isBackground": true,
       "group": "build",
-      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
       "problemMatcher": {
         "owner": "webpack",
-        "pattern": { "regexp": "." },
+        "pattern": {
+          "regexp": "."
+        },
         "background": {
           "activeOnStart": true,
           "beginsPattern": "webpack",
@@ -60,13 +83,28 @@
         }
       }
     },
+    {
+      "label": "Run: Firefox (web-ext)",
+      "type": "shell",
+      "command": "npx --yes web-ext run --source-dir=dist/firefox --devtools",
+      "dependsOn": "Build: Firefox",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
     // ── Icons ──────────────────────────────────────────────────────────────────
     {
       "label": "Generate Icons",
       "type": "shell",
       "command": "node scripts/generate-icons.js",
       "group": "none",
-      "presentation": { "reveal": "always", "panel": "shared" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
       "problemMatcher": []
     },
     // ── Test / Lint ────────────────────────────────────────────────────────────
@@ -74,8 +112,14 @@
       "label": "Test",
       "type": "shell",
       "command": "npm test",
-      "group": { "kind": "test", "isDefault": true },
-      "presentation": { "reveal": "always", "panel": "shared" },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
       "problemMatcher": []
     },
     {
@@ -83,8 +127,13 @@
       "type": "shell",
       "command": "npm run lint",
       "group": "none",
-      "presentation": { "reveal": "always", "panel": "shared" },
-      "problemMatcher": ["$eslint-stylish"]
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [
+        "$eslint-stylish"
+      ]
     },
     // ── Clean ──────────────────────────────────────────────────────────────────
     {
@@ -92,7 +141,10 @@
       "type": "shell",
       "command": "npm run clean",
       "group": "none",
-      "presentation": { "reveal": "silent", "panel": "shared" },
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      },
       "problemMatcher": []
     }
   ]
