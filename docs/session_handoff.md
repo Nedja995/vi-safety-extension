@@ -9,7 +9,7 @@
 
 - **Project:** `vi-safety-extension` (Cross-browser Content Safety & Blocker Extension)
 - **Targets:** Chrome (MV3), Edge (MV3), Safari (MV3), Firefox (MV2)
-- **Current Version:** `v0.2.1` released; **`v0.2.2` in progress** — pre-work and repo hygiene committed (`13e452c`, 2026-12-04; `CHANGELOG.md` [Unreleased]); B-01 and B-07 fixed 2026-12-05 (manual re-test passed on Chrome/Edge; Firefox shows B-12, kept for v0.4.1); B-03 fixed and committed 2026-12-05 (manual re-test pending); next: B-06, AD-09 (§3).
+- **Current Version:** `v0.2.1` released; **`v0.2.2` in progress** — pre-work and repo hygiene committed (`13e452c`, 2026-12-04; `CHANGELOG.md` [Unreleased]); B-01 and B-07 fixed 2026-12-05 (manual re-test passed on Chrome/Edge; Firefox shows B-12, kept for v0.4.1); B-03 fixed and committed 2026-12-05; B-06 fixed 2026-12-05 (uncommitted); manual re-tests pending for both; AD-09 (matching semantics) recorded 2026-12-05 (uncommitted); next: manual re-test, then close v0.2.2 (§3).
 - **Stack:** Node.js ≥ 20 (22 LTS), JavaScript (ES2022+ ESM), Webpack, Jest (`--experimental-vm-modules`), ESLint, Prettier, `web-ext`.
 - **Version numbers:** docs use `0.2.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (Known Gap).
 
@@ -32,14 +32,12 @@ Active sub-version: **`TODO.md` → v0.2.2 — Repo Hygiene & URL Normalization 
 
 **Start the next session here, in this order:**
 
-1. **B-06** — `content.js`: attach the overlay to `document.documentElement` instead of `document.body?.prepend`. Manual check only (no DOM in Jest): Google homepage blocked on every refresh.
-2. **ADR AD-09 — matching semantics** in `docs/architecture.md`: `www.` stripping, suffix match (`sub.example.com` matched by `example.com`, `testsite.studio` not by `site.studio`), allowlist wins, adding to one list removes from the other, invalid input rejected, trailing dot, IDN stored as punycode, single-label hosts (`testsite`) — decide.
-3. **Manual re-test list** for the user (Chrome/Edge): test round 2 #9 (invalid input → "Invalid site" message, nothing stored; old raw entries removable via ✕), `testsite.studio.` blocked, Google homepage, overlay Allow on `testsite.studio` (B-11).
-4. **Close v0.2.2:** `CHANGELOG.md` `[Unreleased]` → `[0.2.2] - <date>`, tick `TODO.md`, move v0.2.2 out of `TODO.md`, update this file; user commits.
+1. **Manual re-test list** for the user (Chrome/Edge): test round 2 #9 (invalid input → "Invalid site" message, nothing stored; old raw entries removable via ✕), `testsite.studio.` blocked, Google homepage blocked on every refresh (B-06), overlay Allow on `testsite.studio` (B-11).
+2. **Close v0.2.2:** `CHANGELOG.md` `[Unreleased]` → `[0.2.2] - <date>`, tick `TODO.md`, move v0.2.2 out of `TODO.md`, update this file; user commits.
 
-**Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Nothing is waiting on the user.
+**Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Waiting on the user: manual re-test (item 1).
 
-**Bug plan:** v0.2.2 = B-01 ✅, B-07 ✅, B-03 ✅, B-06 · v0.2.3 = B-11 re-test · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
+**Bug plan:** v0.2.2 = B-01 ✅, B-07 ✅, B-03 ✅, B-06 ✅ · v0.2.3 = B-11 re-test · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
 
 **Open user items (outside the code):** the git `origin` URL embeds a GitHub token — **user decision 2026-12-05: keep it until the repo is made public** (`TODO.md` v0.4.3); do not raise it again before then. Committed: `13e452c` (repo hygiene + docs) and the follow-up commit with `rules.js` helpers + tests, B-01/B-07 fixes, `web-ext-config.mjs` (B-10), docs (`b1deb0f`); the B-03 fix (2026-12-05, user request to commit before v0.2.2 closes).
 
@@ -69,6 +67,7 @@ Active sub-version: **`TODO.md` → v0.2.2 — Repo Hygiene & URL Normalization 
 | ~~Locales in root `_locales/`~~ → **`src/_locales/`** (root copy removed); required build folders fail loudly | 2026-12-04 | One source (AD-01) |
 | Firefox MV2 `webRequest` in `background.firefox.js`; MV3 `declarativeNetRequest` in `service-worker.js` | 2026-12-04 | AD-05 |
 | Known bugs as `test.failing()` with bug ID + register entry | 2026-12-04 | AD-07 |
+| Host matching semantics; single-label hosts (`localhost`, `testsite`) accepted | 2026-12-05 | User decision (AD-09) |
 | Node ≥ 20, CI 22.x / 24.x | 2026-12-04 | `cross-env@10` needs Node 20 (AD-08) |
 | ~~`build.js` plain-copy fallback kept as unsupported~~ → **removed**; `build.js` = target runner only | 2026-12-04 | Unreachable and not a working build (AD-01) |
 | Root `icons/`, `assets/` removed; all build inputs under `src/` (a `public/` folder is an open v0.4.3 decision) | 2026-12-04 | Referenced by nothing |

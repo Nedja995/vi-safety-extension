@@ -94,3 +94,21 @@ Each ADR carries a **Status** line: *Implemented*, *Partial* (what is missing is
 * **Rationale:** `cross-env@10` (used by every `npm test` script) requires Node ≥ 20; Node 18 and 20 are end-of-life.
 * **Status:** Implemented.
 * *(Changed 2026-12-04: `engines` `>=18`, CI 18.x / 20.x → `>=20`, CI 22.x / 24.x. Reason above.)*
+
+---
+
+## AD-09: Host Matching Semantics (Allowlist / Blocklist)
+
+* **Decision (2026-12-05):** One normalisation and one match rule for every list operation — popup, Options, overlay **Allow This Site**, Firefox `webRequest`, MV3 overlay. All of it lives in `src/shared/rules.js` (`normaliseHost`, `isInList`, `addToList`, `removeFromList`, `allowHost`, `blockHost`, `shouldShowOverlay`).
+* **Rules:**
+  * **Input:** a full URL or a bare host. Scheme, port, path, query and fragment are dropped (`https://www.Example.com:443/a?q=1#x` → `example.com`).
+  * **Normalisation:** lowercase; one trailing dot removed (`testsite.studio.` → `testsite.studio`); one leading `www.` removed; IDN stored as punycode by the URL parser (`münchen.de` → `xn--mnchen-3ya.de`).
+  * **Valid host:** dot-separated labels of `a-z 0-9 - _`, an IPv4 address, or a bracketed IPv6 literal. **Single-label hosts are accepted** (`testsite`, `localhost`, `router`) — needed for intranet and local hosts (user decision 2026-12-05).
+  * **Invalid input** (spaces, `%20`, commas, scheme without host, empty labels) normalises to `''`: never stored, never matched. Options shows *"Invalid site — enter one domain, e.g. example.com"*, the popup *"Invalid site"*, the background answers `{ ok: false }` (B-03, 2026-12-05).
+  * **Match:** exact host or subdomain on a label boundary — `example.com` matches `sub.example.com`; `site.studio` does **not** match `testsite.studio`. Because `www.` is stripped, an entry `www.example.com` covers all of `example.com`.
+  * **Precedence:** the allowlist wins over the blocklist on both paths (B-07).
+  * **Exclusivity:** adding a host to one list removes it from the other (B-01).
+  * **Dedupe:** adding a host already covered by a listed parent is a no-op (B-02, known issue: "Saved ✓" is misleading).
+  * **Legacy entries:** raw invalid entries stored before B-03 stay in storage, never match, and are removed by exact string with ✕ in Options.
+* **Scope:** user lists only. MV3 static `declarativeNetRequest` rules (`block_rules.json`) follow DNR `urlFilter` semantics, not these rules; MV3 network-level enforcement of user lists is not implemented (AD-05).
+* **Status:** Implemented and unit-tested (`tests/unit/rules.test.js`); manual results 2026-12-04 in `TODO.md` → v0.2.2.

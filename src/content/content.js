@@ -64,7 +64,8 @@ function showBlockOverlay(host) {
 
   // Prevent the page from rendering beneath overlay
   document.documentElement.style.overflow = 'hidden';
-  document.body?.prepend(overlay);
+  // B-06: at document_start <body> may not exist yet; <html> always does.
+  document.documentElement.append(overlay);
 
   document.getElementById('vi-btn-back')?.addEventListener('click', () => history.back());
   document.getElementById('vi-btn-allow')?.addEventListener('click', async () => {
