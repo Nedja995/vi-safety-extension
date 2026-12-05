@@ -31,17 +31,17 @@
 ## 3. Next Queue (execute in order)
 
 1. **v0.4.1 Safari (2026-12-06, user's Mac):** confirm the API research in `TODO.md` v0.4.1 (initiator-domain and `responseHeaders` rule risks, manifest `key` placeholder), Xcode conversion.
-2. **v0.4.3 Release metadata** (`TODO.md`) — next sub-version after v0.4.1.
+2. **v0.4.3 single version source** — plan in `TODO.md` v0.4.3; waiting for the user's OK on `0.4.1`.
 
 ---
 
 ## 4. Blockers, Open User Decisions & Do-Not-Raise
 
 - **Waiting on the user:** Mac for Safari; commit + push of the v0.4.2 docs.
-- **Open decisions (not scheduled before v0.5.0):** rule-list protection — `TODO.md` v0.5.0 `[DECISION]`.
-- **Known gaps** (documented or intended, not implemented — never "verify" these): AD-04, AD-05 Status lines; `TODO.md` v0.3.1, v0.4.3, *Later — Large Lists & Device Sync*.
+- **Open decisions (not scheduled before v0.5.x):** rule-list protection — `TODO.md` v0.5.1 `[DECISION]`; lists outgrowing `storage.sync` — `TODO.md` v0.5.3 `[DECISION]`.
+- **Known gaps** (documented or intended, not implemented — never "verify" these): AD-04, AD-05 Status lines; `TODO.md` v0.3.1, v0.4.3, v0.5.3 *Large Lists & Device Sync*.
 - **Do-not-raise (user decisions):**
-  - The git `origin` URL embeds a GitHub token — keep it until the repo is made public (user, 2026-12-05; `TODO.md` v0.4.3).
+  - The git `origin` URL embeds a GitHub token — keep it; the repo is public, the token is only in the local `.git/config` (user, 2026-12-05, re-confirmed; `TODO.md` v0.4.3).
   - B-04 won't fix (user, 2026-12-04).
   - B-02 known issue, later version, not scheduled (user, 2026-12-05).
   - Keep the detailed `README.md` (VS Code tasks, Safari Xcode packaging, store submission); fix only factual errors (user, 2026-12-04).
@@ -50,7 +50,7 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files:** `TODO.md`, `CHANGELOG.md`, `docs/architecture.md`, this file (v0.4.2 verification, B-17 and AD-12 Firefox checks closed, Safari research).
+- **Uncommitted touched files:** `AGENTS.md` (docs-first rule), `TODO.md`, `CHANGELOG.md`, `docs/architecture.md`, this file.
 - **Verified:** GitHub Actions run 47545060863 — 7 / 7 jobs green (read via the public GitHub API).
 - **Failed / not possible here:** `npm run build:all` in the VM (cannot delete `dist/` → webpack `clean` EPERM; user builds on Windows); `easylist.to` unreachable from VM and cloud workspace (lists fetched from `raw.githubusercontent.com`); `@eyeo/abp2dnr` needs a native C++ build (pure-JS `createConverter` used instead, AD-11); `@eyeo/webext-ad-filtering-solution` devDependency installed by the user, not by Claude.
-- **Exact next edit or command:** on the Mac: `npm ci`, `npm run build:safari`, `xcrun safari-web-extension-converter dist/safari`; check the Safari items in `TODO.md` v0.4.1.
+- **Exact next edit or command:** after the user's OK: `package.json` `version` → `0.4.1`, then the `webpack.config.js` manifest `transform` (plan steps in `TODO.md` v0.4.3). Safari on the Mac 2026-12-06.

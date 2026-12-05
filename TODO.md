@@ -11,7 +11,19 @@
 
 ---
 
-## v0.5.0 — Remote Rule Updates & Rule-List Protection 📋 Planned (future)
+## v0.5.0 — Rule Updates, Advanced Blocking & Device Sync 📋 Planned (future)
+
+### v0.5.3 — Large Lists & Device Sync (not scheduled)
+
+- [ ] `[DECISION]` Decide when lists outgrow `storage.sync` (~400 domains per list, 8 KB per item): move allowlist/blocklist to `storage.local` (option B, user 2026-12-05) and add device sync on top — chunked mirror across several `storage.sync` keys (≤ 100 KB total) or an own account/backend or export/import file. Needs an AD-04 change and a one-time migration from `sync`.
+
+### v0.5.2 — Advanced Blocking (user goal 2026-12-05, not scheduled)
+
+- [ ] Ads on video-streaming sites (pop-unders, click-hijack overlays, injected players): needs scriptlets (MAIN-world scripts, `scripting.registerContentScripts`), procedural filters (`:has-text` etc. — AD-12 drops them) and extra lists (e.g. uBlock filters, AdGuard) — licence check per list (AD-11).
+- [ ] More ad / tracker categories: extra lists within the static-rule budget (AD-11, 30,000 guaranteed rules).
+- [ ] Fingerprinting protection (canvas / WebGL / audio / navigator): MAIN-world scripts at `document_start`; needs an ADR (compatibility vs. protection).
+
+### v0.5.1 — Remote Rule Updates & Rule-List Protection
 
 > Facts (checked 2026-12-04): Chrome Web Store and Firefox AMO forbid obfuscated code; minification is allowed (AMO: with source submission). MV3 forbids remotely hosted **code** but allows fetching **data** such as rule lists. `declarativeNetRequest` rules must be plain JSON the browser can read — anything shipped in the package is readable by anyone.
 
@@ -27,23 +39,19 @@
 ### v0.4.3 — Release Metadata
 
 - [ ] Single version source: `package.json` `version` injected into all manifests and `EXTENSION_VERSION` at build time (today `1.0.0` everywhere vs. `0.2.x` in docs).
-- [ ] Before making the repo public: revoke the GitHub token embedded in the `origin` URL and run `git remote set-url origin https://github.com/Nedja995/vi-safety-extension.git` (user decision 2026-12-05: keep until then).
+  - Plan (2026-12-05, not started — waiting for the user's OK on the version number):
+    1. `package.json` `version` `1.0.0` → `0.4.1` (the active sub-version; proposed).
+    2. `webpack.config.js` (AD-01): the manifest copy pattern gets a `transform` that writes `package.json` `version` into `manifest.json`; the `"version"` field is removed from the four `src/manifest/*.json`, so no stale copy remains.
+    3. `src/popup/popup.js`: footer reads `runtime.getManifest().version`; `EXTENSION_VERSION` removed from `src/shared/constants.js` (its only user) — no build-time define needed, Jest unaffected.
+    4. Verify: `npm test`, `npm run lint`, webpack build of all targets → `version` in each `dist/<target>/manifest.json` = `package.json`; `web-ext lint` 0 errors; popup footer shows `v0.4.1` (user, manual).
+    5. Docs: AD-01 note, AGENTS.md (version source), handoff §1 *Version numbers* line.
+- [ ] User only, not scheduled: the GitHub token in the local `origin` URL stays (user decision 2026-12-05, re-confirmed after the repo became public). Checked 2026-12-05: it is only in the local `.git/config` — not in any tracked file or in the 36 commits of history. To remove later: revoke it on GitHub, `git remote set-url origin https://github.com/Nedja995/vi-safety-extension.git`, sign in once on `git push` (Git Credential Manager).
 - [ ] `src/options/options.js` still assigns `innerHTML` (category rows, list reset) — replace with DOM construction before store submission; `web-ext lint` / AMO review flag `innerHTML` assignments (finding 2026-12-05).
 - [ ] `web-ext lint` (Firefox build) warns `COINMINER_USAGE_DETECTED` in `rules/easyprivacy.json` — check whether AMO review accepts it or the matching rule text must be avoided (finding 2026-12-05, B-12 session).
 - [ ] Replace manifest placeholders: `author` (`Your Name`), `homepage_url` (`yourorg`), Firefox gecko id (`vi-safety@yourorg.com`).
 - [ ] `vi_block_count` (`STORAGE_KEYS.BLOCK_COUNT`) is no longer incremented on any target since Firefox moved to DNR — remove it with its `GET_STATE` / `GET_STATS` fields and the popup fallback, or give it a meaning (finding 2026-12-05).
 - [ ] Permissions policy ADR; remove unused MV3 permissions (`notifications`, `declarativeNetRequestWithHostAccess`) unless a feature needs them — `scripting` is used by element hiding (AD-12).
 - [ ] `[DECISION]` Root `public/` for files copied as-is (`_locales/`, icons, maybe `rules/*.json`) vs. everything under `src/` (today, AD-01). Styles stay colocated with their page in `src/`. If adopted: `webpack.config.js` copy paths, `generate-icons.js` output, README/AGENTS trees, AD-01 changed-decision note.
-
-### Later — Advanced Blocking (user goal 2026-12-05, not scheduled)
-
-- [ ] Ads on video-streaming sites (pop-unders, click-hijack overlays, injected players): needs scriptlets (MAIN-world scripts, `scripting.registerContentScripts`), procedural filters (`:has-text` etc. — AD-12 drops them) and extra lists (e.g. uBlock filters, AdGuard) — licence check per list (AD-11).
-- [ ] More ad / tracker categories: extra lists within the static-rule budget (AD-11, 30,000 guaranteed rules).
-- [ ] Fingerprinting protection (canvas / WebGL / audio / navigator): MAIN-world scripts at `document_start`; needs an ADR (compatibility vs. protection).
-
-### Later — Large Lists & Device Sync (not scheduled)
-
-- [ ] `[DECISION]` Decide when lists outgrow `storage.sync` (~400 domains per list, 8 KB per item): move allowlist/blocklist to `storage.local` (option B, user 2026-12-05) and add device sync on top — chunked mirror across several `storage.sync` keys (≤ 100 KB total) or an own account/backend or export/import file. Needs an AD-04 change and a one-time migration from `sync`.
 
 ### v0.4.2 — CI Pipeline & Automated Linting
 

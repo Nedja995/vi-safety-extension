@@ -90,6 +90,7 @@ vi-safety-extension/
 - **No secrets** in the repo or in git remote URLs (existing exception: see handoff §4 Do-Not-Raise).
 - **Scope:** work only on the active sub-version (`TODO.md`, queue in `docs/session_handoff.md` §3). Findings outside it are reported and registered in `TODO.md`, not fixed.
 - **Decisions:** items marked `[DECISION]` get options + trade-offs + a recommendation; wait for the user before coding.
+- **Docs first:** before changing code, write the plan into the dev docs — the `TODO.md` item (what, which files, how verified) and handoff §3 / §5 *Exact next edit*; then code; then sync the results (§4) (user rule 2026-12-05).
 - **Commit commands:** whenever a commit is proposed or made, give the push in the same single-line `cmd.exe` command (`git add -A && git commit … && git push`) — never a commit without its push (user rule 2026-12-05).
 - **Definition of Done (per sub-version):** `npm test` green, `npm run lint` without errors, `npm run build:all` succeeds, docs synced (§4), one commit per sub-version (the user commits).
 

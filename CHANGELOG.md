@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ### [Unreleased] — v0.4.2 CI Pipeline & Automated Linting
 
+#### Changed
+
+- `TODO.md`: the *Later* sections became v0.5.x sub-versions (user 2026-12-05) — v0.5.1 Remote Rule Updates & Rule-List Protection (former v0.5.0 content), v0.5.2 Advanced Blocking, v0.5.3 Large Lists & Device Sync; milestone v0.5.0 renamed *Rule Updates, Advanced Blocking & Device Sync*.
+
 #### Verification
 
 - `.github/workflows/ci.yml` verified on GitHub Actions 2026-12-05 (run 47545060863, `f7aea9a`): Lint & Test (Node 22.x, 24.x), Build (chrome, edge, firefox, safari), Firefox AMO Lint — all green; no workflow change needed.
