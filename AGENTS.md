@@ -12,7 +12,7 @@
   1. **Ad, tracker & harmful content blocking:** network request blocking (`declarativeNetRequest` on every target — Firefox MV2 from Firefox 128, AD-05) and `document_start` block overlay injection.
   2. **Configurable categories & site overrides:** toggle categories (*Malware*, *Phishing*, *Adult*, *Gambling*, *Violence*) plus per-site Allowlist and Blocklist persisted in `storage.sync`.
   3. **Multi-browser packaging:** webpack build per target (`npm run build:<target>`, `npm run build:all`) outputting to `dist/{chrome,edge,firefox,safari}`.
-- **Stack:** Node.js ≥ 20 (22 LTS recommended), JavaScript (ES2022+ ESM), webpack (`webpack.config.js`), Jest (`--experimental-vm-modules`), ESLint (`eslint.config.js`), Prettier (`.prettierrc.json`), `web-ext` (`web-ext-config.mjs`).
+- **Stack:** Node.js ≥ 22, npm ≥ 10.5.1, JavaScript (ES2022+ ESM), webpack (`webpack.config.js`) with Babel 8 (`babel-loader` 10), Jest (`--experimental-vm-modules`), ESLint (`eslint.config.js`), Prettier (`.prettierrc.json`), `web-ext` (`web-ext-config.mjs`).
 - **Shell:** Windows `cmd.exe` — always give single-line commands.
 - **Verification commands:**
   - Test: `npm test`
@@ -21,6 +21,7 @@
   - Build: `npm run build:all` (one target: `npm run build:chrome`)
   - Firefox run: `npm run fx:run` (`web-ext run`)
   - Update the EasyList / EasyPrivacy rulesets: `npm run rules:update` (AD-11)
+  - Version: `package.json` `version` is the single source — webpack writes it into every `dist/<target>/manifest.json`; `src/manifest/*.json` have no `version` field (AD-01).
   - Commit & push (always together, one line): `git add -A && git commit -m "<subject>" -m "<trailer>" && git push`
 
 ---

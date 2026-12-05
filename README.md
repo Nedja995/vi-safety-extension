@@ -131,8 +131,8 @@ Planned: all shared modules import from `shared/browser-polyfill.js` (AD-04). To
 
 | Tool    | Version | Notes                |
 | ------- | ------- | -------------------- |
-| Node.js | ≥ 20.0  | 22 LTS recommended (CI: 22, 24) |
-| npm     | ≥ 9.0   | Bundled with Node    |
+| Node.js | ≥ 22.0  | CI: 22, 24           |
+| npm     | ≥ 10.5.1 | Bundled with Node   |
 | VS Code | ≥ 1.85  | Recommended          |
 
 **Recommended VS Code extensions:**

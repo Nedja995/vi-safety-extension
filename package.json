@@ -1,13 +1,13 @@
 {
   "name": "vi-safety-extension",
-  "version": "1.0.0",
+  "version": "0.4.1",
   "description": "Cross-platform browser safety extension (Chrome, Firefox, Edge, Safari).",
   "type": "module",
   "private": true,
   "license": "MIT",
   "engines": {
-    "node": ">=20.0.0",
-    "npm": ">=9.0.0"
+    "node": ">=22.0.0",
+    "npm": ">=10.5.1"
   },
   "scripts": {
     "build": "node scripts/build.js --target=chrome",
@@ -33,10 +33,10 @@
     "clean": "node --input-type=module --eval \"import fs from 'fs'; fs.rmSync('dist',{recursive:true,force:true}); console.log('dist/ cleaned');\""
   },
   "devDependencies": {
-    "@babel/core": "^7.24.0",
-    "@babel/preset-env": "^7.24.0",
+    "@babel/core": "^8.1.5",
+    "@babel/preset-env": "^8.1.5",
     "@eyeo/webext-ad-filtering-solution": "3.0.2",
-    "babel-loader": "^9.1.3",
+    "babel-loader": "^10.1.1",
     "copy-webpack-plugin": "^12.0.2",
     "cross-env": "^10.1.0",
     "eslint": "^9.0.0",

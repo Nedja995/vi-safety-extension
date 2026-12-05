@@ -13,11 +13,13 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 * **Decision:** Keep a flat `src/` + `scripts/` layout (no `packages/` monorepo). Every build goes through webpack:
   * `npm run build:<target>` / `build:all` → `scripts/build.js` → `webpack --env target=<target>` per target.
   * `webpack.config.js` bundles the entry scripts (Babel, minified), copies the target manifest, HTML/CSS, `src/rules`, `src/assets` and `src/_locales`, and for Firefox the real `webextension-polyfill` (`shared/browser-polyfill.js`). Firefox bundles `background/background.firefox.js`; MV3 targets bundle `background/service-worker.js`.
+  * Version: `package.json` `version` is the single source. The manifest copy pattern's `transform` writes it into `manifest.json`; `src/manifest/*.json` carry no `version`; the popup footer reads `runtime.getManifest().version`.
   * All build inputs live under `src/`. Folders the manifests require (`_locales`, `rules`, `assets`) are copied without `noErrorOnMissing`, so a missing folder fails the build instead of producing an extension that does not load.
 * **Status:** Implemented. `build.js` validates the target manifest and runs webpack per target — nothing else.
 * *(Changed 2026-12-04: "Dual-build — plain copy (`build:<target>`) + webpack bundle (`build:webpack`)" → "webpack build per target". Reason: in the original scaffold `build.js` ran the plain copy and then webpack, whose `output.clean: true` deleted the plain-copy output, so dual-build never existed; commit `be27e7e` made this explicit.)*
 * *(Changed 2026-12-04: plain-copy fallback kept in `build.js` as unsupported → removed. Reason: unreachable while `webpack.config.js` exists, and not a working build — content scripts use ESM `import`, `src/utils/` was not copied.)*
 * *(Changed 2026-12-04: locale source root `_locales/` → `src/_locales/`; the identical root copy was removed. Reason: one source, matching the documented layout.)*
+* *(Changed 2026-12-05: version in `package.json`, each `src/manifest/*.json` and `EXTENSION_VERSION` (all `1.0.0`) → `package.json` only, `0.4.1`, injected at build time. Reason: one version source, matching the docs' `0.4.x`; user chose `0.4.1`, `TODO.md` v0.4.3.)*
 * *(Changed 2026-12-04: root `icons/` and `assets/` → removed; all build inputs under `src/`. Reason: referenced by nothing. A root `public/` folder for files copied as-is is an open decision, `TODO.md` v0.4.3.)*
 
 ---
@@ -109,10 +111,11 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 
 ## AD-08: Node.js Toolchain Baseline
 
-* **Decision:** Node.js ≥ 20 (`package.json` `engines`); 22 LTS recommended. CI runs Node 22.x and 24.x.
+* **Decision:** Node.js ≥ 22 and npm ≥ 10.5.1 (`package.json` `engines`). CI runs Node 22.x and 24.x.
 * **Rationale:** `cross-env@10` (used by every `npm test` script) requires Node ≥ 20; Node 18 and 20 are end-of-life.
 * **Status:** Implemented. CI (`.github/workflows/ci.yml`) verified green 2026-12-05 on GitHub Actions: lint + tests on Node 22.x / 24.x, build of all four targets, `web-ext lint` (run 47545060863).
 * *(Changed 2026-12-04: `engines` `>=18`, CI 18.x / 20.x → `>=20`, CI 22.x / 24.x. Reason above.)*
+* *(Changed 2026-12-05: `engines` node `>=20`, npm `>=9` → node `>=22`, npm `>=10.5.1`. Reason: user upgrade of `@babel/core` / `@babel/preset-env` 7 → 8 and `babel-loader` 9 → 10; the minimum now matches the CI matrix.)*
 
 ---
 

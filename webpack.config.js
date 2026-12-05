@@ -1,8 +1,20 @@
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import CopyPlugin from 'copy-webpack-plugin';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/** Single version source: package.json `version` is written into every manifest. */
+const { version: packageVersion } = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')
+);
+
+/** @param {Buffer} content manifest source without a `version` field */
+const withPackageVersion = (content) => {
+  const manifest = JSON.parse(content.toString());
+  return JSON.stringify({ ...manifest, version: packageVersion }, null, 2);
+};
 
 export default (env = {}) => {
   const target = env.target ?? 'chrome';
@@ -15,7 +27,7 @@ export default (env = {}) => {
     : { 'background/service-worker': './src/background/service-worker.js' };
 
   const copyPatterns = [
-    { from: `src/manifest/manifest.${target}.json`, to: 'manifest.json' },
+    { from: `src/manifest/manifest.${target}.json`, to: 'manifest.json', transform: withPackageVersion },
     { from: 'src/_locales',           to: '_locales' },
     { from: 'src/popup/popup.html',   to: 'popup/popup.html' },
     { from: 'src/popup/popup.css',    to: 'popup/popup.css' },

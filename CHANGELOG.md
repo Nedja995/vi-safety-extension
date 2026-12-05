@@ -11,6 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## v0.4.0 — Cross-Browser Packaging & CI 🔄 In Progress
 
+### [Unreleased] — v0.4.3 Release Metadata
+
+#### Changed
+
+- Single version source (AD-01): `package.json` / `package-lock.json` `version` `1.0.0` → `0.4.1`; `webpack.config.js` writes it into every `dist/<target>/manifest.json`; the `version` field removed from `src/manifest/manifest.{chrome,edge,firefox,safari}.json`; `src/popup/popup.js` footer reads `runtime.getManifest().version`; `EXTENSION_VERSION` removed from `src/shared/constants.js`.
+- Toolchain (AD-08, user 2026-12-05): `@babel/core` / `@babel/preset-env` `^7.24.0` → `^8.1.5`, `babel-loader` `^9.1.3` → `^10.1.1`; `engines` node `>=20` → `>=22`, npm `>=9` → `>=10.5.1`.
+
+#### Verification
+
+- 2026-12-05 (VM, Node 22): `npm test` 8 suites, 191 passed; `npm run lint` 0 errors, 2 warnings; webpack build of all 4 targets (to `/tmp`) → each `manifest.json` `version` `0.4.1`; `web-ext lint` (Firefox) 0 errors.
+- 2026-12-05 (user, Windows): tested after the Babel 8 upgrade — works.
+
 ### [Unreleased] — v0.4.2 CI Pipeline & Automated Linting
 
 #### Changed

@@ -4,7 +4,7 @@
  * current state and dispatch user actions.
  */
 
-import { MSG, EXTENSION_VERSION } from '../shared/constants.js';
+import { MSG } from '../shared/constants.js';
 import { countBlockedRequests } from '../shared/dynamic-rules.js';
 
 const api = typeof browser !== 'undefined' ? browser : chrome;
@@ -25,7 +25,7 @@ const $footerVer     = document.getElementById('footer-version');
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
 
-$footerVer.textContent = `v${EXTENSION_VERSION}`;
+$footerVer.textContent = `v${api.runtime.getManifest().version}`;
 
 refresh();
 

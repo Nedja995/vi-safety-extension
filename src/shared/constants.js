@@ -1,7 +1,6 @@
 /** @fileoverview Shared constants across all extension contexts. */
 
 export const EXTENSION_NAME = 'VI Safety';
-export const EXTENSION_VERSION = '1.0.0';
 
 /** Storage keys — centralised to prevent typo-driven bugs. */
 /** User-facing message when a settings write fails (B-13). */
