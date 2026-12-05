@@ -94,21 +94,30 @@ describe('shouldShowOverlay', () => {
   });
 });
 
-// Known bug B-03 (TODO.md): invalid input is stored raw; trailing dot kept.
+// B-03 (fixed 2026-12-05): invalid input rejected (''), trailing dot stripped.
 describe('B-03: normaliseHost rejects invalid input', () => {
-  test.failing('B-03: trailing dot is stripped', () => {
+  test('B-03: trailing dot is stripped', () => {
     expect(normaliseHost('testsite.studio.')).toBe('testsite.studio');
   });
-  test.failing('B-03: host with a space is rejected', () => {
+  test('B-03: host with a space is rejected', () => {
     expect(normaliseHost('exa mple.com')).toBe('');
   });
-  test.failing('B-03: scheme without host is rejected', () => {
+  test('B-03: scheme without host is rejected', () => {
     expect(normaliseHost('http://')).toBe('');
   });
-  test.failing('B-03: comma-separated list is rejected', () => {
+  test('B-03: comma-separated list is rejected', () => {
     expect(normaliseHost('exa mple.com, testsite, http://')).toBe('');
   });
-  test.failing('B-03: invalid input is not added to a list', () => {
+  test('B-03: invalid input is not added to a list', () => {
     expect(addToList('exa mple.com', [])).toEqual([]);
+  });
+  test('B-03: stored invalid entries never match', () => {
+    expect(isInList('example.com', ['http://', 'exa mple.com'])).toBe(false);
+  });
+  test('B-03: a raw entry stored before the fix can be removed', () => {
+    expect(removeFromList('exa mple.com', ['exa mple.com', 'http://', 'a.com'])).toEqual([
+      'http://',
+      'a.com',
+    ]);
   });
 });

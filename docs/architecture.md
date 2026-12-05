@@ -83,7 +83,7 @@ Each ADR carries a **Status** line: *Implemented*, *Partial* (what is missing is
   * Browser APIs must be mocked in tests—no live network requests.
   * Logic that decides something (list updates, overlay yes/no) lives in `src/shared/` as pure functions so it can be tested; content/background scripts only call it. Code that needs a real DOM (overlay attach) is verified manually and the check is listed in `TODO.md` — Jest runs in Node without a DOM.
   * A module that reads a global at load time (`storage.js` → `chrome.storage`) is loaded with `await import(...)` after the mock is set up — static ESM imports are hoisted above the test body.
-* **Status:** Implemented for `src/shared/`: `rules.js` and `storage.js` tested (27 tests, 5 of them `test.failing` for B-03); coverage threshold met (88 % lines, 81 % branches, 93 % functions on 2026-12-05). `jest.config.js` still lists `src/utils/` for coverage — new `dom-utils.js` code must arrive with tests.
+* **Status:** Implemented for `src/shared/`: `rules.js` and `storage.js` tested (29 tests, none `test.failing` — B-03 fixed); coverage threshold met (89 % lines, 81 % branches, 93 % functions on 2026-12-05). `jest.config.js` still lists `src/utils/` for coverage — new `dom-utils.js` code must arrive with tests.
 * *(Changed 2026-12-04: "a failing Jest test before the fix" → `test.failing()` with a bug ID and register entry. Reason: a plain failing test turns the suite red until the fix; `test.failing` keeps it green and still forces marker removal.)*
 
 ---

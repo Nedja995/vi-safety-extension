@@ -13,16 +13,17 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ### [Unreleased] — v0.2.2 Repo Hygiene & URL Normalization Audit
 
-Pre-work and first hygiene task (2026-12-04). Manual (user, 3 rounds, Chrome + Edge): URL/bare-domain/path normalization, overlay Go Back, master toggle, persistence, reset and service-worker wake-up work; B-01, B-03, B-06 … B-12 reproduced (B-12 on Firefox); B-01 and B-07 fixes re-tested on Chrome/Edge; B-05 registered; B-10 fixed from the results. Verified: `npm test` 15 passed; coverage threshold met (84 % lines); `npm run lint` 0 errors, 2 warnings; `npm run build:all` builds all 4 targets with `_locales/`, `rules/` and `assets/icons/` in each `dist/<target>/`.
+Pre-work and first hygiene task (2026-12-04). Manual (user, 3 rounds, Chrome + Edge): URL/bare-domain/path normalization, overlay Go Back, master toggle, persistence, reset and service-worker wake-up work; B-01, B-03, B-06 … B-12 reproduced (B-12 on Firefox); B-01 and B-07 fixes re-tested on Chrome/Edge; B-03 fixed 2026-12-05; B-05 registered; B-10 fixed from the results. Verified: `npm test` 29 passed; coverage threshold met (89 % lines); `npm run lint` 0 errors, 2 warnings; `npm run build:all` builds all 4 targets with `_locales/`, `rules/` and `assets/icons/` in each `dist/<target>/`.
 
 #### Added
 
-- `tests/unit/rules.test.js`: tests for `allowHost`, `blockHost`, `shouldShowOverlay`, and 8 known-bug tests for B-01, B-03, B-07 (27 tests total; B-01 and B-07 switched to `test` after their fixes).
+- `tests/unit/rules.test.js`: tests for `allowHost`, `blockHost`, `shouldShowOverlay`, and 8 known-bug tests for B-01, B-03, B-07 (all switched to `test` after their fixes), plus 2 B-03 tests for entries stored raw before the fix (29 tests total).
 
 #### Fixed
 
 - B-01: a host could end up in both lists — popup **Block** and Options **Add** now remove it from the other list (`blockHost`, `allowHost`). Before, Chrome/Edge blocked such a host while Firefox allowed it.
 - B-07: the MV3 overlay ignored the allowlist — `shouldShowOverlay` now lets the allowlist win, matching Firefox.
+- B-03: `normaliseHost` stored invalid input raw and kept a trailing dot — it now strips the trailing dot and returns `''` for anything that is not a valid host (spaces, commas, `%20`, scheme without host). `addToList` and `isInList` ignore `''` and stored invalid entries; `removeFromList` also removes an entry by exact string, so raw entries saved before the fix can be deleted. Both background scripts answer `ALLOW_SITE`/`BLOCK_SITE` with `{ ok: false }` for an invalid host; Options shows "Invalid site — enter one domain, e.g. example.com" instead of "Saved ✓"; the popup shows "Invalid site". Options renders list entries with `textContent` instead of unescaped `innerHTML`.
 - `tests/unit/storage.test.js` failed on every run ("No storage API available"): static ESM imports are hoisted, so `storage.js` evaluated before the `chrome` mock existed. The module is now loaded with `await import()` after the mock; `jest` imported from `@jest/globals`.
 - B-10: `npm run fx:run` failed with "unknown option artifactsDir" — `web-ext-config.mjs`: `artifactsDir` moved to the top level (web-ext 8.10), Firefox Developer Edition no longer forced (uses the installed Firefox).
 - `package.json` `engines` claimed Node ≥ 18, but `cross-env@10` requires Node ≥ 20 → `>=20.0.0` (also in `package-lock.json`).

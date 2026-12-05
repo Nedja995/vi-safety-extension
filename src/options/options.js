@@ -81,9 +81,16 @@ function renderList(container, list, type) {
   list.forEach((host) => {
     const li = document.createElement('li');
     li.className = 'domain-list-item';
-    li.innerHTML = `
-      <span class="domain-name">${host}</span>
-      <button class="btn-remove" data-host="${host}" data-type="${type}" aria-label="Remove ${host}">✕</button>`;
+    const name = document.createElement('span');
+    name.className = 'domain-name';
+    name.textContent = host;
+    const btn = document.createElement('button');
+    btn.className = 'btn-remove';
+    btn.dataset.host = host;
+    btn.dataset.type = type;
+    btn.setAttribute('aria-label', `Remove ${host}`);
+    btn.textContent = '✕';
+    li.append(name, btn);
     container.appendChild(li);
   });
 }
@@ -127,6 +134,10 @@ async function addEntry(type) {
   const raw = input.value.trim();
   if (!raw) return;
   const host = normaliseHost(raw);
+  if (!host) {
+    flash('Invalid site — enter one domain, e.g. example.com');
+    return;
+  }
   const update = type === 'allowlist' ? allowHost : blockHost;
   const { allowlist, blocklist } = update(
     host,

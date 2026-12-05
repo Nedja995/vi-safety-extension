@@ -67,14 +67,22 @@ $toggleEnabled.addEventListener('change', async () => {
 $btnAllow.addEventListener('click', async () => {
   const host = $siteHost.textContent;
   if (!host || host === '—') return;
-  await sendMsg({ action: MSG.ALLOW_SITE, host });
+  const res = await sendMsg({ action: MSG.ALLOW_SITE, host });
+  if (!res?.ok) {
+    $statusText.textContent = 'Invalid site';
+    return;
+  }
   location.reload();
 });
 
 $btnBlock.addEventListener('click', async () => {
   const host = $siteHost.textContent;
   if (!host || host === '—') return;
-  await sendMsg({ action: MSG.BLOCK_SITE, host });
+  const res = await sendMsg({ action: MSG.BLOCK_SITE, host });
+  if (!res?.ok) {
+    $statusText.textContent = 'Invalid site';
+    return;
+  }
   location.reload();
 });
 

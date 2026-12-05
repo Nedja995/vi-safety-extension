@@ -9,7 +9,7 @@
 
 - **Project:** `vi-safety-extension` (Cross-browser Content Safety & Blocker Extension)
 - **Targets:** Chrome (MV3), Edge (MV3), Safari (MV3), Firefox (MV2)
-- **Current Version:** `v0.2.1` released; **`v0.2.2` in progress** — pre-work and repo hygiene committed (`13e452c`, 2026-12-04; `CHANGELOG.md` [Unreleased]); B-01 and B-07 fixed 2026-12-05 (manual re-test passed on Chrome/Edge; Firefox shows B-12, kept for v0.4.1); next: B-03, B-06, AD-09 (§3).
+- **Current Version:** `v0.2.1` released; **`v0.2.2` in progress** — pre-work and repo hygiene committed (`13e452c`, 2026-12-04; `CHANGELOG.md` [Unreleased]); B-01 and B-07 fixed 2026-12-05 (manual re-test passed on Chrome/Edge; Firefox shows B-12, kept for v0.4.1); B-03 fixed and committed 2026-12-05 (manual re-test pending); next: B-06, AD-09 (§3).
 - **Stack:** Node.js ≥ 20 (22 LTS), JavaScript (ES2022+ ESM), Webpack, Jest (`--experimental-vm-modules`), ESLint, Prettier, `web-ext`.
 - **Version numbers:** docs use `0.2.x`; `package.json`, manifests and `EXTENSION_VERSION` still say `1.0.0` (Known Gap).
 
@@ -19,8 +19,8 @@
 
 | Command (`cmd.exe`) | Result |
 | :--- | :--- |
-| `npm test` | 2 suites, **27 passed** (5 are `test.failing` for B-03 — they pass while the bug exists) |
-| `npm run test:coverage` | threshold met: 88 % lines, 81 % branches, 93 % functions |
+| `npm test` | 2 suites, **29 passed**, no `test.failing` left |
+| `npm run test:coverage` | threshold met: 89 % lines, 81 % branches, 93 % functions |
 | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) |
 | `npm run build:all` | all 4 targets build; each `dist/<target>/` has `_locales/`, `rules/`, `assets/icons/` |
 
@@ -32,17 +32,16 @@ Active sub-version: **`TODO.md` → v0.2.2 — Repo Hygiene & URL Normalization 
 
 **Start the next session here, in this order:**
 
-1. **B-03** — `normaliseHost` (`src/shared/rules.js`): strip a trailing dot; return `''` for input that is not a valid host (spaces, commas, scheme without host). Popup and Options ignore `''` and show a short message instead of "Saved ✓". Options renders list entries with `textContent` instead of `innerHTML`. The 5 `test.failing` B-03 tests in `tests/unit/rules.test.js` must flip, then switch them to `test`.
-2. **B-06** — `content.js`: attach the overlay to `document.documentElement` instead of `document.body?.prepend`. Manual check only (no DOM in Jest): Google homepage blocked on every refresh.
-3. **ADR AD-09 — matching semantics** in `docs/architecture.md`: `www.` stripping, suffix match (`sub.example.com` matched by `example.com`, `testsite.studio` not by `site.studio`), allowlist wins, adding to one list removes from the other, invalid input rejected, trailing dot, IDN stored as punycode, single-label hosts (`testsite`) — decide.
-4. **Manual re-test list** for the user (Chrome/Edge): test round 2 #9 (invalid input), Google homepage, overlay Allow on `testsite.studio` (B-11).
-5. **Close v0.2.2:** `CHANGELOG.md` `[Unreleased]` → `[0.2.2] - <date>`, tick `TODO.md`, move v0.2.2 out of `TODO.md`, update this file; user commits.
+1. **B-06** — `content.js`: attach the overlay to `document.documentElement` instead of `document.body?.prepend`. Manual check only (no DOM in Jest): Google homepage blocked on every refresh.
+2. **ADR AD-09 — matching semantics** in `docs/architecture.md`: `www.` stripping, suffix match (`sub.example.com` matched by `example.com`, `testsite.studio` not by `site.studio`), allowlist wins, adding to one list removes from the other, invalid input rejected, trailing dot, IDN stored as punycode, single-label hosts (`testsite`) — decide.
+3. **Manual re-test list** for the user (Chrome/Edge): test round 2 #9 (invalid input → "Invalid site" message, nothing stored; old raw entries removable via ✕), `testsite.studio.` blocked, Google homepage, overlay Allow on `testsite.studio` (B-11).
+4. **Close v0.2.2:** `CHANGELOG.md` `[Unreleased]` → `[0.2.2] - <date>`, tick `TODO.md`, move v0.2.2 out of `TODO.md`, update this file; user commits.
 
 **Kept for later (user, 2026-12-05):** B-02 known issue, not scheduled (subdomain already covered; misleading "Saved ✓") · B-12 Firefox block page → v0.4.1. Nothing is waiting on the user.
 
-**Bug plan:** v0.2.2 = B-01 ✅, B-07 ✅, B-03, B-06 · v0.2.3 = B-11 re-test · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
+**Bug plan:** v0.2.2 = B-01 ✅, B-07 ✅, B-03 ✅, B-06 · v0.2.3 = B-11 re-test · v0.3.1 = B-05, B-08, B-09 · v0.4.1 = B-12 · B-02 known issue (later) · B-04 won't-fix · B-10 fixed. Details: `TODO.md` → Open Bugs Register.
 
-**Open user items (outside the code):** the git `origin` URL embeds a GitHub token — **user decision 2026-12-05: keep it until the repo is made public** (`TODO.md` v0.4.3); do not raise it again before then. Committed: `13e452c` (repo hygiene + docs) and the follow-up commit with `rules.js` helpers + tests, B-01/B-07 fixes, `web-ext-config.mjs` (B-10), docs.
+**Open user items (outside the code):** the git `origin` URL embeds a GitHub token — **user decision 2026-12-05: keep it until the repo is made public** (`TODO.md` v0.4.3); do not raise it again before then. Committed: `13e452c` (repo hygiene + docs) and the follow-up commit with `rules.js` helpers + tests, B-01/B-07 fixes, `web-ext-config.mjs` (B-10), docs (`b1deb0f`); the B-03 fix (2026-12-05, user request to commit before v0.2.2 closes).
 
 ---
 
@@ -58,7 +57,6 @@ Active sub-version: **`TODO.md` → v0.2.2 — Repo Hygiene & URL Normalization 
 | `storage.js` silently falls back to `storage.local` on a `sync` error → stores diverge | `storage.js` | v0.2.3 |
 | Versions `1.0.0` vs `0.2.x`; manifest placeholders (`Your Name`, `yourorg`, gecko id `vi-safety@yourorg.com`) | `package.json`, `src/manifest/*` | v0.4.0 |
 | Unused MV3 permissions (`scripting`, `notifications`, `declarativeNetRequestWithHostAccess`) | `manifest.chrome.json` etc. | v0.4.0 |
-| Options page renders host names with unescaped `innerHTML` | `options.js` | B-03 (v0.2.2) |
 
 ---
 

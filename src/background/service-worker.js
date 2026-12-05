@@ -56,8 +56,10 @@ async function handleMessage(msg) {
       return { ok: true };
 
     case MSG.ALLOW_SITE: {
+      const host = normaliseHost(msg.host);
+      if (!host) return { ok: false, error: 'Invalid host' };
       const { allowlist, blocklist } = allowHost(
-        normaliseHost(msg.host),
+        host,
         settings[STORAGE_KEYS.ALLOWLIST],
         settings[STORAGE_KEYS.BLOCKLIST],
       );
@@ -69,8 +71,10 @@ async function handleMessage(msg) {
     }
 
     case MSG.BLOCK_SITE: {
+      const host = normaliseHost(msg.host);
+      if (!host) return { ok: false, error: 'Invalid host' };
       const { allowlist, blocklist } = blockHost(
-        normaliseHost(msg.host),
+        host,
         settings[STORAGE_KEYS.ALLOWLIST],
         settings[STORAGE_KEYS.BLOCKLIST],
       );

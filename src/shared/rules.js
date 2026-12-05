@@ -3,18 +3,24 @@
  * Pure functions — no storage side-effects. Call from any context.
  */
 
+/** Dot-separated labels (letters, digits, `-`, `_`; IDN already punycode) or a bracketed IPv6 literal. */
+const VALID_HOST_PATTERN = /^(?:[a-z0-9_-]+(?:\.[a-z0-9_-]+)*|\[[0-9a-f:.]+\])$/;
+
 /**
  * Normalise a URL or hostname to bare hostname.
  * @param {string} input - full URL or bare hostname
- * @returns {string} lowercase hostname without www.
+ * @returns {string} lowercase hostname without www. and trailing dot; `''` if not a valid host
  */
 export function normaliseHost(input) {
+  let hostname;
   try {
     const url = input.includes('://') ? new URL(input) : new URL(`https://${input}`);
-    return url.hostname.replace(/^www\./, '').toLowerCase();
+    hostname = url.hostname;
   } catch {
-    return input.toLowerCase();
+    return '';
   }
+  const host = hostname.toLowerCase().replace(/\.$/, '').replace(/^www\./, '');
+  return VALID_HOST_PATTERN.test(host) ? host : '';
 }
 
 /**
@@ -25,32 +31,34 @@ export function normaliseHost(input) {
  */
 export function isInList(host, list) {
   const h = normaliseHost(host);
+  if (!h) return false;
   return list.some((entry) => {
     const e = normaliseHost(entry);
-    return h === e || h.endsWith(`.${e}`);
+    return e !== '' && (h === e || h.endsWith(`.${e}`));
   });
 }
 
 /**
- * Add a hostname to a list (deduped).
+ * Add a hostname to a list (deduped). Invalid input leaves the list unchanged.
  * @param {string} host
  * @param {string[]} list
  * @returns {string[]} new list
  */
 export function addToList(host, list) {
   const h = normaliseHost(host);
-  return isInList(h, list) ? list : [...list, h];
+  return !h || isInList(h, list) ? list : [...list, h];
 }
 
 /**
- * Remove a hostname from a list.
+ * Remove a hostname from a list. An exact string match also removes entries
+ * stored raw before B-03 (invalid hosts), one at a time.
  * @param {string} host
  * @param {string[]} list
  * @returns {string[]} new list
  */
 export function removeFromList(host, list) {
   const h = normaliseHost(host);
-  return list.filter((entry) => normaliseHost(entry) !== h);
+  return list.filter((entry) => entry !== host && (h === '' || normaliseHost(entry) !== h));
 }
 
 /**
