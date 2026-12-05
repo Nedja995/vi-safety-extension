@@ -61,6 +61,6 @@
   "key": "YOUR_SAFARI_PUBLIC_KEY_HERE",
 
   "web_accessible_resources": [
-    { "resources": ["assets/*"], "matches": ["<all_urls>"] }
+    { "resources": ["assets/*", "blockpage/blockpage.html"], "matches": ["<all_urls>"] }
   ]
 }

@@ -90,6 +90,25 @@ export function allowHost(host, allowlist, blocklist) {
 }
 
 /**
+ * Read the blocked page's URL from the block page fragment (`#<url>`, AD-10).
+ * Only http(s) URLs with a valid host are accepted — the page is web-accessible,
+ * so any site can open it with an arbitrary fragment (e.g. `javascript:`).
+ * @param {string} hash - `location.hash`
+ * @returns {{ url: string, host: string } | null}
+ */
+export function parseBlockedUrl(hash) {
+  let url;
+  try {
+    url = new URL(hash.replace(/^#/, ''));
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  const host = normaliseHost(url.href);
+  return host ? { url: url.href, host } : null;
+}
+
+/**
  * Decide whether the content script shows the block overlay.
  * The allowlist wins over the blocklist (same rule as the Firefox `webRequest` path).
  * @param {{ enabled?: boolean, isBlocked?: boolean, isAllowed?: boolean } | undefined} state

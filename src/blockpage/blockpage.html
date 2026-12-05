@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;"
+    />
+    <title>Site Blocked — VI Safety</title>
+    <link rel="icon" href="../assets/icons/icon-32.png" />
+    <link rel="stylesheet" href="blockpage.css" />
+  </head>
+  <body>
+    <main class="card" role="alert" aria-labelledby="title">
+      <img class="icon" src="../assets/icons/icon-128.png" alt="" width="64" height="64" />
+      <h1 class="title" id="title">Site Blocked</h1>
+      <p class="host" id="blocked-host">—</p>
+      <p class="desc">This site has been blocked by <strong>VI Safety</strong>.</p>
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-back">Go Back</button>
+        <button class="btn btn-secondary" id="btn-allow">Allow This Site</button>
+      </div>
+      <p class="error" id="error" role="status" aria-live="polite"></p>
+    </main>
+    <script src="blockpage.js" type="module"></script>
+  </body>
+</html>

@@ -11,6 +11,7 @@ import {
   blockHost,
   allowHost,
   shouldShowOverlay,
+  parseBlockedUrl,
 } from '../../src/shared/rules.js';
 
 describe('normaliseHost', () => {
@@ -173,4 +174,28 @@ describe('AD-09: isInList match semantics', () => {
   test('an IDN entry matches its punycode host', () => {
     expect(isInList('xn--mnchen-3ya.de', ['münchen.de'])).toBe(true);
   });
+});
+
+describe('AD-10: parseBlockedUrl', () => {
+  test('reads the original URL and its host from the fragment', () => {
+    expect(parseBlockedUrl('#https://www.Example.com/a?q=1#x')).toEqual({
+      url: 'https://www.example.com/a?q=1#x',
+      host: 'example.com',
+    });
+  });
+  test('accepts http', () => {
+    expect(parseBlockedUrl('#http://b.com/')?.host).toBe('b.com');
+  });
+  test.each(['#javascript:alert(1)', '#data:text/html,x', '#chrome://settings', '#file:///c:/x'])(
+    'rejects non-web URL %s',
+    (hash) => {
+      expect(parseBlockedUrl(hash)).toBeNull();
+    }
+  );
+  test.each(['', '#', '#not a url', '#https://exa mple.com/'])(
+    'rejects invalid input %p',
+    (hash) => {
+      expect(parseBlockedUrl(hash)).toBeNull();
+    }
+  );
 });

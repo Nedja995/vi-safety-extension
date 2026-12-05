@@ -132,7 +132,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 
 * **Decision (2026-12-05, user — AD-05 option A):** a blocklisted `main_frame` with *"Show block warning page"* ON is redirected by `declarativeNetRequest` to an extension page instead of loading under the overlay — the blocked site never runs.
   * **Module:** `src/blockpage/` (`blockpage.{html,css,js}`), an extension page like `popup/` and `options/`; may import `src/shared/` and later `src/utils/`; listed in `web_accessible_resources` (required for a DNR redirect target) and built as a webpack entry.
-  * **Input:** the original URL in the fragment (`blockpage.html#<url>`); the host is taken with `normaliseHost` (AD-09).
+  * **Input:** the original URL in the fragment (`blockpage.html#<url>`), read by `parseBlockedUrl` in `src/shared/rules.js`: only `http:` / `https:` URLs with a valid host (AD-09) are accepted — the page is web-accessible, so any site can open it with any fragment; otherwise the page shows *Unknown site* and **Allow This Site** is disabled.
   * **Actions:** **Go Back**; **Allow This Site** → `ALLOW_SITE` message, then navigate to the original URL.
   * Firefox: the same page is the intended B-12 fix (`TODO.md` v0.4.1).
-* **Status:** Not implemented (`TODO.md` v0.3.1).
+* **Status:** Partial (2026-12-05). Implemented: the page, `parseBlockedUrl` (unit-tested), webpack entry for MV3 targets only, `web_accessible_resources` in the Chrome / Edge / Safari manifests. Not implemented: the redirect to it (AD-05 rule 3) — today the page is reached only by opening its URL.

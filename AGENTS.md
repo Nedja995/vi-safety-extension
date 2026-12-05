@@ -32,7 +32,7 @@ vi-safety-extension/
 ├── scripts/                 # build.js, generate-icons.js, package.js
 ├── src/
 │   ├── background/          # service-worker.js (MV3) + background.firefox.js (MV2)
-│   ├── blockpage/           # planned (v0.3.1, AD-10): blockpage.{html,css,js} — MV3 block page (DNR redirect target)
+│   ├── blockpage/           # blockpage.{html,css,js} — MV3 block page, DNR redirect target (AD-10)
 │   ├── content/             # content.js, content.css (document_start block overlay)
 │   ├── manifest/            # manifest.{chrome,edge,firefox,safari}.json
 │   ├── options/             # options.{html,css,js}
