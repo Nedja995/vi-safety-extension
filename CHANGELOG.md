@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## v0.4.0 — Cross-Browser Packaging & CI 🔄 In Progress
 
-### [Unreleased] — v0.4.3 Release Metadata
+### [0.4.3] - 2026-12-05 — Release Metadata
 
 #### Changed
 
@@ -29,8 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 - 2026-12-05 (VM, Node 22): `npm test` 8 suites, 191 passed; `npm run lint` 0 errors, 2 warnings; webpack build of all 4 targets (to `/tmp`) → each `manifest.json` `version` `0.4.1`; `web-ext lint` (Firefox) 0 errors.
 - 2026-12-05 (user, Windows): tested after the Babel 8 upgrade — works.
+- Manual checks (user, Chrome + Firefox, 2026-12-05) **passed**: popup footer `v0.4.1`; Firefox loads with `data_collection_permissions` and the new ID `vi-safety@vitec`; Options page category toggles and lists; popup page count, blocking and block page after the AD-13 permission cut. Commits `6ca379b`, `83fb409`, `74bd889`, `2f45b85`, `b468a7a`, `c0b871a`.
+- Release: `package.json` / `package-lock.json` `version` `0.4.1` → `0.4.3` (user left the choice, 2026-12-05).
 
-### [Unreleased] — v0.4.2 CI Pipeline & Automated Linting
+### [0.4.2] - 2026-12-05 — CI Pipeline & Automated Linting
 
 #### Changed
 
