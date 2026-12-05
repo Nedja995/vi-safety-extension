@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 #### Changed
 
 - Single version source (AD-01): `package.json` / `package-lock.json` `version` `1.0.0` → `0.4.1`; `webpack.config.js` writes it into every `dist/<target>/manifest.json`; the `version` field removed from `src/manifest/manifest.{chrome,edge,firefox,safari}.json`; `src/popup/popup.js` footer reads `runtime.getManifest().version`; `EXTENSION_VERSION` removed from `src/shared/constants.js`.
+- Permissions (AD-13, new ADR, user option A 2026-12-05): removed `notifications` (all 4 manifests), `declarativeNetRequestWithHostAccess` (chrome, edge, safari), `activeTab` (firefox) — no code uses them.
 - Manifest placeholders (user values 2026-12-05): `author` `ViTec` and `homepage_url` `https://github.com/Nedja995/vi-safety-extension` in all 4 manifests (edge / safari gained `homepage_url`); Firefox `gecko.id` `vi-safety@yourorg.com` → `vi-safety@vitec`.
 - Removed the unused lifetime counter `vi_block_count` (AD-05): `STORAGE_KEYS.BLOCK_COUNT` and its default (`src/shared/constants.js`), `blockCount` in `GET_STATE` / `GET_STATS` (`service-worker.js`, `background.firefox.js`), the popup fallback (`popup.js`).
 - `src/options/options.js`: category rows built with DOM calls (`createCategoryRow()`), list resets with `replaceChildren()` — no `innerHTML` left; clears the `web-ext lint` `UNSAFE_VAR_ASSIGNMENT` warning.

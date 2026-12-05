@@ -9,10 +9,8 @@
   "permissions": [
     "storage",
     "tabs",
-    "activeTab",
     "declarativeNetRequestWithHostAccess",
     "webRequest",
-    "notifications",
     "<all_urls>"
   ],
 

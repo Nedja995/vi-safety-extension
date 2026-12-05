@@ -175,3 +175,23 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 * **Status:** Implemented (2026-12-05): 13,637 generic selectors (~208 KB CSS per page), 7,774 sites with specific selectors, 524 with exceptions; verified in headless Chrome (generic ad hidden despite a page `!important`, late-inserted ad hidden, allowlist and toggle OFF show everything).
   * Known gaps: top frame only (the content script has no `all_frames`); a toggle / allowlist change applies on the next page load; 300 procedural filters and scriptlets are not supported.
   * Implemented (2026-12-05): Firefox (`tabs.insertCSS`, user origin) — unit-tested; checked manually on Firefox 2026-12-05 (user: ad boxes hidden on `adblock.turtlecute.org`).
+
+---
+
+## AD-13: Permissions Policy
+
+* **Decision (2026-12-05, user — option A):** a manifest permission exists only while a shipped feature calls the API that needs it. Adding one needs a row here in the same change (AGENTS.md §4). Removing one never prompts existing users; adding one can disable the extension until the user accepts.
+
+| Permission | Targets | Needed for |
+| :--- | :--- | :--- |
+| `storage` | all | settings and lists in `storage.sync` (AD-04) |
+| `tabs` | all | `tab.url` in `tabs.query` results — the host for `GET_STATE`. `<all_urls>` exposes it too; dropping `tabs` needs a check on every target (option C, not chosen 2026-12-05) |
+| `activeTab` | chrome, edge, safari | `declarativeNetRequest.getMatchedRules({ tabId })` without `declarativeNetRequestFeedback` (AD-05 block counter) |
+| `declarativeNetRequest` | chrome, edge, safari | static rulesets and dynamic user rules (AD-05, AD-11) |
+| `declarativeNetRequestWithHostAccess` | firefox | the same DNR rules on Firefox MV2 (AD-05) |
+| `scripting` | chrome, edge, safari | `scripting.insertCSS` element hiding (AD-12) |
+| `webRequest` | firefox | non-blocking listeners for the page counter estimate (AD-05) |
+| `<all_urls>` (`host_permissions` on MV3) | all | DNR redirect rules to the block page (AD-10), CSS insertion on every site (AD-12), Firefox `webRequest` |
+
+* **Status:** Implemented (2026-12-05). Every listed permission has a caller in `src/`; checked with a code search.
+* *(Changed 2026-12-05: removed `notifications` (all targets — no `notifications` API call), `declarativeNetRequestWithHostAccess` (chrome, edge, safari — the same capabilities as `declarativeNetRequest`, which is declared, and host access comes from `host_permissions`), `activeTab` (firefox — Firefox has no `getMatchedRules`). Reason: unused permissions; store reviews flag them. User decision, option A.)*

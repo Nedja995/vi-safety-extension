@@ -11,9 +11,7 @@
     "tabs",
     "activeTab",
     "declarativeNetRequest",
-    "declarativeNetRequestWithHostAccess",
-    "scripting",
-    "notifications"
+    "scripting"
   ],
   "host_permissions": ["<all_urls>"],
 
