@@ -29,7 +29,8 @@ globalThis.chrome = {
   },
 };
 
-const { storageGet, storageSet, getSettings } = await import('../../src/shared/storage.js');
+const { storageGet, storageSet, getSettings, updateSettings } =
+  await import('../../src/shared/storage.js');
 
 beforeEach(() => {
   Object.keys(mockStore).forEach((k) => delete mockStore[k]);
@@ -41,6 +42,40 @@ describe('storageSet / storageGet', () => {
     await storageSet({ [STORAGE_KEYS.ENABLED]: false });
     const result = await storageGet([STORAGE_KEYS.ENABLED]);
     expect(result[STORAGE_KEYS.ENABLED]).toBe(false);
+  });
+
+  test('round-trips several keys in one write', async () => {
+    const items = {
+      [STORAGE_KEYS.ENABLED]: false,
+      [STORAGE_KEYS.ALLOWLIST]: ['a.com'],
+      [STORAGE_KEYS.BLOCKLIST]: ['b.com'],
+    };
+    await storageSet(items);
+    expect(await storageGet(Object.keys(items))).toEqual(items);
+  });
+
+  test('a shortened list overwrites the stored list', async () => {
+    await storageSet({ [STORAGE_KEYS.BLOCKLIST]: ['a.com', 'b.com'] });
+    await storageSet({ [STORAGE_KEYS.BLOCKLIST]: ['b.com'] });
+    const result = await storageGet([STORAGE_KEYS.BLOCKLIST]);
+    expect(result[STORAGE_KEYS.BLOCKLIST]).toEqual(['b.com']);
+  });
+});
+
+describe('updateSettings', () => {
+  test('writes the partial and keeps other stored keys', async () => {
+    await storageSet({ [STORAGE_KEYS.ALLOWLIST]: ['a.com'] });
+    await updateSettings({ [STORAGE_KEYS.ENABLED]: false });
+    const settings = await getSettings();
+    expect(settings[STORAGE_KEYS.ENABLED]).toBe(false);
+    expect(settings[STORAGE_KEYS.ALLOWLIST]).toEqual(['a.com']);
+  });
+
+  test('reports a failed write', async () => {
+    chrome.storage.sync.set.mockRejectedValueOnce(new Error('QUOTA_BYTES quota exceeded'));
+    await expect(updateSettings({ [STORAGE_KEYS.ENABLED]: false })).rejects.toThrow(
+      STORAGE_WRITE_ERROR
+    );
   });
 });
 
@@ -64,7 +99,9 @@ describe('getSettings', () => {
 describe('B-13: no silent storage.local fallback', () => {
   test('B-13: a failed sync write is reported, not redirected to local', async () => {
     chrome.storage.sync.set.mockRejectedValueOnce(new Error('QUOTA_BYTES_PER_ITEM quota exceeded'));
-    await expect(storageSet({ [STORAGE_KEYS.ENABLED]: false })).rejects.toThrow(STORAGE_WRITE_ERROR);
+    await expect(storageSet({ [STORAGE_KEYS.ENABLED]: false })).rejects.toThrow(
+      STORAGE_WRITE_ERROR
+    );
     expect(chrome.storage.local.set).not.toHaveBeenCalled();
   });
   test('B-13: a failed sync read returns defaults without reading local', async () => {

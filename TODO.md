@@ -69,8 +69,8 @@
 
 ### v0.2.4 — Automated Jest Unit Tests (`tests/unit/`)
 
-- [ ] Expand `tests/unit/rules.test.js` for URL normalization, subdomain matching, and allowlist precedence.
-- [ ] Expand `tests/unit/storage.test.js` for `storage.sync` persistence, item removal, and fail-open error handling.
+- [x] Expand `tests/unit/rules.test.js` for URL normalization, subdomain matching, and allowlist precedence.
+- [x] Expand `tests/unit/storage.test.js` for `storage.sync` persistence (multi-key round trip), list rewrite (a shortened list overwrites the stored one — `storage.js` has no remove function, user decision 2026-12-05), `updateSettings`, and fail-open error handling.
 - [x] Fix B-14 (user request 2026-12-05, outside the test scope of this sub-version): popup redraws via `refresh()` instead of `location.reload()` — **manual check** on Edge: popup keeps its size after Allow / Block / toggle.
 - [x] `jest.config.js` coverage threshold met (84 % lines) after removing the untested scaffold `dom-utils.js` (2026-12-04).
 

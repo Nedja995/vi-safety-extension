@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 #### Added
 
 - `TODO.md`: B-14 registered.
+- `tests/unit/rules.test.js`: AD-09 gap audit — 15 tests for rules that had none: port / fragment dropped, only one leading `www.` stripped, IDN → punycode, IPv4, IPv6 (port dropped, lowercased), single-label hosts, `%20` and empty labels rejected, label-boundary match (`site.studio` ≠ `testsite.studio`), `www.` entry covers the bare domain, IDN entry matches its punycode host.
+- `tests/unit/storage.test.js`: multi-key round trip, a shortened list overwrites the stored list, `updateSettings` keeps other keys and reports a failed write. `TODO.md` item reworded from "item removal" to list rewrite — `storage.js` has no remove function (user decision 2026-12-05).
 
 #### Docs
 

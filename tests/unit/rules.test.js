@@ -121,3 +121,56 @@ describe('B-03: normaliseHost rejects invalid input', () => {
     ]);
   });
 });
+
+// AD-09 gap coverage (v0.2.4): rules from docs/architecture.md AD-09 without a prior test.
+describe('AD-09: normaliseHost input and normalisation', () => {
+  test('drops scheme, port, path, query and fragment', () => {
+    expect(normaliseHost('https://www.Example.com:443/a?q=1#x')).toBe('example.com');
+  });
+  test('drops the port of a bare host', () => {
+    expect(normaliseHost('example.com:8080')).toBe('example.com');
+  });
+  test('strips only one leading www.', () => {
+    expect(normaliseHost('www.www.example.com')).toBe('www.example.com');
+  });
+  test('stores IDN as punycode', () => {
+    expect(normaliseHost('münchen.de')).toBe('xn--mnchen-3ya.de');
+  });
+});
+
+describe('AD-09: normaliseHost valid hosts', () => {
+  test('accepts an IPv4 address', () => {
+    expect(normaliseHost('https://192.168.0.1/x')).toBe('192.168.0.1');
+  });
+  test('accepts a bracketed IPv6 literal and drops its port', () => {
+    expect(normaliseHost('http://[::1]:8080/')).toBe('[::1]');
+  });
+  test('lowercases a bracketed IPv6 literal', () => {
+    expect(normaliseHost('[2001:DB8::1]')).toBe('[2001:db8::1]');
+  });
+  test.each(['testsite', 'localhost'])('accepts single-label host %s', (host) => {
+    expect(normaliseHost(host)).toBe(host);
+  });
+});
+
+describe('AD-09: normaliseHost invalid input', () => {
+  test('rejects an encoded space (%20)', () => {
+    expect(normaliseHost('exa%20mple.com')).toBe('');
+  });
+  test.each(['a..com', '.example.com'])('rejects empty label in %s', (host) => {
+    expect(normaliseHost(host)).toBe('');
+  });
+});
+
+describe('AD-09: isInList match semantics', () => {
+  test('matches subdomains only on a label boundary', () => {
+    expect(isInList('testsite.studio', ['site.studio'])).toBe(false);
+  });
+  test('a www. entry covers the bare domain and its subdomains', () => {
+    expect(isInList('example.com', ['www.example.com'])).toBe(true);
+    expect(isInList('sub.example.com', ['www.example.com'])).toBe(true);
+  });
+  test('an IDN entry matches its punycode host', () => {
+    expect(isInList('xn--mnchen-3ya.de', ['münchen.de'])).toBe(true);
+  });
+});
