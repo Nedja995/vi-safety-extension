@@ -326,6 +326,8 @@ zip -r vi-safety-source.zip src/ scripts/ package.json webpack.config.js
 
 Upload at [addons.mozilla.org/developers](https://addons.mozilla.org/developers/).
 
+The validator shows one expected warning, `COINMINER_USAGE_DETECTED` in `rules/easyprivacy.json`: an EasyPrivacy rule that **blocks** `coinhive.min.js` (AD-11). Suggested *Notes to Reviewer*: "`rules/easyprivacy.json` is the EasyPrivacy filter list converted to declarativeNetRequest rules. The flagged text is a block rule for `/coinhive.min.js`; the extension runs no miner and makes no network requests."
+
 ### Edge Add-ons
 
 Edge accepts the same package as Chrome. Upload the Chrome zip at [Microsoft Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/).

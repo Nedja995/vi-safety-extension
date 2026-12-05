@@ -21,6 +21,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 * *(Changed 2026-12-04: locale source root `_locales/` → `src/_locales/`; the identical root copy was removed. Reason: one source, matching the documented layout.)*
 * *(Changed 2026-12-05: version in `package.json`, each `src/manifest/*.json` and `EXTENSION_VERSION` (all `1.0.0`) → `package.json` only, `0.4.1`, injected at build time. Reason: one version source, matching the docs' `0.4.x`; user chose `0.4.1`, `TODO.md` v0.4.3.)*
 * *(Changed 2026-12-04: root `icons/` and `assets/` → removed; all build inputs under `src/`. Reason: referenced by nothing. A root `public/` folder for files copied as-is is an open decision, `TODO.md` v0.4.3.)*
+* *(Changed 2026-12-05: root `public/` open decision → closed, everything stays under `src/`. Reason: a type-based folder only moves paths; the planned white-label build needs per-brand folders (`brands/<id>/`, `TODO.md` v0.8.0, `docs/white-label.md`). User delegated the choice.)*
 
 ---
 
@@ -163,6 +164,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 * **Packaged redirect targets (2026-12-05, user — B-17 option A):** list `$redirect` filters convert to `data:` URL redirects, which Firefox refuses; `build-rules.js` (`packageDataRedirects`) writes each target to `src/rules/redirect/<sha256-12>.<ext>` (`video/mp4`, `application/javascript`; another type fails the update) and the rule uses `redirect.extensionPath`. `rules/redirect/*` is in `web_accessible_resources` of all four manifests; webpack copies it with `src/rules`. Old files are not deleted by the script.
 * **Chrome-only resource types (2026-12-05, B-15):** `build-rules.js` removes `webbundle` and `webtransport` from `resourceTypes` / `excludedResourceTypes` (`removeChromeOnlyResourceTypes`) — Firefox rejects a whole rule naming them; a rule left with no types is dropped. The same files ship to every target.
 * **Status:** Implemented (2026-12-05): 3,776 + 9,352 rules (lists version 202612051632), 13,130 static rules in total; used by Firefox MV2 too (AD-05); verified in headless Chrome. The devDependency must be installed before `npm run rules:update` (`docs/session_handoff.md` §4).
+  * Known false positive (2026-12-05, user — option A: keep): `web-ext lint` / AMO validation warn `COINMINER_USAGE_DETECTED` on `rules/easyprivacy.json`. addons-linter matches `/coinhive(\.min)?\.js/` in any file's text; the only match is an EasyPrivacy rule whose `urlFilter` `/coinhive.min.js` **blocks** that miner. A warning, not an error — the upload is not blocked; the rule text is not altered (no obfuscation, AGENTS.md §5).
 
 ---
 

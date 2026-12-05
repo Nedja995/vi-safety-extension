@@ -46,7 +46,7 @@ vi-safety-extension/
 │   ├── assets/icons/        # icon.svg + generated icon-{16,32,48,128}.png
 │   └── _locales/en/         # messages.json (single i18n source, copied to dist by webpack)
 ├── tests/unit/              # Jest ESM unit tests (rules.test.js, storage.test.js)
-└── docs/                    # architecture.md, session_handoff.md, dev_ai.md
+└── docs/                    # architecture.md, session_handoff.md, dev_ai.md, white-label.md (Planned design notes, v0.8.0)
 ```
 
 - **`src/background/`** (`service-worker.js` & `background.firefox.js`):

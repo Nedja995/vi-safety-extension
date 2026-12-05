@@ -9,7 +9,7 @@
 ## 1. Active Pointer
 
 - **Project:** `vi-safety-extension` | **Targets:** Chrome, Edge, Safari (MV3) · Firefox (MV2)
-- **Branch:** `main` | **Last release:** `v0.3.2` (2026-12-05, `CHANGELOG.md` [0.3.2]); last commit `74bd889` (v0.4.3 placeholders, `vi_block_count`, `innerHTML`, pushed)
+- **Branch:** `main` | **Last release:** `v0.3.2` (2026-12-05, `CHANGELOG.md` [0.3.2]); last commit `2f45b85` (v0.4.3 permissions AD-13, pushed)
 - **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`, `0515ed7` · v0.3.2 `f7a6fca`, `06ba4d8`, `9ff2940` · v0.4.1 / v0.4.2 (in progress) `bb1106a`, `bb6a6d9`, `f7aea9a`, `975c9ab`, `2279a8f`, `ca646f2`
 - **Active milestone:** `TODO.md` → `v0.4.1` (only Safari left — user's Mac, 2026-12-06) · `v0.4.2` done (CI verified, not yet moved to a release entry) · `v0.4.3` next
 - **Current focus:** v0.4.3 Release Metadata, easiest items first (2026-12-05); v0.4.1 Safari waits for the user's Mac (2026-12-06). Firefox parity done and verified by the user (DNR, page counter + badge, block page both modes, element hiding); no open bugs except B-02.
@@ -30,7 +30,7 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **v0.4.3 permissions policy (AD-13)** — done, uncommitted; user: manual checks (`TODO.md` v0.4.3), then commit. Then: coinminer warning, `public/` `[DECISION]`.
+1. **v0.4.3 Release Metadata** — all items done (coinminer docs, `public/` decision closed, uncommitted). Open: user manual checks from `TODO.md` v0.4.3 (Firefox new gecko id, Options page, permissions on Chrome / Firefox); then move v0.4.2 + v0.4.3 to a `CHANGELOG.md` release entry.
 2. **v0.4.1 Safari (2026-12-06, user's Mac):** confirm the API research in `TODO.md` v0.4.1 (initiator-domain and `responseHeaders` rule risks, manifest `key` placeholder), Xcode conversion.
 
 ---
@@ -50,8 +50,8 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files:** `src/manifest/manifest.{chrome,edge,firefox,safari}.json`, `docs/architecture.md` (AD-13), `AGENTS.md` (ADR index), `TODO.md`, `CHANGELOG.md`, `docs/session_handoff.md`. Verified 2026-12-05: `npm test` 191 passed; lint 0 errors, 2 warnings; all 4 targets build to `/tmp` with the AD-13 permission sets; `web-ext lint` 0 errors, 1 warning (`COINMINER_USAGE_DETECTED`).
+- **Uncommitted touched files:** `docs/architecture.md` (AD-01, AD-11), `README.md` (AMO reviewer note), `AGENTS.md` (docs tree), new `docs/white-label.md`, `TODO.md` (v0.8.0 milestone), `CHANGELOG.md`, `docs/session_handoff.md`. No code change; `web-ext lint` 0 errors, 1 warning (`COINMINER_USAGE_DETECTED`, known false positive — AD-11).
 - **Verified (2026-12-05, v0.4.3 single version source, `6ca379b`):** `npm test` 8 suites / 191 passed; lint 0 errors, 2 warnings; all 4 targets build with `version` `0.4.1`; user: Windows build and tests OK after Babel 8, popup footer `v0.4.1`; `web-ext lint` 0 errors, 3 warnings at that commit.
 - **Verified (2026-12-05):** `npm test` 191 passed, coverage threshold met; `npm run lint` 0 errors, 2 warnings; webpack builds of `firefox` / `chrome` to `/tmp`; `web-ext lint` on the Firefox build 0 errors (2 warnings: `options.js` `innerHTML`, `easyprivacy.json` coinminer — `TODO.md` v0.4.3); `npm run rules:update` in the VM (13,130 rules, 2 redirect files). User on Firefox 161 + Chrome: B-12, B-15, B-16, B-17, page counter (78 vs. 79), badge, AD-12. GitHub Actions run 47545060863: 7 / 7 green.
 - **Failed / not possible here:** `npm run build:all` in the VM (`dist/` cannot be deleted → webpack `clean` EPERM; build to `/tmp` with `--output-path` instead; user builds on Windows); installing Firefox in the cloud workspace was refused by a permission check — Firefox checks are manual (user); `gh` has no access to the repo (read the public GitHub API with WebFetch instead); `easylist.to` unreachable (lists come from `raw.githubusercontent.com`); `@eyeo/abp2dnr` needs a native build (pure-JS `createConverter` used, AD-11).
-- **Exact next edit or command:** user — Chrome: popup page count, ad blocking, blocklisted site → block page; Firefox `npm run fx:run`: loads, blocks, block page; then commit. Next: coinminer warning (`TODO.md` v0.4.3). 2026-12-06 on the Mac: `npm ci`, then `npm run build:safari`, then `xcrun safari-web-extension-converter dist/safari` (choose the bundle ID), and confirm the Safari research in `TODO.md` v0.4.1.
+- **Exact next edit or command:** user — commit; manual checks (`TODO.md` v0.4.3). 2026-12-06 on the Mac: `npm ci`, then `npm run build:safari`, then `xcrun safari-web-extension-converter dist/safari` (choose the bundle ID), and confirm the Safari research in `TODO.md` v0.4.1.
