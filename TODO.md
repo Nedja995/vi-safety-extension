@@ -58,19 +58,6 @@
 
 ---
 
-## v0.3.0 — Block Overlay, Dynamic Rules & Benchmarks 🔄 In Progress
-
-### v0.3.2 — Cosmetic Hiding & Adblock Benchmark Tuning
-
-- [x] Element hiding (option A, user 2026-12-05 — AD-12): `cosmetic.json` from EasyList / EasyPrivacy, user stylesheet inserted by the background (`scripting.insertCSS`, `origin: 'USER'`); replaces the planned `src/utils/dom-utils.js`.
-- [x] **Manual check** (Chrome / Edge) — **passed** 2026-12-05 (user): an ad-heavy site shows fewer empty ad boxes than with protection OFF; an allowlisted site looks unchanged.
-- [x] Add a real ad / tracker list (option A, user 2026-12-05): EasyList + EasyPrivacy as static rulesets `easylist`, `easyprivacy` (AD-11); 13,131 static rules; user rules above list priorities (AD-05).
-- [x] Repository licence: `LICENSE` MIT © 2026 ViTec (user 2026-12-05); list files CC BY-SA 3.0 (`THIRD_PARTY_NOTICES.md`).
-- [x] **Manual check** (Chrome / Edge) — **passed** 2026-12-05 (user: 79 blocked on `adblock.turtlecute.org`): ad-heavy site → badge and *Blocked on this page* count ads; allowlisted site → 0 and the site works; toggle OFF → nothing blocked; `npm run rules:update` runs after installing the devDependency.
-- [x] Test against *AdBlock Tester* and *Can You Block It* — **passed** 2026-12-05 (user); `src/content/content.js` overlay built without `innerHTML` (`createElement` + `textContent`), CSS classes already prefixed `vi-` — overlay verified in headless Chrome.
-
----
-
 ## Open Bugs Register
 
 Only unresolved bugs. Candidates found by code reading (2026-12-04); each is confirmed by its `test.failing` test (AD-07). Closed bugs: `CHANGELOG.md` → Closed Bugs Register; won't-fix also in the handoff Do-Not-Raise list.

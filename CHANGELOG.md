@@ -9,9 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ---
 
-## v0.3.0 — Block Overlay, Dynamic Rules & Benchmarks 🔄 In Progress
+## v0.3.0 — Block Overlay, Dynamic Rules & Benchmarks ✅ Completed
 
-### [Unreleased] — v0.3.2 Cosmetic Hiding & Adblock Benchmark Tuning
+### [0.3.2] - 2026-12-05 — Cosmetic Hiding & Adblock Benchmark Tuning
+
+#### Verification
+
+- Manual checks (user, Chrome / Edge) **passed**: EasyList / EasyPrivacy blocking (79 blocked on `adblock.turtlecute.org`), element hiding, allowlist, AdBlock Tester and Can You Block It. Headless Chrome: rulesets, priorities, element hiding, overlay. Commits `f7a6fca`, `06ba4d8`, `9ff2940`.
 
 #### Added
 
@@ -22,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Changed
 
+- `src/rules/block_rules.json`: example rule 3 (`*adblock-tester.com*`, page + frame) removed by the user — it blocked the benchmark site itself; 2 example rules left.
 - `src/content/content.js`: block overlay built with `createElement` / `textContent` instead of `innerHTML` (`escapeHtml` removed); buttons wired by reference, not by id. AdBlock Tester / Can You Block It checks passed (user 2026-12-05).
 - AD-05: user rule priorities allowlist 2 → 20,000, blocklist 1 → 10,000 (above EasyList's 1000–2010); `countBlockedRequests` skips non-blocking list rules (ids ≥ `NON_BLOCKING_RULE_ID_MIN`).
 - `webpack.config.js`: bundle-size hints ignore `rules/` (static rule files).
