@@ -30,14 +30,14 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **v0.5.1 step 1 — list repository `vi-safety-lists`** (`TODO.md` v0.5.1): needs the user — create the GitHub repo, grant its local folder, check the URLhaus commercial terms (Malware source). Then steps 2–7 in this repo, test-first.
+1. **v0.5.1 step 1 — `vi-safety-lists` scaffold** (`TODO.md` v0.5.1): scaffolded 2026-12-06, user to run keygen, add the `LISTS_SIGNING_KEY` secret, enable Pages (source: GitHub Actions), commit + push; then steps 2–7 here, test-first. Sources: Phishing PhishDestroy, Malware Tempest Solutions (both MIT). Open assumption to confirm: data licence all rights reserved.
 2. **v0.4.1 Safari (when the user's Mac is ready):** `npm ci`, `npm run build:safari`, Xcode conversion, checks in `TODO.md` v0.4.1. v0.5.2 / v0.5.3 not scheduled.
 
 ---
 
 ## 4. Blockers, Open User Decisions & Do-Not-Raise
 
-- **Waiting on the user:** `vi-safety-lists` repo + local folder access, URLhaus terms check (v0.5.1 step 1); Mac for Safari (v0.4.1).
+- **Waiting on the user:** `vi-safety-lists` keygen / secret / Pages / first push and the data-licence assumption (v0.5.1 step 1); Mac for Safari (v0.4.1).
 - **Open decisions (not scheduled before v0.5.x):** free / paid tiers — `TODO.md` v0.6.0 `[DECISION]` (tentative); lists outgrowing `storage.sync` — `TODO.md` v0.5.3 `[DECISION]`.
 - **Known gaps** (documented or intended, not implemented — never "verify" these): AD-04, AD-05, AD-14 Status lines; `TODO.md` v0.3.1, v0.4.3, v0.5.3 *Large Lists & Device Sync*.
 - **Do-not-raise (user decisions):**
@@ -50,7 +50,7 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files (v0.5.1 decisions):** `docs/architecture.md` (AD-14 delivery details), `TODO.md` (v0.5.1 plan, v0.6.0, v0.8.0 AD-15), `docs/white-label.md` (AD-15), `CHANGELOG.md`, `docs/session_handoff.md`. Commit: `git add -A && git commit -m "v0.5.1: AD-14 remote lists decided, implementation plan; tiers decision; white-label AD-15" -m "<trailer>" && git push`.
+- **Uncommitted touched files (v0.5.1 decisions):** `docs/architecture.md` (AD-14 delivery details), `TODO.md` (v0.5.1 plan, v0.6.0, v0.8.0 AD-15), `docs/white-label.md` (AD-15), `CHANGELOG.md`, `docs/session_handoff.md` (+ 2026-12-06: `TODO.md` step 1 detail and sources). Commit: `git add -A && git commit -m "v0.5.1: AD-14 remote lists decided, implementation plan; tiers decision; white-label AD-15" -m "<trailer>" && git push`.
 - **Verified (2026-12-05, v0.4.3, last code change `2f45b85`):** `npm test` 8 suites / 191 passed; `npm run lint` 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`); webpack build of all 4 targets to `/tmp` (AD-13 permission sets, author / homepage / gecko id); `web-ext lint` (Firefox) 0 errors, 1 warning `COINMINER_USAGE_DETECTED` (known false positive, AD-11); Chrome build after the bump → manifest `version` `0.4.3`. User (Windows, Chrome + Firefox): Babel 8 build and tests, popup footer version, new gecko id `vi-safety@vitec`, Options page toggles / lists, popup page count, blocking, block page — all passed.
 - **Failed / not possible here:** `npm run build:all` in the VM (`dist/` cannot be deleted → webpack `clean` EPERM; build to `/tmp` with `--output-path` instead; user builds on Windows); several builds in one VM call can exceed the 180 s limit — one or two targets per call; a transient `globby` resolve error in one edge build (passed on retry); Firefox / Safari checks are manual (user); `gh` has no access to the repo (read the public GitHub API with WebFetch instead); `easylist.to` unreachable (lists come from `raw.githubusercontent.com`); `@eyeo/abp2dnr` needs a native build (pure-JS `createConverter` used, AD-11).
-- **Exact next edit or command:** user — commit the docs (command above), create `Nedja995/vi-safety-lists` on GitHub, clone it next to this repo, grant the folder; then scaffold step 1 (`TODO.md` v0.5.1). Safari (v0.4.1) when the Mac is ready: `npm ci`, `npm run build:safari`, `xcrun safari-web-extension-converter dist/safari` (choose the bundle ID; replace the `README.md` placeholder `com.yourorg.vi-safety`), then the checks in `TODO.md` v0.4.1.
+- **Exact next edit or command:** user — commit the docs (command above); in `vi-safety-lists`: `npm run keygen`, store the private JWK as Actions secret `LISTS_SIGNING_KEY`, keep the public JWK for step 2, Settings → Pages → Source: GitHub Actions, commit + push, check the workflow run. Safari (v0.4.1) when the Mac is ready: `npm ci`, `npm run build:safari`, `xcrun safari-web-extension-converter dist/safari` (choose the bundle ID; replace the `README.md` placeholder `com.yourorg.vi-safety`), then the checks in `TODO.md` v0.4.1.
