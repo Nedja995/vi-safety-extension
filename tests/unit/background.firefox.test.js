@@ -5,15 +5,26 @@
  */
 
 import { jest } from '@jest/globals';
-import { MSG, STORAGE_KEYS, STATIC_RULESET_IDS } from '../../src/shared/constants.js';
+import {
+  MSG,
+  STORAGE_KEYS,
+  LOCAL_KEYS,
+  STATIC_RULESET_IDS,
+  REMOTE_LISTS_URL,
+  REMOTE_LISTS_ALARM,
+  REMOTE_LISTS_PERIOD_MINUTES,
+} from '../../src/shared/constants.js';
 import { USER_RULE_IDS } from '../../src/shared/dynamic-rules.js';
 
 // background.firefox.js registers its listeners and storage.js resolves the
 // storage API at module evaluation — the mock must exist before the dynamic import below.
 const mockStore = {};
+const mockLocal = {};
 const BLOCK_PAGE_URL = 'moz-extension://vi-safety-test/blockpage/blockpage.html';
 let onMessage;
 let onInstalled;
+let onStartup;
+let onAlarm;
 let onStorageChanged;
 let dynamicRules = [];
 const webRequest = {};
@@ -29,6 +40,11 @@ globalThis.browser = {
     getURL: jest.fn((path) => `moz-extension://vi-safety-test/${path}`),
     onInstalled: { addListener: jest.fn((listener) => (onInstalled = listener)) },
     onMessage: { addListener: jest.fn((listener) => (onMessage = listener)) },
+    onStartup: { addListener: jest.fn((listener) => (onStartup = listener)) },
+  },
+  alarms: {
+    create: jest.fn(),
+    onAlarm: { addListener: jest.fn((listener) => (onAlarm = listener)) },
   },
   browserAction: { setBadgeText: jest.fn(async () => {}) },
   declarativeNetRequest: {
@@ -58,12 +74,38 @@ globalThis.browser = {
       }),
       set: jest.fn(async (items) => Object.assign(mockStore, items)),
     },
+    local: {
+      get: jest.fn(async (keys) => {
+        const result = {};
+        for (const k of [keys].flat()) if (k in mockLocal) result[k] = mockLocal[k];
+        return result;
+      }),
+      set: jest.fn(async (items) => Object.assign(mockLocal, items)),
+    },
   },
 };
 
-globalThis.fetch = jest.fn(async () => ({
-  json: async () => ({ generic: ['.ad'], specific: {}, exceptions: {} }),
-}));
+// AD-14: signatures are verified for real in remote-lists.test.js; here every signature is valid.
+Object.defineProperty(globalThis, 'crypto', {
+  configurable: true,
+  value: { subtle: { importKey: jest.fn(async () => ({})), verify: jest.fn(async () => true) } },
+});
+const LISTS = { malware: ['mal.example'], phishing: ['phish.example'] };
+const listEnvelope = JSON.stringify({
+  payload: JSON.stringify({ version: 5, categories: LISTS }),
+  signature: 'AA==',
+});
+
+globalThis.fetch = jest.fn(async (url) =>
+  url === REMOTE_LISTS_URL
+    ? {
+        ok: true,
+        status: 200,
+        headers: new Headers({ ETag: '"e1"' }),
+        text: async () => listEnvelope,
+      }
+    : { json: async () => ({ generic: ['.ad'], specific: {}, exceptions: {} }) }
+);
 
 await import('../../src/background/background.firefox.js');
 
@@ -85,6 +127,7 @@ const blockedRequest = (requestId) => ({
 
 beforeEach(() => {
   Object.keys(mockStore).forEach((k) => delete mockStore[k]);
+  Object.keys(mockLocal).forEach((k) => delete mockLocal[k]);
   dynamicRules = [];
   jest.clearAllMocks();
 });
@@ -252,5 +295,53 @@ describe('AD-12: INJECT_COSMETIC', () => {
       injected: false,
     });
     expect(browser.tabs.insertCSS).not.toHaveBeenCalled();
+  });
+});
+
+// AD-14: the same remote-list flow as MV3; Firefox has the plain block page (B-12).
+describe('AD-14: remote lists', () => {
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  const categoryRules = () => dynamicRules.filter((r) => r.id >= 10);
+
+  test('install schedules the 12 h check and stores the verified list', async () => {
+    await onInstalled({ reason: 'install' });
+    expect(browser.alarms.create).toHaveBeenCalledWith(REMOTE_LISTS_ALARM, {
+      periodInMinutes: REMOTE_LISTS_PERIOD_MINUTES,
+    });
+    expect(mockLocal[LOCAL_KEYS.REMOTE_LISTS]).toEqual({
+      version: 5,
+      etag: '"e1"',
+      categories: LISTS,
+    });
+  });
+
+  test('a stored list applies; warnings OFF redirects to the plain block page', async () => {
+    mockLocal[LOCAL_KEYS.REMOTE_LISTS] = { version: 5, categories: LISTS };
+    mockStore[STORAGE_KEYS.CATEGORIES] = { malware: true, phishing: false };
+    mockStore[STORAGE_KEYS.SHOW_WARNINGS] = false;
+    onStorageChanged({ [LOCAL_KEYS.REMOTE_LISTS]: {} }, 'local');
+    await settle();
+    expect(categoryRules().map((r) => r.id)).toEqual([10, 11]);
+    expect(categoryRules()[1].action.redirect.regexSubstitution).toBe(
+      `${BLOCK_PAGE_URL}?plain=&category=malware#\\0`
+    );
+  });
+
+  test('the alarm downloads the list', async () => {
+    onAlarm({ name: REMOTE_LISTS_ALARM });
+    await settle();
+    expect(fetch).toHaveBeenCalledWith(REMOTE_LISTS_URL, {
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: {},
+    });
+  });
+
+  test('startup with a recent check does not download', async () => {
+    mockLocal[LOCAL_KEYS.REMOTE_LISTS_CHECKED_AT] = Date.now();
+    onStartup();
+    await settle();
+    expect(browser.alarms.create).toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

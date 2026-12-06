@@ -12,6 +12,7 @@ import {
   allowHost,
   shouldShowOverlay,
   shouldStayOnBlockPage,
+  isSiteBlocked,
   tabHost,
   parseBlockedUrl,
 } from '../../src/shared/rules.js';
@@ -261,5 +262,22 @@ describe('B-16: tabHost', () => {
   test('the block page without a valid fragment → no host, never the extension id', () => {
     expect(tabHost(`${BLOCK_PAGE}#javascript:alert(1)`, BLOCK_PAGE)).toBe('');
     expect(tabHost(BLOCK_PAGE, BLOCK_PAGE)).toBe('');
+  });
+});
+
+// AD-14: a category-blocked site is not on the user blocklist — without this the block page would loop.
+describe('AD-14: isSiteBlocked', () => {
+  test('a site on the user blocklist is blocked', () => {
+    expect(isSiteBlocked('www.b.com', null, ['b.com'], {})).toBe(true);
+  });
+  test('a category page stays blocked while its category is ON', () => {
+    expect(isSiteBlocked('phish.example', 'phishing', [], { phishing: true })).toBe(true);
+  });
+  test('a category page is no longer blocked when its category is OFF or unknown', () => {
+    expect(isSiteBlocked('phish.example', 'phishing', [], { phishing: false })).toBe(false);
+    expect(isSiteBlocked('phish.example', 'phishing', [], undefined)).toBe(false);
+  });
+  test('without a category only the blocklist counts', () => {
+    expect(isSiteBlocked('phish.example', null, [], { phishing: true })).toBe(false);
   });
 });

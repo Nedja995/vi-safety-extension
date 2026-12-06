@@ -6,8 +6,11 @@
 import {
   toRequestDomains,
   buildUserRules,
+  buildCategoryRules,
   countBlockedRequests,
   USER_RULE_IDS,
+  CATEGORY_RULE_IDS,
+  ALL_CATEGORY_RULE_IDS,
 } from '../../src/shared/dynamic-rules.js';
 import { MAX_LIST_RULE_PRIORITY, NON_BLOCKING_RULE_ID_MIN } from '../../src/shared/constants.js';
 
@@ -130,5 +133,88 @@ describe('countBlockedRequests (B-09)', () => {
   });
   test('empty → 0', () => {
     expect(countBlockedRequests([])).toBe(0);
+  });
+});
+
+// AD-14: remote-list categories → the blocklist rule pattern, own ids, category in the block page query.
+describe('AD-14: buildCategoryRules', () => {
+  const LISTS = { malware: ['mal.example'], phishing: ['phish.example'] };
+  const ALL_ON = { malware: true, phishing: true };
+
+  test('fixed ids: malware 10 / 11, phishing 12 / 13, none shared with the user rules', () => {
+    expect(CATEGORY_RULE_IDS).toEqual({
+      malware: { SUBRESOURCES: 10, MAIN_FRAME: 11 },
+      phishing: { SUBRESOURCES: 12, MAIN_FRAME: 13 },
+    });
+    expect(ALL_CATEGORY_RULE_IDS).toEqual([10, 11, 12, 13]);
+    expect(Object.values(USER_RULE_IDS).some((id) => ALL_CATEGORY_RULE_IDS.includes(id))).toBe(
+      false
+    );
+  });
+
+  test('a category that is ON → block + block page rules with the category in the query', () => {
+    expect(buildCategoryRules(LISTS, { malware: true }, WARN_ON)).toEqual([
+      {
+        id: 10,
+        priority: MAX_LIST_RULE_PRIORITY + 1,
+        action: { type: 'block' },
+        condition: { requestDomains: ['mal.example'] },
+      },
+      {
+        id: 11,
+        priority: MAX_LIST_RULE_PRIORITY + 1,
+        action: {
+          type: 'redirect',
+          redirect: { regexSubstitution: `${BLOCK_PAGE_URL}?category=malware#\\0` },
+        },
+        condition: {
+          regexFilter: '^.+$',
+          requestDomains: ['mal.example'],
+          resourceTypes: ['main_frame'],
+        },
+      },
+    ]);
+  });
+
+  test('same priority as the user blocklist — the allowlist wins over both', () => {
+    const [category] = buildCategoryRules(LISTS, ALL_ON, WARN_ON);
+    const [allow, block] = buildUserRules(['a.com'], ['b.com'], WARN_ON);
+    expect(category.priority).toBe(block.priority);
+    expect(allow.priority).toBeGreaterThan(category.priority);
+  });
+
+  test('categories OFF, missing or empty produce no rules', () => {
+    expect(buildCategoryRules(LISTS, { malware: false, phishing: false }, WARN_ON)).toEqual([]);
+    expect(buildCategoryRules(LISTS, undefined, WARN_ON)).toEqual([]);
+    expect(buildCategoryRules({ malware: [] }, ALL_ON, WARN_ON)).toEqual([]);
+  });
+
+  test('warnings OFF → page rule blocks (MV3)', () => {
+    expect(buildCategoryRules(LISTS, { phishing: true }, WARN_OFF)[1]).toEqual({
+      id: 13,
+      priority: MAX_LIST_RULE_PRIORITY + 1,
+      action: { type: 'block' },
+      condition: { requestDomains: ['phish.example'], resourceTypes: ['main_frame'] },
+    });
+  });
+
+  test('B-12: warnings OFF on Firefox → plain block page keeps its flag and gets the category', () => {
+    const rules = buildCategoryRules(
+      LISTS,
+      { phishing: true },
+      {
+        ...WARN_OFF,
+        plainBlockPageUrl: `${BLOCK_PAGE_URL}?plain`,
+      }
+    );
+    const target = new URL(rules[1].action.redirect.regexSubstitution.replace(/#.*$/, ''));
+    expect([target.searchParams.has('plain'), target.searchParams.get('category')]).toEqual([
+      true,
+      'phishing',
+    ]);
+  });
+
+  test('category matches count as blocked requests', () => {
+    expect(countBlockedRequests([{ rule: { ruleId: 12, rulesetId: '_dynamic' } }])).toBe(1);
   });
 });

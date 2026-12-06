@@ -4,13 +4,25 @@
  */
 
 import { jest } from '@jest/globals';
-import { MSG, STORAGE_KEYS, STATIC_RULESET_IDS } from '../../src/shared/constants.js';
+import {
+  MSG,
+  STORAGE_KEYS,
+  LOCAL_KEYS,
+  STATIC_RULESET_IDS,
+  REMOTE_LISTS_URL,
+  REMOTE_LISTS_ALARM,
+  REMOTE_LISTS_PERIOD_MINUTES,
+} from '../../src/shared/constants.js';
+import { USER_RULE_IDS } from '../../src/shared/dynamic-rules.js';
 
 // service-worker.js registers its listeners and storage.js resolves the storage
 // API at module evaluation — the mock must exist before the dynamic import below.
 const mockStore = {};
+const mockLocal = {};
 let onMessage;
 let onInstalled;
+let onStartup;
+let onAlarm;
 const onChangedListeners = [];
 let dynamicRules = [];
 
@@ -19,6 +31,11 @@ globalThis.chrome = {
     getURL: (path) => `chrome-extension://abc/${path}`,
     onInstalled: { addListener: jest.fn((listener) => (onInstalled = listener)) },
     onMessage: { addListener: jest.fn((listener) => (onMessage = listener)) },
+    onStartup: { addListener: jest.fn((listener) => (onStartup = listener)) },
+  },
+  alarms: {
+    create: jest.fn(async () => {}),
+    onAlarm: { addListener: jest.fn((listener) => (onAlarm = listener)) },
   },
   declarativeNetRequest: {
     updateEnabledRulesets: jest.fn(async () => {}),
@@ -44,12 +61,44 @@ globalThis.chrome = {
         setTimeout(() => onChangedListeners.forEach((listener) => listener(changes, 'sync')), 0);
       }),
     },
+    local: {
+      get: jest.fn(async (keys) => {
+        const result = {};
+        for (const k of [keys].flat()) if (k in mockLocal) result[k] = mockLocal[k];
+        return result;
+      }),
+      set: jest.fn(async (items) => {
+        Object.assign(mockLocal, items);
+        const changes = Object.fromEntries(Object.keys(items).map((k) => [k, {}]));
+        setTimeout(() => onChangedListeners.forEach((listener) => listener(changes, 'local')), 0);
+      }),
+    },
   },
 };
 
-globalThis.fetch = jest.fn(async () => ({
-  json: async () => ({ generic: ['.ad'], specific: {}, exceptions: {} }),
-}));
+// AD-14: signatures are verified for real in remote-lists.test.js; here every signature is valid.
+Object.defineProperty(globalThis, 'crypto', {
+  configurable: true,
+  value: { subtle: { importKey: jest.fn(async () => ({})), verify: jest.fn(async () => true) } },
+});
+
+/** Signed-list envelope as `vi-safety-lists` publishes it. */
+const envelope = (version, categories) =>
+  JSON.stringify({ payload: JSON.stringify({ version, categories }), signature: 'AA==' });
+const listResponse = (text, etag = '"e1"') => ({
+  ok: true,
+  status: 200,
+  headers: new Headers({ ETag: etag }),
+  text: async () => text,
+});
+let remoteResponse;
+
+globalThis.fetch = jest.fn(async (url) =>
+  url === REMOTE_LISTS_URL
+    ? remoteResponse()
+    : { json: async () => ({ generic: ['.ad'], specific: {}, exceptions: {} }) }
+);
+const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
 
 await import('../../src/background/service-worker.js');
 
@@ -66,7 +115,9 @@ const flush = () =>
 
 beforeEach(() => {
   Object.keys(mockStore).forEach((k) => delete mockStore[k]);
+  Object.keys(mockLocal).forEach((k) => delete mockLocal[k]);
   dynamicRules = [];
+  remoteResponse = () => ({ ok: false, status: 503, headers: new Headers() });
   jest.clearAllMocks();
 });
 
@@ -243,5 +294,145 @@ describe('AD-12: INJECT_COSMETIC', () => {
       injected: false,
     });
     expect(chrome.scripting.insertCSS).not.toHaveBeenCalled();
+  });
+});
+
+// AD-14: signed remote lists → category rules (ids 10–13), checked every 12 h.
+describe('AD-14: remote lists', () => {
+  const LISTS = { malware: ['mal.example'], phishing: ['phish.example'] };
+  const ALL_ON = { malware: true, phishing: true };
+  const categoryRules = () => dynamicRules.filter((r) => r.id >= 10);
+  const storeLists = (extra = {}) =>
+    Object.assign(mockLocal, {
+      [LOCAL_KEYS.REMOTE_LISTS]: { version: 5, etag: '"e1"', categories: LISTS },
+      ...extra,
+    });
+
+  test('install schedules the 12 h check and downloads without credentials or query', async () => {
+    remoteResponse = () =>
+      listResponse(envelope(5, { ...LISTS, phishing: ['phish.example', 'bad entry', '1.2.3.4'] }));
+    await onInstalled({ reason: 'install' });
+    expect(chrome.alarms.create).toHaveBeenCalledWith(REMOTE_LISTS_ALARM, {
+      periodInMinutes: REMOTE_LISTS_PERIOD_MINUTES,
+    });
+    expect(fetch).toHaveBeenCalledWith(REMOTE_LISTS_URL, {
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: {},
+    });
+    expect(mockLocal[LOCAL_KEYS.REMOTE_LISTS]).toEqual({
+      version: 5,
+      etag: '"e1"',
+      categories: LISTS,
+    });
+    expect(mockLocal[LOCAL_KEYS.REMOTE_LISTS_CHECKED_AT]).toEqual(expect.any(Number));
+  });
+
+  test('a new list becomes block + block page rules for the categories that are ON', async () => {
+    remoteResponse = () => listResponse(envelope(5, LISTS));
+    await onInstalled({ reason: 'install' });
+    await flush();
+    expect(categoryRules().map((r) => [r.id, r.condition.requestDomains])).toEqual([
+      [10, ['mal.example']],
+      [11, ['mal.example']],
+      [12, ['phish.example']],
+      [13, ['phish.example']],
+    ]);
+    expect(categoryRules()[3].action.redirect.regexSubstitution).toBe(
+      'chrome-extension://abc/blockpage/blockpage.html?category=phishing#\\0'
+    );
+  });
+
+  test('turning a category OFF removes only its rules', async () => {
+    storeLists();
+    await chrome.storage.sync.set({ [STORAGE_KEYS.CATEGORIES]: { ...ALL_ON, malware: false } });
+    await flush();
+    expect(categoryRules().map((r) => r.id)).toEqual([12, 13]);
+  });
+
+  test('protection OFF removes the category rules', async () => {
+    storeLists();
+    await chrome.storage.sync.set({ [STORAGE_KEYS.CATEGORIES]: ALL_ON });
+    await flush();
+    await send({ action: MSG.SET_ENABLED, value: false });
+    await flush();
+    expect(categoryRules()).toEqual([]);
+  });
+
+  test('an allow / block click does not re-apply the category rules', async () => {
+    storeLists();
+    await send({ action: MSG.BLOCK_SITE, host: 'b.com' });
+    await flush();
+    const removed = chrome.declarativeNetRequest.updateDynamicRules.mock.calls.map(
+      ([update]) => update.removeRuleIds
+    );
+    expect(removed).toEqual(removed.map(() => Object.values(USER_RULE_IDS)));
+  });
+
+  test('the alarm sends the ETag; a 304 keeps the list and does not touch the rules', async () => {
+    storeLists();
+    remoteResponse = () => ({ ok: false, status: 304, headers: new Headers() });
+    onAlarm({ name: REMOTE_LISTS_ALARM });
+    await flush();
+    expect(fetch).toHaveBeenCalledWith(REMOTE_LISTS_URL, {
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: { 'If-None-Match': '"e1"' },
+    });
+    expect(mockLocal[LOCAL_KEYS.REMOTE_LISTS].version).toBe(5);
+    expect(mockLocal[LOCAL_KEYS.REMOTE_LISTS_CHECKED_AT]).toEqual(expect.any(Number));
+    expect(chrome.declarativeNetRequest.updateDynamicRules).not.toHaveBeenCalled();
+  });
+
+  test('an older version is not applied', async () => {
+    storeLists();
+    remoteResponse = () => listResponse(envelope(4, { malware: ['old.example'] }), '"e0"');
+    onAlarm({ name: REMOTE_LISTS_ALARM });
+    await flush();
+    expect(mockLocal[LOCAL_KEYS.REMOTE_LISTS]).toEqual({
+      version: 5,
+      etag: '"e1"',
+      categories: LISTS,
+    });
+  });
+
+  test.each([
+    ['an HTTP error', () => ({ ok: false, status: 503, headers: new Headers() })],
+    ['a network error', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['a malformed body', () => listResponse('<html>')],
+  ])('%s keeps the stored list and logs (fail-open)', async (_case, response) => {
+    storeLists();
+    remoteResponse = response;
+    onAlarm({ name: REMOTE_LISTS_ALARM });
+    await flush();
+    expect(mockLocal[LOCAL_KEYS.REMOTE_LISTS].version).toBe(5);
+    expect(mockLocal[LOCAL_KEYS.REMOTE_LISTS_CHECKED_AT]).toBeUndefined();
+    expect(warn).toHaveBeenCalledWith('[VI Safety] Remote list update failed:', expect.any(Error));
+  });
+
+  test('an invalid signature keeps the stored list', async () => {
+    storeLists();
+    crypto.subtle.verify.mockResolvedValueOnce(false);
+    remoteResponse = () => listResponse(envelope(6, { malware: ['forged.example'] }));
+    onAlarm({ name: REMOTE_LISTS_ALARM });
+    await flush();
+    expect(mockLocal[LOCAL_KEYS.REMOTE_LISTS].version).toBe(5);
+  });
+
+  test.each([
+    ['checks when the last check is older than 12 h', 13 * 3_600_000, true],
+    ['skips the download when the last check is recent', 3_600_000, false],
+  ])('startup %s', async (_case, age, fetched) => {
+    storeLists({ [LOCAL_KEYS.REMOTE_LISTS_CHECKED_AT]: Date.now() - age });
+    onStartup();
+    await flush();
+    expect(chrome.alarms.create).toHaveBeenCalled();
+    expect(fetch.mock.calls.some(([url]) => url === REMOTE_LISTS_URL)).toBe(fetched);
+  });
+
+  test('other alarms are ignored', async () => {
+    onAlarm({ name: 'something-else' });
+    await flush();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

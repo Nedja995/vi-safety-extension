@@ -9,14 +9,25 @@
 
 import {
   STORAGE_KEYS,
+  LOCAL_KEYS,
   DEFAULTS,
   MSG,
   STATIC_RULESET_IDS,
   BLOCK_PAGE_PLAIN_PARAM,
+  REMOTE_LISTS_ALARM,
+  REMOTE_LISTS_PERIOD_MINUTES,
+  REMOTE_LISTS_PUBLIC_KEY,
+  REMOTE_LIST_CATEGORIES,
 } from '../shared/constants.js';
-import { storageSet, getSettings } from '../shared/storage.js';
+import { storageSet, getSettings, localGet, localSet } from '../shared/storage.js';
 import { normaliseHost, isInList, blockHost, allowHost, tabHost } from '../shared/rules.js';
-import { buildUserRules, USER_RULE_IDS } from '../shared/dynamic-rules.js';
+import {
+  buildUserRules,
+  buildCategoryRules,
+  USER_RULE_IDS,
+  ALL_CATEGORY_RULE_IDS,
+} from '../shared/dynamic-rules.js';
+import { refreshRemoteLists, isStale } from '../shared/remote-lists.js';
 import { TabBlockCounter } from '../shared/request-counter.js';
 import { buildCosmeticCss } from '../shared/cosmetic.js';
 
@@ -28,7 +39,11 @@ browser.runtime.onInstalled.addListener(async ({ reason }) => {
     const settings = await getSettings();
     await storageSet(settings);
     await applyRules();
+    await applyCategoryRules();
   }
+  await startRemoteLists().catch((err) =>
+    console.warn('[VI Safety] Remote list check failed:', err)
+  );
 });
 
 // ─── Rule Sync (AD-05) ────────────────────────────────────────────────────────
@@ -45,10 +60,25 @@ const RULE_KEYS = [
 const BLOCK_PAGE_URL = browser.runtime.getURL('blockpage/blockpage.html');
 const PLAIN_BLOCK_PAGE_URL = `${BLOCK_PAGE_URL}?${BLOCK_PAGE_PLAIN_PARAM}`;
 
+/** Block page options of the redirect rules (AD-10, B-12). */
+const ruleOptions = (settings) => ({
+  showWarnings: settings[STORAGE_KEYS.SHOW_WARNINGS],
+  blockPageUrl: BLOCK_PAGE_URL,
+  plainBlockPageUrl: PLAIN_BLOCK_PAGE_URL,
+});
+
 // Options writes storage directly, so storage — not the message router — drives the rules.
 browser.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'sync' || !RULE_KEYS.some((key) => key in changes)) return;
-  applyRules().catch((err) => console.error('[VI Safety] Rule sync failed:', err));
+  const changed = (keys) => keys.some((key) => key in changes);
+  if (area === 'sync' && changed(RULE_KEYS)) {
+    applyRules().catch((err) => console.error('[VI Safety] Rule sync failed:', err));
+  }
+  if (
+    (area === 'sync' && changed(CATEGORY_RULE_KEYS)) ||
+    (area === 'local' && changed([LOCAL_KEYS.REMOTE_LISTS]))
+  ) {
+    applyCategoryRules().catch((err) => console.error('[VI Safety] Category sync failed:', err));
+  }
 });
 
 /**
@@ -65,11 +95,91 @@ async function applyRules() {
   await browser.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: Object.values(USER_RULE_IDS),
     addRules: enabled
-      ? buildUserRules(settings[STORAGE_KEYS.ALLOWLIST], settings[STORAGE_KEYS.BLOCKLIST], {
-          showWarnings: settings[STORAGE_KEYS.SHOW_WARNINGS],
-          blockPageUrl: BLOCK_PAGE_URL,
-          plainBlockPageUrl: PLAIN_BLOCK_PAGE_URL,
-        })
+      ? buildUserRules(
+          settings[STORAGE_KEYS.ALLOWLIST],
+          settings[STORAGE_KEYS.BLOCKLIST],
+          ruleOptions(settings)
+        )
+      : [],
+  });
+}
+
+// ─── Remote Lists (AD-14) ────────────────────────────────────────────────────
+
+/** Settings that change the category rules. */
+const CATEGORY_RULE_KEYS = [
+  STORAGE_KEYS.ENABLED,
+  STORAGE_KEYS.CATEGORIES,
+  STORAGE_KEYS.SHOW_WARNINGS,
+];
+
+browser.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name !== REMOTE_LISTS_ALARM) return;
+  updateRemoteLists().catch((err) => console.warn('[VI Safety] Remote list update failed:', err));
+});
+
+browser.runtime.onStartup.addListener(() => {
+  startRemoteLists().catch((err) => console.warn('[VI Safety] Remote list check failed:', err));
+});
+
+/**
+ * Schedule the periodic check (alarms may not survive a browser restart) and check
+ * now when the last successful check is older than one period.
+ * @returns {Promise<void>}
+ */
+async function startRemoteLists() {
+  await browser.alarms.create(REMOTE_LISTS_ALARM, { periodInMinutes: REMOTE_LISTS_PERIOD_MINUTES });
+  const checkedAt = (await localGet(LOCAL_KEYS.REMOTE_LISTS_CHECKED_AT))[
+    LOCAL_KEYS.REMOTE_LISTS_CHECKED_AT
+  ];
+  if (isStale(checkedAt, Date.now(), REMOTE_LISTS_PERIOD_MINUTES)) await updateRemoteLists();
+}
+
+/**
+ * Fetch and verify a newer list; storing it triggers `applyCategoryRules` through
+ * `storage.onChanged`. A failure throws and leaves the stored list in force (AD-06).
+ * @returns {Promise<void>}
+ */
+async function updateRemoteLists() {
+  const stored = (await localGet(LOCAL_KEYS.REMOTE_LISTS))[LOCAL_KEYS.REMOTE_LISTS];
+  const { record, changed } = await refreshRemoteLists(stored, {
+    fetchFn: (url, init) => fetch(url, init),
+    subtle: crypto.subtle,
+    publicKey: REMOTE_LISTS_PUBLIC_KEY,
+    categoryIds: REMOTE_LIST_CATEGORIES,
+  });
+  const checked = { [LOCAL_KEYS.REMOTE_LISTS_CHECKED_AT]: Date.now() };
+  await localSet(changed ? { [LOCAL_KEYS.REMOTE_LISTS]: record, ...checked } : checked);
+}
+
+/** Category syncs run one after another: each takes ~1 s, and an older sync finishing last would undo a newer one. */
+let categorySync = Promise.resolve();
+
+/**
+ * Apply the stored remote lists to the category rules: only categories that are ON,
+ * none while protection is OFF. Separate from `applyRules` — adding ~300k domains
+ * takes about a second, which an allow / block click must not wait for.
+ * @returns {Promise<void>}
+ */
+function applyCategoryRules() {
+  categorySync = categorySync.catch(() => {}).then(syncCategoryRules);
+  return categorySync;
+}
+
+/** One category sync — see `applyCategoryRules`. */
+async function syncCategoryRules() {
+  const settings = await getSettings();
+  const lists = settings[STORAGE_KEYS.ENABLED]
+    ? (await localGet(LOCAL_KEYS.REMOTE_LISTS))[LOCAL_KEYS.REMOTE_LISTS]
+    : undefined;
+  await browser.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds: ALL_CATEGORY_RULE_IDS,
+    addRules: lists
+      ? buildCategoryRules(
+          lists.categories,
+          settings[STORAGE_KEYS.CATEGORIES],
+          ruleOptions(settings)
+        )
       : [],
   });
 }

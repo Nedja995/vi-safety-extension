@@ -121,6 +121,21 @@ export function tabHost(tabUrl, blockPageUrl) {
 }
 
 /**
+ * Whether a site is still blocked for the block page (AD-10): on the user blocklist,
+ * or the page was opened by a remote-list category rule (AD-14) and that category is
+ * still ON. Without the category, reloading the block page of a category-blocked site
+ * would return to the site and be redirected again — a loop.
+ * @param {string} host
+ * @param {string | null} category - `BLOCK_PAGE_CATEGORY_PARAM` of the block page
+ * @param {string[]} blocklist
+ * @param {Record<string, boolean> | undefined} categories - the user's category toggles
+ * @returns {boolean}
+ */
+export function isSiteBlocked(host, category, blocklist, categories) {
+  return isInList(host, blocklist) || Boolean(category && categories?.[category]);
+}
+
+/**
  * Decide whether the content script shows the block overlay.
  * The allowlist wins over the blocklist (same rule as the Firefox `webRequest` path);
  * the *"Show block warning page"* setting turns the overlay off (AD-05).

@@ -1,7 +1,7 @@
 /**
  * @fileoverview Cross-browser storage wrapper.
- * Single store: chrome.storage.sync (AD-04). No fallback to local — the stores
- * would diverge (B-13).
+ * Settings: chrome.storage.sync only (AD-04). No fallback to local — the stores
+ * would diverge (B-13). Large datasets (the remote lists, AD-14): storage.local.
  * and supports the webextension-polyfill in Firefox.
  */
 
@@ -37,6 +37,34 @@ export async function storageGet(keys) {
 export async function storageSet(items) {
   try {
     await _api.sync.set(items);
+  } catch (err) {
+    throw new Error(STORAGE_WRITE_ERROR, { cause: err });
+  }
+}
+
+/**
+ * Get keys from local storage (large datasets, AD-04). On error returns `{}` (fail-open, AD-06).
+ * @param {string|string[]} keys
+ * @returns {Promise<object>}
+ */
+export async function localGet(keys) {
+  try {
+    return await _api.local.get(keys);
+  } catch (err) {
+    console.warn('[VI Safety] storage.local read failed:', err);
+    return {};
+  }
+}
+
+/**
+ * Set values in local storage.
+ * @param {object} items
+ * @returns {Promise<void>}
+ * @throws {Error} `STORAGE_WRITE_ERROR` (original error as `cause`) when the write fails, e.g. quota
+ */
+export async function localSet(items) {
+  try {
+    await _api.local.set(items);
   } catch (err) {
     throw new Error(STORAGE_WRITE_ERROR, { cause: err });
   }

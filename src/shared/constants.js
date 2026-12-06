@@ -43,6 +43,38 @@ export const CATEGORIES = {
   VIOLENCE: 'violence',
 };
 
+/**
+ * Query parameter of the block page (AD-10, AD-14): the category whose remote list
+ * redirected the page — the site is not on the user blocklist.
+ */
+export const BLOCK_PAGE_CATEGORY_PARAM = 'category';
+
+/** `storage.local` keys (AD-04: large datasets) — the remote lists (AD-14). */
+export const LOCAL_KEYS = {
+  /** Accepted list: `{ version, etag, categories: { <category id>: string[] } }`. */
+  REMOTE_LISTS: 'vi_remote_lists',
+  /** Time (ms) of the last successful check — kept apart, so a `304` does not re-apply the rules. */
+  REMOTE_LISTS_CHECKED_AT: 'vi_remote_lists_checked_at',
+};
+
+/** Signed remote lists (AD-14), built and published by the `vi-safety-lists` repository. */
+export const REMOTE_LISTS_URL = 'https://nedja995.github.io/vi-safety-lists/lists.json';
+
+/** ECDSA P-256 public key (JWK) that verifies `lists.json`; the private key exists only as a CI secret. */
+export const REMOTE_LISTS_PUBLIC_KEY = Object.freeze({
+  kty: 'EC',
+  crv: 'P-256',
+  x: 'Geom9zKtK_QkVG0xs9JIo91o1QqFPc8x9qO18yle-qU',
+  y: 'uQBTxLy0hw4i-ghyn8v__sAsUEU8VIb_juhQDROKO0Q',
+});
+
+/** `alarms` name and period of the remote list check. */
+export const REMOTE_LISTS_ALARM = 'vi_remote_lists';
+export const REMOTE_LISTS_PERIOD_MINUTES = 720;
+
+/** Categories whose domains come from the remote lists — the order fixes their dynamic rule ids. */
+export const REMOTE_LIST_CATEGORIES = Object.freeze([CATEGORIES.MALWARE, CATEGORIES.PHISHING]);
+
 /** Default settings applied on first install. */
 export const DEFAULTS = {
   [STORAGE_KEYS.ENABLED]: true,

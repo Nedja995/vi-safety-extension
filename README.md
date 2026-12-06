@@ -122,8 +122,8 @@ Planned: all shared modules import from `shared/browser-polyfill.js` (AD-04). To
 
 ### Blocking Strategy
 
-- **Chrome/Edge/Safari (MV3):** `declarativeNetRequest` static rules in `rules/block_rules.json`. User blocklist entries are enforced by the content-script block overlay; network-level user rules via `updateDynamicRules` are planned (AD-05).
-- **Firefox (MV2):** `webRequest.onBeforeRequest` with `{ blocking }` — checked against in-memory lists loaded from storage.
+- **All targets:** `declarativeNetRequest` — static rulesets (`rules/block_rules.json`, EasyList, EasyPrivacy) plus dynamic rules for the user's allowlist / blocklist (AD-05). Firefox (MV2, 128+) uses the same DNR rules.
+- **Malware / Phishing categories:** signed domain lists from [`vi-safety-lists`](https://github.com/Nedja995/vi-safety-lists), checked every 12 hours and applied as dynamic rules (AD-14). The public key is in `src/shared/constants.js`; to rotate it, generate a new pair in `vi-safety-lists`, release an extension version with the new public key, then replace the `LISTS_SIGNING_KEY` secret.
 
 ---
 

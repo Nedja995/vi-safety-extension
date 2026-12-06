@@ -10,6 +10,7 @@ import { DEFAULTS, STORAGE_KEYS, STORAGE_WRITE_ERROR } from '../../src/shared/co
 // imports are hoisted above this file's body — so the mock must exist before
 // storage.js is loaded via dynamic import below.
 const mockStore = {};
+const mockLocal = {};
 
 globalThis.chrome = {
   storage: {
@@ -23,13 +24,13 @@ globalThis.chrome = {
       set: jest.fn(async (items) => Object.assign(mockStore, items)),
     },
     local: {
-      get: jest.fn(async () => ({})),
-      set: jest.fn(async () => {}),
+      get: jest.fn(async (keys) => (keys in mockLocal ? { [keys]: mockLocal[keys] } : {})),
+      set: jest.fn(async (items) => Object.assign(mockLocal, items)),
     },
   },
 };
 
-const { storageGet, storageSet, getSettings, updateSettings } =
+const { storageGet, storageSet, getSettings, updateSettings, localGet, localSet } =
   await import('../../src/shared/storage.js');
 
 beforeEach(() => {
@@ -108,5 +109,30 @@ describe('B-13: no silent storage.local fallback', () => {
     chrome.storage.sync.get.mockRejectedValueOnce(new Error('sync unavailable'));
     expect(await getSettings()).toEqual(DEFAULTS);
     expect(chrome.storage.local.get).not.toHaveBeenCalled();
+  });
+});
+
+// AD-04 / AD-14: large datasets (the remote lists) live in storage.local.
+describe('localGet / localSet', () => {
+  test('round-trip through storage.local, not storage.sync', async () => {
+    await localSet({ vi_remote_lists: { version: 1 } });
+    expect(await localGet('vi_remote_lists')).toEqual({ vi_remote_lists: { version: 1 } });
+    expect(chrome.storage.sync.set).not.toHaveBeenCalled();
+  });
+
+  test('a failed read returns {} (fail-open)', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    chrome.storage.local.get.mockRejectedValueOnce(new Error('broken'));
+    expect(await localGet('vi_remote_lists')).toEqual({});
+    warn.mockRestore();
+  });
+
+  test('a failed write throws STORAGE_WRITE_ERROR with the cause', async () => {
+    const cause = new Error('QUOTA_BYTES quota exceeded');
+    chrome.storage.local.set.mockRejectedValueOnce(cause);
+    await expect(localSet({ vi_remote_lists: {} })).rejects.toMatchObject({
+      message: STORAGE_WRITE_ERROR,
+      cause,
+    });
   });
 });

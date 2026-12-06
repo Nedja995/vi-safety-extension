@@ -5,14 +5,33 @@
  */
 
 import { normaliseHost } from './rules.js';
-import { MAX_LIST_RULE_PRIORITY, NON_BLOCKING_RULE_ID_MIN } from './constants.js';
+import {
+  MAX_LIST_RULE_PRIORITY,
+  NON_BLOCKING_RULE_ID_MIN,
+  BLOCK_PAGE_CATEGORY_PARAM,
+  REMOTE_LIST_CATEGORIES,
+} from './constants.js';
 
-/** Fixed dynamic rule ids — every sync replaces all dynamic rules. */
+/** Fixed dynamic rule ids of the user lists — every user sync replaces exactly these. */
 export const USER_RULE_IDS = {
   ALLOWLIST: 1,
   BLOCKLIST_SUBRESOURCES: 2,
   BLOCKLIST_MAIN_FRAME: 3,
 };
+
+/**
+ * Fixed dynamic rule ids of the remote-list categories (AD-14): two per category,
+ * in `REMOTE_LIST_CATEGORIES` order — e.g. malware 10 / 11, phishing 12 / 13.
+ * Synced apart from the user rules: re-adding ~300k domains takes about a second.
+ */
+export const CATEGORY_RULE_IDS = Object.freeze(
+  Object.fromEntries(
+    REMOTE_LIST_CATEGORIES.map((id, index) => [
+      id,
+      { SUBRESOURCES: 10 + 2 * index, MAIN_FRAME: 11 + 2 * index },
+    ])
+  )
+);
 
 /**
  * User rules win over every static list rule (≤ `MAX_LIST_RULE_PRIORITY`): the
@@ -43,11 +62,7 @@ export function toRequestDomains(list) {
  *   Firefox shows no error page for a blocked navigation and keeps the old page (B-12)
  * @returns {chrome.declarativeNetRequest.Rule[]}
  */
-export function buildUserRules(
-  allowlist,
-  blocklist,
-  { showWarnings, blockPageUrl, plainBlockPageUrl }
-) {
+export function buildUserRules(allowlist, blocklist, options) {
   const rules = [];
   const allowed = toRequestDomains(allowlist);
   const blocked = toRequestDomains(blocklist);
@@ -60,28 +75,91 @@ export function buildUserRules(
     });
   }
   if (blocked.length) {
+    rules.push(
+      ...buildBlockRules(
+        USER_RULE_IDS.BLOCKLIST_SUBRESOURCES,
+        USER_RULE_IDS.BLOCKLIST_MAIN_FRAME,
+        blocked,
+        options
+      )
+    );
+  }
+  return rules;
+}
+
+/**
+ * Build the dynamic rules of the remote-list categories (AD-14): for each category
+ * that is ON and has domains, the same two rules as the user blocklist; the block
+ * page gets the category in its query (`BLOCK_PAGE_CATEGORY_PARAM`). Same priority as
+ * the user blocklist — the allowlist (`allowAllRequests`) wins.
+ * @param {Record<string, string[]>} lists - verified domains per category (`parsePayload`)
+ * @param {Record<string, boolean>} categories - the user's category toggles
+ * @param {{ showWarnings: boolean, blockPageUrl: string, plainBlockPageUrl?: string }} options -
+ *   as in `buildUserRules`
+ * @returns {chrome.declarativeNetRequest.Rule[]}
+ */
+export function buildCategoryRules(lists, categories, options) {
+  return REMOTE_LIST_CATEGORIES.flatMap((id) => {
+    const domains = lists[id] ?? [];
+    if (!categories?.[id] || domains.length === 0) return [];
+    const ids = CATEGORY_RULE_IDS[id];
+    return buildBlockRules(ids.SUBRESOURCES, ids.MAIN_FRAME, domains, options, id);
+  });
+}
+
+/** All category rule ids — removed on every category sync. */
+export const ALL_CATEGORY_RULE_IDS = Object.freeze(
+  Object.values(CATEGORY_RULE_IDS).flatMap(({ SUBRESOURCES, MAIN_FRAME }) => [
+    SUBRESOURCES,
+    MAIN_FRAME,
+  ])
+);
+
+/**
+ * Block rules for a non-empty domain list: every resource type except `main_frame`
+ * is blocked; `main_frame` redirects to the block page with the original URL (`\\0`)
+ * in the fragment — warnings ON → full page; OFF → plain page where given (Firefox),
+ * else `block`.
+ * @param {number} subresourcesId
+ * @param {number} mainFrameId
+ * @param {string[]} domains
+ * @param {{ showWarnings: boolean, blockPageUrl: string, plainBlockPageUrl?: string }} options
+ * @param {string} [category] - added to the block page query (AD-14)
+ * @returns {chrome.declarativeNetRequest.Rule[]}
+ */
+function buildBlockRules(
+  subresourcesId,
+  mainFrameId,
+  domains,
+  { showWarnings, blockPageUrl, plainBlockPageUrl },
+  category
+) {
+  const page = showWarnings ? blockPageUrl : plainBlockPageUrl;
+  let target = page;
+  if (page && category) {
+    const url = new URL(page);
+    url.searchParams.set(BLOCK_PAGE_CATEGORY_PARAM, category);
+    target = url.href;
+  }
+  return [
     // No resourceTypes: DNR then matches every type except main_frame.
-    rules.push({
-      id: USER_RULE_IDS.BLOCKLIST_SUBRESOURCES,
+    {
+      id: subresourcesId,
       priority: BLOCK_PRIORITY,
       action: { type: 'block' },
-      condition: { requestDomains: blocked },
-    });
-    // Redirect to the block page with the original URL (`\\0`) in the fragment:
-    // warnings ON → full page; OFF → plain page where given (Firefox), else `block`.
-    const target = showWarnings ? blockPageUrl : plainBlockPageUrl;
-    rules.push({
-      id: USER_RULE_IDS.BLOCKLIST_MAIN_FRAME,
+      condition: { requestDomains: domains },
+    },
+    {
+      id: mainFrameId,
       priority: BLOCK_PRIORITY,
       action: target
         ? { type: 'redirect', redirect: { regexSubstitution: `${target}#\\0` } }
         : { type: 'block' },
       condition: target
-        ? { regexFilter: '^.+$', requestDomains: blocked, resourceTypes: ['main_frame'] }
-        : { requestDomains: blocked, resourceTypes: ['main_frame'] },
-    });
-  }
-  return rules;
+        ? { regexFilter: '^.+$', requestDomains: domains, resourceTypes: ['main_frame'] }
+        : { requestDomains: domains, resourceTypes: ['main_frame'] },
+    },
+  ];
 }
 
 /** `rulesetId` of dynamic rules in `getMatchedRules` results (`DYNAMIC_RULESET_ID`). */

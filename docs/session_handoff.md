@@ -9,35 +9,36 @@
 ## 1. Active Pointer
 
 - **Project:** `vi-safety-extension` | **Targets:** Chrome, Edge, Safari (MV3) · Firefox (MV2)
-- **Branch:** `main` | **Last release:** `v0.4.3` (2026-12-05, `CHANGELOG.md` [0.4.3], with [0.4.2]); last commit `040b71a`
+- **Branch:** `main` | **Last release:** `v0.4.3` (2026-12-05, `CHANGELOG.md` [0.4.3], with [0.4.2]); last commit `e031cc3`
 - **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`, `0515ed7` · v0.3.2 `f7a6fca`, `06ba4d8`, `9ff2940` · v0.4.1 (in progress) / v0.4.2 `bb1106a`, `bb6a6d9`, `f7aea9a`, `975c9ab`, `2279a8f`, `ca646f2` · v0.4.3 `6ca379b`, `83fb409`, `74bd889`, `2f45b85`, `b468a7a`, `c0b871a`, `8282a6a`
 - **Active milestone:** `TODO.md` → `v0.5.1` Remote Rule Updates & Rule-List Protection (user 2026-12-05). `v0.4.1` parked: only Safari left, waits for the user's Mac; v0.4.2 and v0.4.3 released 2026-12-05.
-- **Current focus:** v0.5.1 — AD-14 decided (protection option A + delivery 1a 2a 3a 4a); next the list repository `vi-safety-lists`, then the extension side (`TODO.md` v0.5.1 plan). No open bugs except B-02.
+- **Current focus:** v0.5.1 — remote lists implemented in the extension (AD-14, 2026-12-06, uncommitted); `vi-safety-lists` live (Pages, signature verified). Next: user build + manual checks on Chrome and Firefox. No open bugs except B-02.
 - **Version numbers:** `package.json` `0.4.3` (= last release) is the single source, injected into every built manifest (AD-01).
 
 ---
 
-## 2. Last Measured Verification Baseline (2026-12-05, Node 22)
+## 2. Last Measured Verification Baseline (2026-12-06, Node 22)
 
 | Check | Command (`cmd.exe`) | Measured result |
 | :--- | :--- | :--- |
-| Tests | `npm test` | 8 suites, **191 passed**, no `test.failing` left |
-| Coverage | `npm run test:coverage` | threshold met: 98.96 % lines, 95.71 % branches, 100 % functions |
+| Tests | `npm test` | 9 suites, **265 passed**, no `test.failing` left |
+| Coverage | `npm run test:coverage` | threshold met: 98.88 % lines, 97.56 % branches, 100 % functions |
 | Lint | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) |
-| Build | `npm run build:all` | all 4 targets build (Windows, user 2026-12-05); CI green — GitHub Actions run 47545060863 (7 / 7 jobs) |
+| Build | `npm run build:all` | VM: webpack build of all 4 targets to `/tmp` (2026-12-06); `web-ext lint` 0 errors. User Windows build pending |
+| End-to-end | headless Chrome 158 (VM) | AD-14 flow against the live list — AD-14 Status |
 
 ---
 
 ## 3. Next Queue (execute in order)
 
-1. **v0.5.1 step 1 — `vi-safety-lists` scaffold** (`TODO.md` v0.5.1): scaffolded 2026-12-06, user to run keygen, add the `LISTS_SIGNING_KEY` secret, enable Pages (source: GitHub Actions), commit + push; then steps 2–7 here, test-first. Sources: Phishing PhishDestroy, Malware Tempest Solutions (both MIT). Open assumption to confirm: data licence all rights reserved.
+1. **v0.5.1 verify** (`TODO.md` v0.5.1 *Verify*): user — `npm run build:all` on Windows, manual checks on Chrome and Firefox (list arrives after install, phishing / malware page → block page with category, F5 stays, category OFF / allowlist → loads, offline start keeps the list). Firefox with ~305k `requestDomains` is unverified. Then close v0.5.1 (CHANGELOG release entry, version bump — user decides).
 2. **v0.4.1 Safari (when the user's Mac is ready):** `npm ci`, `npm run build:safari`, Xcode conversion, checks in `TODO.md` v0.4.1. v0.5.2 / v0.5.3 not scheduled.
 
 ---
 
 ## 4. Blockers, Open User Decisions & Do-Not-Raise
 
-- **Waiting on the user:** `vi-safety-lists` keygen / secret / Pages / first push and the data-licence assumption (v0.5.1 step 1); Mac for Safari (v0.4.1).
+- **Waiting on the user:** commit of the v0.5.1 code; Windows build + manual checks (v0.5.1); confirm the `lists.json` data licence (all rights reserved, assumption); Tempest Solutions' reply about their licence (asked by the user); Mac for Safari (v0.4.1).
 - **Open decisions (not scheduled before v0.5.x):** free / paid tiers — `TODO.md` v0.6.0 `[DECISION]` (tentative); lists outgrowing `storage.sync` — `TODO.md` v0.5.3 `[DECISION]`.
 - **Known gaps** (documented or intended, not implemented — never "verify" these): AD-04, AD-05, AD-14 Status lines; `TODO.md` v0.3.1, v0.4.3, v0.5.3 *Large Lists & Device Sync*.
 - **Do-not-raise (user decisions):**
@@ -50,7 +51,7 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files (v0.5.1 decisions):** `docs/architecture.md` (AD-14 delivery details), `TODO.md` (v0.5.1 plan, v0.6.0, v0.8.0 AD-15), `docs/white-label.md` (AD-15), `CHANGELOG.md`, `docs/session_handoff.md` (+ 2026-12-06: `TODO.md` step 1 detail and sources). Commit: `git add -A && git commit -m "v0.5.1: AD-14 remote lists decided, implementation plan; tiers decision; white-label AD-15" -m "<trailer>" && git push`.
-- **Verified (2026-12-05, v0.4.3, last code change `2f45b85`):** `npm test` 8 suites / 191 passed; `npm run lint` 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`); webpack build of all 4 targets to `/tmp` (AD-13 permission sets, author / homepage / gecko id); `web-ext lint` (Firefox) 0 errors, 1 warning `COINMINER_USAGE_DETECTED` (known false positive, AD-11); Chrome build after the bump → manifest `version` `0.4.3`. User (Windows, Chrome + Firefox): Babel 8 build and tests, popup footer version, new gecko id `vi-safety@vitec`, Options page toggles / lists, popup page count, blocking, block page — all passed.
+- **Uncommitted touched files (v0.5.1 remote lists, 2026-12-06):** `src/shared/{constants,storage,remote-lists,dynamic-rules,rules}.js`, `src/background/{service-worker,background.firefox}.js`, `src/blockpage/blockpage.js`, `src/manifest/manifest.{chrome,edge,firefox,safari}.json`, `tests/unit/{remote-lists,service-worker,background.firefox,dynamic-rules,rules,storage}.test.js`, `docs/architecture.md`, `TODO.md`, `CHANGELOG.md`, `README.md`, `docs/session_handoff.md`. Commit: `git add -A && git commit -m "v0.5.1: remote lists (AD-14) - signed malware + phishing lists, category rules, alarms; block page category" -m "<trailer>" && git push`. Also left: `dist/e2e-chrome.tar.gz` (git-ignored test copy of the Chrome build — delete it).
+- **Verified (2026-12-06, remote lists):** see §2 and AD-14 Status. `prettier --check` failures in `service-worker.js`, the manifests, `options.js`, `popup.js`, `rules.js`, `block_rules.json` are pre-existing (`format:check` is not a gate); the new / changed code is formatted.
 - **Failed / not possible here:** `npm run build:all` in the VM (`dist/` cannot be deleted → webpack `clean` EPERM; build to `/tmp` with `--output-path` instead; user builds on Windows); several builds in one VM call can exceed the 180 s limit — one or two targets per call; a transient `globby` resolve error in one edge build (passed on retry); Firefox / Safari checks are manual (user); `gh` has no access to the repo (read the public GitHub API with WebFetch instead); `easylist.to` unreachable (lists come from `raw.githubusercontent.com`); `@eyeo/abp2dnr` needs a native build (pure-JS `createConverter` used, AD-11).
-- **Exact next edit or command:** user — commit the docs (command above); in `vi-safety-lists`: `npm run keygen`, store the private JWK as Actions secret `LISTS_SIGNING_KEY`, keep the public JWK for step 2, Settings → Pages → Source: GitHub Actions, commit + push, check the workflow run. Safari (v0.4.1) when the Mac is ready: `npm ci`, `npm run build:safari`, `xcrun safari-web-extension-converter dist/safari` (choose the bundle ID; replace the `README.md` placeholder `com.yourorg.vi-safety`), then the checks in `TODO.md` v0.4.1.
+- **Exact next edit or command:** user — commit (command above), then `npm run build:all`, load `dist/chrome` and `dist/firefox`, run the manual checks in `TODO.md` v0.5.1 *Verify*. Safari (v0.4.1) when the Mac is ready: `npm ci`, `npm run build:safari`, `xcrun safari-web-extension-converter dist/safari` (choose the bundle ID; replace the `README.md` placeholder `com.yourorg.vi-safety`), then the checks in `TODO.md` v0.4.1.

@@ -55,7 +55,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * Not implemented: nothing imports `browser-polyfill.js` — `storage.js`, `popup.js` and `options.js` detect `browser` / `chrome` themselves.
   * Implemented: `storage.js` uses `storage.sync` only. A failed write throws `STORAGE_WRITE_ERROR` and the UI shows it; a failed read returns defaults (fail-open). Lists are therefore capped by `QUOTA_BYTES_PER_ITEM` (8 KB, ~400 domains per list).
   * *(Changed 2026-12-05: silent fallback to `storage.local` on a `sync` error → `sync` only with a visible error. Reason: writes went to `local` while reads came from `sync`, so changes were lost (B-13). User decision, option A; lists in `local` + device sync is a later decision, `TODO.md` → Later.)*
-  * No large-dataset storage exists yet.
+  * Implemented (2026-12-06): `storage.local` holds the remote lists (AD-14) through `localGet` / `localSet` — about 7 MB, within the default 10 MB `storage.local` quota, so no `unlimitedStorage` permission (measured in headless Chrome 158).
 
 ---
 
@@ -79,7 +79,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * Implemented (2026-12-05): the MV3 user-list rule set (rules 1–3) — built by `src/shared/dynamic-rules.js`, applied by `service-worker.js` on every `storage.onChanged` of the toggle, a list or the warning setting (Options writes storage directly) and on extension update; each update removes the fixed rule ids and adds the new rules in one call. Toggle OFF removes them and disables the static ruleset. `ALLOW_SITE` / `BLOCK_SITE` answer only after the rules are applied, so the block page can navigate at once. Invalid legacy entries and bracketed IPv6 literals are not passed to `requestDomains` — IPv6 list entries are enforced by the overlay only. Verified end-to-end in headless Chrome 2026-12-05.
   * Implemented (2026-12-05): the *"Show block warning page"* setting — MV3 rule 3 (redirect / `block`); the content-script overlay shows only when it is ON (`GET_STATE` → `showWarnings`, `shouldShowOverlay`). On Firefox rule 3 redirects in both cases: ON → block page, OFF → plain block page (AD-10, B-12) instead of `block`; the overlay follows the same setting.
   * Implemented (2026-12-05): the block counter (B-09) — `setExtensionActionOptions` on install / update; the popup counts the current tab's matches with `countBlockedRequests` (`src/shared/dynamic-rules.js`), which skips allowlist (`_dynamic` rule 1) matches; ruleset ids verified in headless Chrome. Firefox has no `getMatchedRules` / `setExtensionActionOptions`: no badge; the popup shows *Blocked on this page (approx.)* — see Firefox below.
-  * Not implemented: category toggles are saved but never used for blocking (moved to v0.5.1 — `TODO.md` v0.5.0 milestone, user decision 2026-12-05).
+  * Implemented (2026-12-06): the Malware and Phishing category toggles block through the remote lists (AD-14, rules 10–13). Not implemented: Adult, Gambling and Violence are saved but have no list yet.
   * Implemented (2026-12-05): EasyList / EasyPrivacy static rulesets (AD-11), switched with the master toggle; verified in headless Chrome (ad / tracker requests blocked, allowlist wins, toggle OFF disables all three rulesets).
   * Implemented (2026-12-05, unit-tested; manual check **passed** on Firefox 161, user 2026-12-05; all list rules load since B-17 — no warnings, user 2026-12-05): Firefox uses DNR in MV2 — `manifest.firefox.json` declares the three static rulesets (`declarativeNetRequestWithHostAccess`, `strict_min_version` 128); `background.firefox.js` syncs rulesets and user rules exactly like `service-worker.js`, passing `plainBlockPageUrl`; `webRequest` blocking and `webRequestBlocking` removed.
   * Firefox page counter (decided 2026-12-05, user — option C1): an **estimate**. Firefox cancels a DNR-blocked request with `NS_ERROR_ABORT` (Firefox source `ExtensionDNR.sys.mjs`); non-blocking `webRequest` listeners feed `TabBlockCounter` (`src/shared/request-counter.js`): a subresource on a tab that fails with `NS_ERROR_ABORT` before `onSendHeaders` counts; a new top-level page or a closed tab resets it. Requests cancelled the same way by another blocker are counted too. `GET_STATE` → `pageBlockCount`; the toolbar badge shows the same number (`browserAction.setBadgeText` per tab, cleared on a new page). Checked manually 2026-12-05 (user, Firefox 161): `adblock.turtlecute.org` popup 78 vs. 79 blocked reported by the page; badge checked.
@@ -93,7 +93,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 * **Rules:**
   * Wrap all storage reads, rule evaluations, and message handlers in defensive `try/catch` blocks that fail open (allow page load) on unexpected errors.
   * Zero external telemetry or browsing history uploads—all evaluation runs 100% locally.
-* **Status:** Implemented. Zero telemetry: no network calls. Fail-open: the MV3 and Firefox message routers answer `{ ok: false, error }`; a failed rule sync is logged and leaves the previous rules; the content script shows no overlay when the background does not answer; storage reads fall back to defaults (AD-04); the popup shows **Unavailable** and Options a load error instead of hanging (2026-12-05). Firefox declares it: `gecko.data_collection_permissions.required: ["none"]` (2026-12-05).
+* **Status:** Implemented. Zero telemetry: the only network request is the remote list download (AD-14, since 2026-12-06) — a plain `GET` of a fixed URL with no query, no credentials, no cookies; its only header is `If-None-Match` with the list's own ETag. Fail-open: the MV3 and Firefox message routers answer `{ ok: false, error }`; a failed rule sync is logged and leaves the previous rules; the content script shows no overlay when the background does not answer; storage reads fall back to defaults (AD-04); the popup shows **Unavailable** and Options a load error instead of hanging (2026-12-05). Firefox declares it: `gecko.data_collection_permissions.required: ["none"]` (2026-12-05).
 
 ---
 
@@ -152,6 +152,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * **Reload in both modes:** `shouldStayOnBlockPage` (`src/shared/rules.js`) — the page stays only while the site would still be redirected to this mode (full: warnings ON, plain: warnings OFF).
   * *(Changed 2026-12-05: block page built for MV3 targets only → all targets. Reason: B-12 fix — Firefox reuses the page instead of cancelling the request.)*
 * **Status:** Implemented (2026-12-05): the page, `parseBlockedUrl` (unit-tested), webpack entry for all targets, `web_accessible_resources` in all four manifests, the redirect to it (AD-05 rule 3) — MV3 verified end-to-end in headless Chrome; Firefox plain mode unit-tested; the `webRequest` redirect was checked manually on Firefox (B-12, user 2026-12-05), the DNR redirect that replaced it too (user 2026-12-05). Safari support of `regexSubstitution`: `TODO.md` v0.4.1.
+  * Implemented (2026-12-06): `?category=<id>` (`BLOCK_PAGE_CATEGORY_PARAM`) marks a page redirected by a remote-list category rule (AD-14); the page stays on reload while that category is ON (`isSiteBlocked`, `src/shared/rules.js`) — otherwise reloading it would loop back through the redirect. Verified in headless Chrome 158 (F5 stays).
 
 ---
 
@@ -193,6 +194,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 | `declarativeNetRequestWithHostAccess` | firefox | the same DNR rules on Firefox MV2 (AD-05) |
 | `scripting` | chrome, edge, safari | `scripting.insertCSS` element hiding (AD-12) |
 | `webRequest` | firefox | non-blocking listeners for the page counter estimate (AD-05) |
+| `alarms` | all | the 12-hour remote list check (AD-14) |
 | `<all_urls>` (`host_permissions` on MV3) | all | DNR redirect rules to the block page (AD-10), CSS insertion on every site (AD-12), Firefox `webRequest` |
 
 * **Status:** Implemented (2026-12-05). Every listed permission has a caller in `src/`; checked with a code search.
@@ -215,4 +217,9 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * **Sources:** permissive feeds (MIT, CC0 or a commercial-use licence) plus own additions — no copyleft feeds (GPL, CC BY-SA), which would force the merged list open. Every source and its licence is listed in the list repository's notices. First categories: Malware and Phishing; Adult, Gambling and Violence later, each with a licence check.
   * **Payload:** one file `lists.json` = `{ "payload": "<JSON text>", "signature": "<base64 ECDSA P-256 / SHA-256, IEEE P1363>" }`; the payload is `{ "version": <int>, "generatedAt": "<ISO 8601>", "categories": { "<category id>": ["<domain>", …] } }` — domains only, never DNR rules. One file, so the payload and its signature cannot come from different builds. The extension accepts only a higher `version` and builds one `block` rule (subresources) and one `main_frame` rule (block page, AD-10) per enabled category from `requestDomains`.
   * **Interval:** `alarms` every 12 h and on startup when the stored list is older than 12 h; conditional `GET` with `If-None-Match` (the stored ETag only).
-* **Status:** Not implemented. Plan: `TODO.md` v0.5.1.
+* **Status:** Implemented (2026-12-06), unit-tested; manual check on Chrome and Firefox open (`TODO.md` v0.5.1).
+  * `src/shared/remote-lists.js` (pure): `verifyEnvelope` (WebCrypto ECDSA P-256), `parsePayload` (invalid domains dropped), `isStale`, `refreshRemoteLists` (conditional GET, `cache: 'no-store'` so a `304` reaches the code; only a higher `version` is accepted).
+  * `src/shared/dynamic-rules.js` `buildCategoryRules`: rules 10 / 11 (malware) and 12 / 13 (phishing) — the user-blocklist rule pattern, same priority, so the allowlist wins.
+  * Background (`service-worker.js`, `background.firefox.js`): alarm `vi_remote_lists` (720 min), created on install, update and browser start; a check on start only when the last success is older than one period. A new list is written to `storage.local` (`LOCAL_KEYS`); its `storage.onChanged` applies the category rules. Category syncs run one after another and apart from the user rules (an allow / block click does not wait for them).
+  * Verified end-to-end in headless Chrome 158 against the published list (version 202612060340): rules 10–13 present ~4.5 s after install (67,043 malware, 238,135 phishing domains); a phishing page redirects to `blockpage.html?category=phishing`, F5 stays; Phishing OFF removes rules 12 / 13; Allow on a malware site → allowlist rule 1 matches the page, `ALLOW_SITE` answers in ~0.3 s.
+  * Not verified: Firefox with lists of this size (Firefox `requestDomains` limits unknown); Safari.
