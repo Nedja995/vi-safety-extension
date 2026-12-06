@@ -21,9 +21,10 @@
 
 | Check | Command (`cmd.exe`) | Measured result |
 | :--- | :--- | :--- |
-| Tests | `npm test` | 9 suites, **270 passed**, no `test.failing` left |
+| Tests | `npm test` | 9 suites, **270 passed**, no `test.failing` left (coverage 98.89 % lines) |
 | Coverage | `npm run test:coverage` | threshold met: 98.88 % lines, 97.56 % branches, 100 % functions |
-| Lint | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) |
+| Lint | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) — now also `tests/` |
+| Format | `npm run format:check` | clean (2026-12-06, after `npm run format` on 17 files) — CI gate since `6c4dd54` |
 | Build | `npm run build:all` | VM: webpack build of all 4 targets to `/tmp` (2026-12-06); `web-ext lint` 0 errors. User Windows build pending |
 | End-to-end | headless Chrome 158 (VM) | AD-14 flow against the live list — AD-14 Status |
 
@@ -51,7 +52,7 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files (2026-12-06):** `docs/architecture.md` (AD-11 / AD-12 numbers, AD-14 verified), `TODO.md` (v0.5.1 checklist ticked, B-18 removed), `CHANGELOG.md` (list update, verification, B-18 closed), `docs/session_handoff.md`. Commit: `git add -A && git commit -m "docs: v0.5.1 verified, B-18 closed; AD-11 / AD-12 numbers after the filter-list update" -m "<trailer>" && git push`. Also left: `dist/e2e-chrome.tar.gz` (delete).
-- **Verified (2026-12-06, remote lists):** see §2 and AD-14 Status. `prettier --check` failures in `service-worker.js`, the manifests, `options.js`, `popup.js`, `rules.js`, `block_rules.json` are pre-existing (`format:check` is not a gate); the new / changed code is formatted.
+- **Uncommitted touched files (2026-12-06, formatting for the new CI step):** `npm run format` on 17 files (`scripts/build.js`, `scripts/generate-icons.js`, `scripts/package.js`, `src/background/service-worker.js`, `src/content/content.css`, `src/manifest/*.json`, `src/options/options.{css,html,js}`, `src/popup/popup.{css,html,js}`, `src/rules/block_rules.json`, `src/shared/rules.js`) — formatting only (JSON identical by content; JS / CSS identical without whitespace and quote style); `AGENTS.md` (format command, DoD), `CHANGELOG.md`, `docs/session_handoff.md`. Commit: `git add -A && git commit -m "style: apply Prettier to src, scripts, tests (new format:check CI step)" -m "<trailer>" && git push`.
+- **Verified (2026-12-06, remote lists):** see §2 and AD-14 Status.
 - **Failed / not possible here:** `npm run build:all` in the VM (`dist/` cannot be deleted → webpack `clean` EPERM; build to `/tmp` with `--output-path` instead; user builds on Windows); several builds in one VM call can exceed the 180 s limit — one or two targets per call; a transient `globby` resolve error in one edge build (passed on retry); Firefox / Safari checks are manual (user); `gh` has no access to the repo (read the public GitHub API with WebFetch instead); `easylist.to` unreachable (lists come from `raw.githubusercontent.com`); `@eyeo/abp2dnr` needs a native build (pure-JS `createConverter` used, AD-11).
 - **Exact next edit or command:** user — commit (command above) and choose the v0.5.1 release version. Safari (v0.4.1) when the Mac is ready: `npm ci`, `npm run build:safari`, `xcrun safari-web-extension-converter dist/safari` (choose the bundle ID; replace the `README.md` placeholder `com.yourorg.vi-safety`), then the checks in `TODO.md` v0.4.1.

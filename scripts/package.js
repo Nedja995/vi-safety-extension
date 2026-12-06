@@ -17,10 +17,10 @@ import { createWriteStream } from 'fs';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT      = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '..');
 
-const args    = Object.fromEntries(process.argv.slice(2).map((a) => a.replace('--', '').split('=')));
-const TARGET  = args.target ?? 'chrome';
+const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace('--', '').split('=')));
+const TARGET = args.target ?? 'chrome';
 const TARGETS = TARGET === 'all' ? ['chrome', 'firefox', 'edge', 'safari'] : [TARGET];
 
 // Read version from package.json
@@ -36,7 +36,7 @@ const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 
   }
 
   for (const target of TARGETS) {
-    const srcDir  = path.join(ROOT, 'dist', target);
+    const srcDir = path.join(ROOT, 'dist', target);
     const outFile = path.join(ROOT, `vi-safety-${target}-${version}.zip`);
 
     if (!fs.existsSync(srcDir)) {
@@ -45,7 +45,7 @@ const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 
     }
 
     await new Promise((resolve, reject) => {
-      const output  = createWriteStream(outFile);
+      const output = createWriteStream(outFile);
       const archive = archiver('zip', { zlib: { level: 9 } });
 
       output.on('close', () => {

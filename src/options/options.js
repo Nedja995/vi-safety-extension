@@ -10,25 +10,25 @@ const api = typeof browser !== 'undefined' ? browser : chrome;
 
 // ─── DOM refs ─────────────────────────────────────────────────────────────────
 
-const $enabled        = /** @type {HTMLInputElement} */ (document.getElementById('opt-enabled'));
-const $warnings       = /** @type {HTMLInputElement} */ (document.getElementById('opt-warnings'));
+const $enabled = /** @type {HTMLInputElement} */ (document.getElementById('opt-enabled'));
+const $warnings = /** @type {HTMLInputElement} */ (document.getElementById('opt-warnings'));
 const $categoriesList = document.getElementById('categories-list');
-const $allowInput     = /** @type {HTMLInputElement} */ (document.getElementById('allowlist-input'));
-const $allowAdd       = document.getElementById('allowlist-add');
-const $allowItems     = document.getElementById('allowlist-items');
-const $blockInput     = /** @type {HTMLInputElement} */ (document.getElementById('blocklist-input'));
-const $blockAdd       = document.getElementById('blocklist-add');
-const $blockItems     = document.getElementById('blocklist-items');
-const $saveStatus     = document.getElementById('save-status');
-const $btnReset       = document.getElementById('btn-reset');
+const $allowInput = /** @type {HTMLInputElement} */ (document.getElementById('allowlist-input'));
+const $allowAdd = document.getElementById('allowlist-add');
+const $allowItems = document.getElementById('allowlist-items');
+const $blockInput = /** @type {HTMLInputElement} */ (document.getElementById('blocklist-input'));
+const $blockAdd = document.getElementById('blocklist-add');
+const $blockItems = document.getElementById('blocklist-items');
+const $saveStatus = document.getElementById('save-status');
+const $btnReset = document.getElementById('btn-reset');
 
 // Category display labels
 const CATEGORY_LABELS = {
-  [CATEGORIES.MALWARE]:   { label: 'Malware',   desc: 'Harmful software distribution' },
-  [CATEGORIES.PHISHING]:  { label: 'Phishing',  desc: 'Credential theft attempts' },
-  [CATEGORIES.ADULT]:     { label: 'Adult',      desc: 'Explicit content' },
-  [CATEGORIES.GAMBLING]:  { label: 'Gambling',   desc: 'Online gambling sites' },
-  [CATEGORIES.VIOLENCE]:  { label: 'Violence',   desc: 'Graphic violent content' },
+  [CATEGORIES.MALWARE]: { label: 'Malware', desc: 'Harmful software distribution' },
+  [CATEGORIES.PHISHING]: { label: 'Phishing', desc: 'Credential theft attempts' },
+  [CATEGORIES.ADULT]: { label: 'Adult', desc: 'Explicit content' },
+  [CATEGORIES.GAMBLING]: { label: 'Gambling', desc: 'Online gambling sites' },
+  [CATEGORIES.VIOLENCE]: { label: 'Violence', desc: 'Graphic violent content' },
 };
 
 let _settings = null;
@@ -49,7 +49,7 @@ let _settings = null;
 // ─── Render ───────────────────────────────────────────────────────────────────
 
 function render(s) {
-  $enabled.checked  = s[STORAGE_KEYS.ENABLED];
+  $enabled.checked = s[STORAGE_KEYS.ENABLED];
   $warnings.checked = s[STORAGE_KEYS.SHOW_WARNINGS];
 
   // Categories
@@ -132,7 +132,9 @@ function renderList(container, list, type) {
 
 function bindEvents() {
   $enabled.addEventListener('change', () => save({ [STORAGE_KEYS.ENABLED]: $enabled.checked }));
-  $warnings.addEventListener('change', () => save({ [STORAGE_KEYS.SHOW_WARNINGS]: $warnings.checked }));
+  $warnings.addEventListener('change', () =>
+    save({ [STORAGE_KEYS.SHOW_WARNINGS]: $warnings.checked })
+  );
 
   $categoriesList.addEventListener('change', (e) => {
     const input = /** @type {HTMLInputElement} */ (e.target);
@@ -180,7 +182,7 @@ async function addEntry(type) {
   const { allowlist, blocklist } = update(
     host,
     _settings[STORAGE_KEYS.ALLOWLIST],
-    _settings[STORAGE_KEYS.BLOCKLIST],
+    _settings[STORAGE_KEYS.BLOCKLIST]
   );
   if (await save({ [STORAGE_KEYS.ALLOWLIST]: allowlist, [STORAGE_KEYS.BLOCKLIST]: blocklist })) {
     input.value = '';

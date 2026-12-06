@@ -15,8 +15,8 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ICONS_DIR = path.resolve(__dirname, '../src/assets/icons');
-const SVG_SRC   = path.join(ICONS_DIR, 'icon.svg');
-const SIZES     = [16, 32, 48, 128];
+const SVG_SRC = path.join(ICONS_DIR, 'icon.svg');
+const SIZES = [16, 32, 48, 128];
 
 (async () => {
   // Dynamically require sharp so the script fails gracefully if not installed
@@ -38,7 +38,7 @@ const SIZES     = [16, 32, 48, 128];
 
   for (const size of SIZES) {
     const outPath = path.join(ICONS_DIR, `icon-${size}.png`);
-    const img = sharp(svgBuffer).resize(size, size).png()
+    const img = sharp(svgBuffer).resize(size, size).png();
     await img.toFile(outPath);
     console.log(`✅ icon-${size}.png`);
   }

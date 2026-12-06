@@ -236,10 +236,12 @@ async function injectCosmetic(sender, settings) {
 // ─── Message Router ───────────────────────────────────────────────────────────
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  handleMessage(msg, sender).then(sendResponse).catch((err) => {
-    console.error('[VI Safety] Message error:', err);
-    sendResponse({ ok: false, error: err.message });
-  });
+  handleMessage(msg, sender)
+    .then(sendResponse)
+    .catch((err) => {
+      console.error('[VI Safety] Message error:', err);
+      sendResponse({ ok: false, error: err.message });
+    });
   return true; // keep channel open for async response
 });
 
@@ -251,8 +253,7 @@ async function handleMessage(msg, sender) {
   switch (msg.action) {
     case MSG.GET_STATE: {
       // B-05: a content script asks for its own tab; the popup has no sender.tab.
-      const tab =
-        sender.tab ?? (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+      const tab = sender.tab ?? (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
       const host = tab?.url ? tabHost(tab.url, BLOCK_PAGE_URL) : ''; // B-16
       return {
         enabled: settings[STORAGE_KEYS.ENABLED],
@@ -273,7 +274,7 @@ async function handleMessage(msg, sender) {
       const { allowlist, blocklist } = allowHost(
         host,
         settings[STORAGE_KEYS.ALLOWLIST],
-        settings[STORAGE_KEYS.BLOCKLIST],
+        settings[STORAGE_KEYS.BLOCKLIST]
       );
       await storageSet({
         [STORAGE_KEYS.ALLOWLIST]: allowlist,
@@ -290,7 +291,7 @@ async function handleMessage(msg, sender) {
       const { allowlist, blocklist } = blockHost(
         host,
         settings[STORAGE_KEYS.ALLOWLIST],
-        settings[STORAGE_KEYS.BLOCKLIST],
+        settings[STORAGE_KEYS.BLOCKLIST]
       );
       await storageSet({
         [STORAGE_KEYS.ALLOWLIST]: allowlist,

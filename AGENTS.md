@@ -17,7 +17,8 @@
 - **Verification commands:**
   - Test: `npm test`
   - Coverage: `npm run test:coverage`
-  - Lint: `npm run lint`
+  - Lint: `npm run lint` (`src/`, `scripts/`, `tests/`)
+  - Format: `npm run format:check` — CI gate since 2026-12-06; fix with `npm run format`
   - Build: `npm run build:all` (one target: `npm run build:chrome`)
   - Firefox run: `npm run fx:run` (`web-ext run`)
   - Update the EasyList / EasyPrivacy rulesets: `npm run rules:update` (AD-11)
@@ -95,7 +96,7 @@ vi-safety-extension/
 - **Decisions:** items marked `[DECISION]` get options + trade-offs + a recommendation; wait for the user before coding.
 - **Docs first:** before changing code, write the plan into the dev docs — the `TODO.md` item (what, which files, how verified) and handoff §3 / §5 *Exact next edit*; then code; then sync the results (§4) (user rule 2026-12-05).
 - **Commit commands:** whenever a commit is proposed or made, give the push in the same single-line `cmd.exe` command (`git add -A && git commit … && git push`) — never a commit without its push (user rule 2026-12-05).
-- **Definition of Done (per sub-version):** `npm test` green, `npm run lint` without errors, `npm run build:all` succeeds, docs synced (§4), one commit per sub-version (the user commits).
+- **Definition of Done (per sub-version):** `npm test` green, `npm run lint` without errors, `npm run format:check` clean, `npm run build:all` succeeds, docs synced (§4), one commit per sub-version (the user commits).
 
 ---
 

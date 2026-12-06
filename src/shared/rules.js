@@ -19,7 +19,10 @@ export function normaliseHost(input) {
   } catch {
     return '';
   }
-  const host = hostname.toLowerCase().replace(/\.$/, '').replace(/^www\./, '');
+  const host = hostname
+    .toLowerCase()
+    .replace(/\.$/, '')
+    .replace(/^www\./, '');
   return VALID_HOST_PATTERN.test(host) ? host : '';
 }
 

@@ -7,12 +7,7 @@
     },
     "condition": {
       "urlFilter": "*malware-example.com*",
-      "resourceTypes": [
-        "main_frame",
-        "sub_frame",
-        "script",
-        "xmlhttprequest"
-      ]
+      "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest"]
     }
   },
   {
@@ -23,10 +18,7 @@
     },
     "condition": {
       "urlFilter": "*phishing-example.net*",
-      "resourceTypes": [
-        "main_frame",
-        "sub_frame"
-      ]
+      "resourceTypes": ["main_frame", "sub_frame"]
     }
   }
 ]

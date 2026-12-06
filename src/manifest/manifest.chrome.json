@@ -6,14 +6,7 @@
   "author": "ViTec",
   "homepage_url": "https://github.com/Nedja995/vi-safety-extension",
 
-  "permissions": [
-    "storage",
-    "alarms",
-    "tabs",
-    "activeTab",
-    "declarativeNetRequest",
-    "scripting"
-  ],
+  "permissions": ["storage", "alarms", "tabs", "activeTab", "declarativeNetRequest", "scripting"],
   "host_permissions": ["<all_urls>"],
 
   "background": {

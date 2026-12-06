@@ -12,16 +12,16 @@ const api = typeof browser !== 'undefined' ? browser : chrome;
 // ─── DOM refs ─────────────────────────────────────────────────────────────────
 
 const $toggleEnabled = /** @type {HTMLInputElement} */ (document.getElementById('toggle-enabled'));
-const $statusDot     = document.getElementById('status-dot');
-const $statusText    = document.getElementById('status-text');
-const $siteHost      = document.getElementById('site-host');
-const $btnAllow      = document.getElementById('btn-allow');
-const $btnBlock      = document.getElementById('btn-block');
-const $statBlocked   = document.getElementById('stat-blocked');
+const $statusDot = document.getElementById('status-dot');
+const $statusText = document.getElementById('status-text');
+const $siteHost = document.getElementById('site-host');
+const $btnAllow = document.getElementById('btn-allow');
+const $btnBlock = document.getElementById('btn-block');
+const $statBlocked = document.getElementById('stat-blocked');
 const $statBlockedLabel = document.getElementById('stat-blocked-label');
-const $statAllowed   = document.getElementById('stat-allowed');
-const $btnOptions    = document.getElementById('btn-options');
-const $footerVer     = document.getElementById('footer-version');
+const $statAllowed = document.getElementById('stat-allowed');
+const $btnOptions = document.getElementById('btn-options');
+const $footerVer = document.getElementById('footer-version');
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
 
@@ -76,9 +76,9 @@ function renderState(state, stats) {
   const { enabled, host, isBlocked, isAllowed } = state;
 
   $toggleEnabled.checked = enabled;
-  $siteHost.textContent  = host || '—';
+  $siteHost.textContent = host || '—';
   $statBlocked.textContent = '0'; // replaced by renderPageBlockCount()
-  $statAllowed.textContent = (stats?.allowlist?.length ?? 0);
+  $statAllowed.textContent = stats?.allowlist?.length ?? 0;
 
   $statusDot.className = 'status-dot';
   if (!enabled) {
@@ -123,7 +123,8 @@ $btnAllow.addEventListener('click', async () => {
   if (!host || host === '—') return;
   const res = await sendMsg({ action: MSG.ALLOW_SITE, host });
   if (!res?.ok) {
-    $statusText.textContent = res?.error === 'Invalid host' ? 'Invalid site' : (res?.error ?? 'Not saved');
+    $statusText.textContent =
+      res?.error === 'Invalid host' ? 'Invalid site' : (res?.error ?? 'Not saved');
     return;
   }
   await refresh();
@@ -134,7 +135,8 @@ $btnBlock.addEventListener('click', async () => {
   if (!host || host === '—') return;
   const res = await sendMsg({ action: MSG.BLOCK_SITE, host });
   if (!res?.ok) {
-    $statusText.textContent = res?.error === 'Invalid host' ? 'Invalid site' : (res?.error ?? 'Not saved');
+    $statusText.textContent =
+      res?.error === 'Invalid host' ? 'Invalid site' : (res?.error ?? 'Not saved');
     return;
   }
   await refresh();
