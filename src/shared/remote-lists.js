@@ -11,9 +11,12 @@ const SIGN_ALGORITHM = { name: 'ECDSA', hash: 'SHA-256' };
 /** One DNS label: 1–63 letters / digits / hyphens, no hyphen at either end. */
 const LABEL_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const MAX_DOMAIN_LENGTH = 253;
+/** URL standard "ends in a number": a last label of digits or `0x<hex>` makes the host IPv4 (B-18). */
+const NUMERIC_LABEL_PATTERN = /^(?:\d+|0x[0-9a-f]*)$/;
 
 /**
- * A lowercase domain name `requestDomains` accepts: two or more labels, no IP literal.
+ * A lowercase domain name `requestDomains` accepts: two or more labels, no IP literal —
+ * also none the URL standard parses as IPv4 (`a.0x1f`), which Firefox rejects (B-18).
  * @param {unknown} domain
  * @returns {boolean}
  */
@@ -23,7 +26,7 @@ export function isValidDomain(domain) {
   return (
     labels.length >= 2 &&
     labels.every((label) => LABEL_PATTERN.test(label)) &&
-    !/^\d+$/.test(labels[labels.length - 1])
+    !NUMERIC_LABEL_PATTERN.test(labels[labels.length - 1])
   );
 }
 

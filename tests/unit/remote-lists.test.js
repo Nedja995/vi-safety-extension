@@ -39,8 +39,9 @@ const other = await keyPair();
 const LISTS = { malware: ['mal.example'], phishing: ['phish.example'] };
 
 describe('isValidDomain', () => {
-  test.each(['a.com', 'sub.a-b.example', 'xn--80ak6aa92e.com', 'x.pages.dev'])('accepts %s', (d) =>
-    expect(isValidDomain(d)).toBe(true)
+  test.each(['a.com', 'sub.a-b.example', 'xn--80ak6aa92e.com', 'x.pages.dev', 'a.0xyz'])(
+    'accepts %s',
+    (d) => expect(isValidDomain(d)).toBe(true)
   );
   test.each([
     'localhost',
@@ -57,6 +58,13 @@ describe('isValidDomain', () => {
     42,
     null,
   ])('rejects %p', (d) => expect(isValidDomain(d)).toBe(false));
+});
+
+// B-18: the URL standard reads a last label of digits or `0x<hex>` as IPv4 — Firefox rejects the whole rule update.
+describe('B-18: hosts that end in a number', () => {
+  test.each(['178.17.58.0x31', 'a.0x', 'a.0xff', 'a.0X1'])('B-18: rejects %s', (d) =>
+    expect(isValidDomain(d.toLowerCase())).toBe(false)
+  );
 });
 
 describe('verifyEnvelope', () => {

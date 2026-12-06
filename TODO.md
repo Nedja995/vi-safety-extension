@@ -83,4 +83,5 @@ Only unresolved bugs. Candidates found by code reading (2026-12-04); each is con
 
 | ID | Description | Module | Target | Guarding Test |
 | :--- | :--- | :--- | :--- | :--- |
+| B-18 | Remote lists accept a host whose last label is hex (`178.17.58.0x31`) — the URL standard reads it as IPv4, Firefox rejects the whole `updateDynamicRules` call, so no category rule applies (found by the user, Firefox, 2026-12-06) | `src/shared/remote-lists.js` (`isValidDomain`); `vi-safety-lists` `scripts/lib.mjs` | v0.5.1 — **fixed 2026-12-06** (uncommitted; both filters; 2 live entries dropped); Firefox re-check open | `remote-lists.test.js` `B-18` |
 | B-02 | `addToList` dedupes by suffix match → adding `sub.example.com` when `example.com` is listed is a silent no-op | `src/shared/rules.js` | **Known issue** — later version, not scheduled (user decision 2026-12-05). Harmless: the subdomain is already covered; only the "Saved ✓" message is misleading | — |
