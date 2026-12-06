@@ -7,7 +7,6 @@ node_modules/
 
 # ── OS ────────────────────────────────────────────────────────────────────────
 .DS_Store
-.DS_Store?
 ._*
 .Spotlight-V100
 .Trashes
@@ -16,7 +15,11 @@ Thumbs.db
 desktop.ini
 
 # ── Editor ────────────────────────────────────────────────────────────────────
-.vscode/extensions.json
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
 *.suo
 *.user
 *.swp

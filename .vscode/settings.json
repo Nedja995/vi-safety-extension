@@ -21,8 +21,8 @@
     "dist": false
   },
   // ── JS / ESLint ──────────────────────────────────────────────────────────────
-  "javascript.preferences.importModuleSpecifier": "relative",
-  "javascript.suggest.autoImports": true,
+  "js/ts.preferences.importModuleSpecifier": "relative",
+  "js/ts.suggest.autoImports": true,
   "eslint.validate": [
     "javascript"
   ],
@@ -39,18 +39,32 @@
   // ── Search ───────────────────────────────────────────────────────────────────
   "search.exclude": {
     "dist/**": true,
-    "node_modules/**": true
+    "node_modules/**": true,
+    "web-ext-artifacts/**": true
   },
   // ── Explorer ─────────────────────────────────────────────────────────────────
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.patterns": {
     "manifest.chrome.json": "manifest.firefox.json, manifest.edge.json, manifest.safari.json",
-    "package.json": "package-lock.json, .eslintrc*, .prettierrc*, webpack.config.js",
+    "package.json": "package-lock.json, eslint.config.js, .prettierrc*, .prettierignore, jest.config.js, webpack.config.js, web-ext-config.mjs",
     "*.js": "${capture}.test.js"
   },
   // ── Extension-specific ───────────────────────────────────────────────────────
   "[json]": {
     "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[markdown]": {
+    "files.trimTrailingWhitespace": false,
+    "editor.defaultFormatter": "yzhang.markdown-all-in-one",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.markdownlint": "explicit"
+    }
+  },
+  "[shellscript][dotenv][ignore][dockerfile]": {
+    "editor.defaultFormatter": "foxundermoon.shell-format"
   },
   "[css]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"

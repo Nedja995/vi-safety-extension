@@ -155,9 +155,7 @@
         "reveal": "always",
         "panel": "shared"
       },
-      "problemMatcher": [
-        "$eslint-stylish"
-      ]
+      "problemMatcher": []
     },
     // ── Clean ──────────────────────────────────────────────────────────────────
     {

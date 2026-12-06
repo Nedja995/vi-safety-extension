@@ -30,6 +30,16 @@
       "webRoot": "${workspaceFolder}/src"
     },
     {
+      "name": "Debug: Firefox Extension",
+      "type": "firefox",
+      "request": "launch",
+      "reAttach": true,
+      "addonPath": "${workspaceFolder}/dist/firefox",
+      "url": "about:debugging#/runtime/this-firefox",
+      "preLaunchTask": "Build: Firefox",
+      "webRoot": "${workspaceFolder}/src"
+    },
+    {
       "name": "Debug: Jest Tests",
       "type": "node",
       "request": "launch",

@@ -1,0 +1,18 @@
+{
+  "recommendations": [
+    "github.vscode-github-actions",
+    "gingerturtle.html-preview-pro",
+    "foxundermoon.shell-format",
+    "firefox-devtools.vscode-firefox-debug",
+    "fabiospampinato.vscode-diff",
+    "yzhang.markdown-all-in-one",
+    "davidanson.vscode-markdownlint",
+    "ms-edgedevtools.vscode-edge-devtools",
+    "nickdemayo.vscode-json-editor",
+    "christian-kohler.npm-intellisense",
+    "mariomatheu.syntax-project-pbxproj",
+    "editorconfig.editorconfig",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode"
+  ]
+}

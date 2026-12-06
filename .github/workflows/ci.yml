@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  # ── Lint + Test ─────────────────────────────────────────────────────────────
+  # ── Lint + Format + Test ────────────────────────────────────────────────────
   test:
     name: Lint & Test (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
@@ -30,6 +30,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
 
       - name: Test
         run: npm test -- --coverage

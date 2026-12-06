@@ -14,7 +14,7 @@ export default {
   // Module path aliases matching webpack.config.js
   moduleNameMapper: {
     '^@shared/(.*)$': '<rootDir>/src/shared/$1',
-    '^@utils/(.*)$':  '<rootDir>/src/utils/$1',
+    '^@utils/(.*)$': '<rootDir>/src/utils/$1',
   },
 
   // Coverage
