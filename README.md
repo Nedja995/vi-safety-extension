@@ -257,7 +257,9 @@ A test is only as good as its starting point: an old `dist/`, changed dependenci
 npm run clean && npm ci && npm run lint && npm run format:check && npm test && npm run build:all
 ```
 
-| Step | Why |
+This one line is the whole clean build — it runs the steps below in order and stops at the first failure. The table only explains them; nothing to run separately.
+
+| Part of the line | Why |
 | :--- | :--- |
 | `npm run clean` | deletes `dist/` — no files left from an older build |
 | `npm ci` | installs exactly `package-lock.json` (unlike `npm install`, it never changes the lock file) |

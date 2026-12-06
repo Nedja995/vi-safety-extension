@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - `README.md` → Testing: new *Clean testing* section — clean build line and browser checklist (user, 2026-12-06, after a test with another blocker in Edge).
 - `TODO.md`: new v0.5.3 *Threat-Only Block Page: Remove the User Blocklist* (user decision 2026-12-06, option A); Advanced Blocking → v0.5.4, Large Lists & Device Sync → v0.5.5.
 
+#### Verification
+
+- 2026-12-06 (VM, Node 22): `npm test` 9 suites, 275 passed; `npm run lint` 0 errors; `npm run format:check` clean; webpack build of all 4 targets; all 5 popup states rendered from the Chrome build (light + dark).
+- 2026-12-06 (user, Windows): clean build (`README.md` → *Clean testing*), popup checks 1–6 of `TODO.md` v0.5.2 passed on Chrome, Edge and Firefox. Safari open (v0.4.1).
+
 ### [0.5.1] - 2026-12-06 — Remote Rule Updates & Rule-List Protection
 
 #### Changed

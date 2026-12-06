@@ -12,7 +12,7 @@
 - **Branch:** `main` | **Last release:** `v0.5.1` (2026-12-06, `CHANGELOG.md` [0.5.1]); last commit `194b29f`
 - **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`, `0515ed7` · v0.3.2 `f7a6fca`, `06ba4d8`, `9ff2940` · v0.4.1 (in progress) / v0.4.2 `bb1106a`, `bb6a6d9`, `f7aea9a`, `975c9ab`, `2279a8f`, `ca646f2` · v0.4.3 `6ca379b`, `83fb409`, `74bd889`, `2f45b85`, `b468a7a`, `c0b871a`, `8282a6a` · v0.5.1 `75ebb91`, `2c333c1`, `aabc96c`, `cdcd8f0`, `6c4dd54`, `3456b06`, `194b29f`
 - **Active milestone:** `TODO.md` → `v0.5.2` Popup Redesign: Per-Site Protection Toggle (user design 2026-12-06). `v0.4.1` parked: only Safari left (user's Mac, today); v0.5.1 released 2026-12-06.
-- **Current focus:** v0.5.2 popup redesign implemented 2026-12-06 (uncommitted): master toggle ACTIVE / INACTIVE, site toggle PROTECTED / UNPROTECTED (`PROTECT_SITE`). Next: user manual popup checks (`TODO.md` v0.5.2 *Verify*), then Safari on the Mac (v0.4.1). Open bugs: B-02.
+- **Current focus:** v0.5.2 popup redesign — checks 1–6 passed on Chrome, Edge, Firefox (user 2026-12-06); only Safari open (check 7, with v0.4.1 on the user's Mac). Open bugs: B-02.
 - **Version numbers:** `package.json` `0.5.1` (= last release) is the single source, injected into every built manifest (AD-01).
 
 ---
@@ -32,7 +32,7 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **v0.5.2 verify** — user: manual popup checks 1–6 (`TODO.md` v0.5.2), check 7 with Safari. Then v0.5.3 (remove the user blocklist — plan first).
+1. **Safari (v0.4.1 + v0.5.2 check 7), user's Mac:** Safari 26 → Settings → Advanced → *Show features for web developers* → Developer → *Add Temporary Extension…* → `dist/safari` (no Xcode, no paid account needed for testing); older Safari: converter + Xcode *Sign to Run Locally*. Then close v0.5.2 (release `0.5.2`). Then v0.5.3 (remove the user blocklist — plan first).
 2. **v0.4.1 Safari (user's Mac, today):** `npm ci`, `npm run build:safari`, Xcode conversion, checks in `TODO.md` v0.4.1 + the v0.5.1 manual checklist (`CHANGELOG.md` [0.5.1] Verification). v0.5.4 / v0.5.5 not scheduled.
 
 ---

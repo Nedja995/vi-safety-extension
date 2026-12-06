@@ -54,13 +54,13 @@
 - [x] (2026-12-06) New message `PROTECT_SITE` (`src/shared/constants.js` `MSG`): takes the host off the allowlist only; both backgrounds (`service-worker.js`, `background.firefox.js`) answer after the rules are applied, like `ALLOW_SITE`.
 - [x] (2026-12-06) Tests: `service-worker.test.js`, `background.firefox.test.js` — `PROTECT_SITE` removes the host (and its `www.` form) from the allowlist, leaves the blocklist, invalid host → `{ ok: false }`.
 - [x] Block page unchanged: **Allow This Site** → popup shows UNPROTECTED → the site toggle returns it to normal.
-- [ ] Verify — automated done 2026-12-06 (275 tests, lint, format, 4 builds; all 5 popup states rendered in headless Chrome, light + dark). Manual (user, after `npm run build:all`, reload the extension):
-  - [ ] 1. Normal site → **ACTIVE** + **PROTECTED** (blue), counter > 0 on `adblock.turtlecute.org` (Chrome / Edge / Firefox)
-  - [ ] 2. Site toggle OFF → **UNPROTECTED** (red), page reload → counter 0, *Allowed* +1
-  - [ ] 3. Site toggle ON → **PROTECTED**, page reload → counter ~79 again (the old trap is gone)
-  - [ ] 4. Master toggle OFF → **INACTIVE** + **UNPROTECTED** (red), site toggle locked; ON again → back to ACTIVE
-  - [ ] 5. Block page → **Allow This Site** → popup shows **UNPROTECTED** → toggle ON → block page again
-  - [ ] 6. `chrome://extensions` / `about:` page → host `—`, grey locked toggle
+- [ ] Verify — checks 1–6 **passed on Chrome, Edge and Firefox** (user, 2026-12-06); check 7 (Safari) open. Automated done 2026-12-06 (275 tests, lint, format, 4 builds; all 5 popup states rendered in headless Chrome, light + dark). Manual (user, after `npm run build:all`, reload the extension):
+  - [x] 1. Normal site → **ACTIVE** + **PROTECTED** (blue), counter > 0 on `adblock.turtlecute.org` (Chrome / Edge / Firefox)
+  - [x] 2. Site toggle OFF → **UNPROTECTED** (red), page reload → counter 0, *Allowed* +1
+  - [x] 3. Site toggle ON → **PROTECTED**, page reload → counter ~79 again (the old trap is gone)
+  - [x] 4. Master toggle OFF → **INACTIVE** + **UNPROTECTED** (red), site toggle locked; ON again → back to ACTIVE
+  - [x] 5. Block page → **Allow This Site** → popup shows **UNPROTECTED** → toggle ON → block page again
+  - [x] 6. `chrome://extensions` / `about:` page → host `—`, grey locked toggle
   - [ ] 7. Safari (Mac): states 1–4 with the v0.4.1 build
 
 ---
