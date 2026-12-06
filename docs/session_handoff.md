@@ -9,10 +9,10 @@
 ## 1. Active Pointer
 
 - **Project:** `vi-safety-extension` | **Targets:** Chrome, Edge, Safari (MV3) · Firefox (MV2)
-- **Branch:** `main` | **Last release:** `v0.4.3` (2026-12-05, `CHANGELOG.md` [0.4.3], with [0.4.2]); last commit `75ebb91`
+- **Branch:** `main` | **Last release:** `v0.4.3` (2026-12-05, `CHANGELOG.md` [0.4.3], with [0.4.2]); last commit `aabc96c`
 - **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`, `0515ed7` · v0.3.2 `f7a6fca`, `06ba4d8`, `9ff2940` · v0.4.1 (in progress) / v0.4.2 `bb1106a`, `bb6a6d9`, `f7aea9a`, `975c9ab`, `2279a8f`, `ca646f2` · v0.4.3 `6ca379b`, `83fb409`, `74bd889`, `2f45b85`, `b468a7a`, `c0b871a`, `8282a6a`
 - **Active milestone:** `TODO.md` → `v0.5.1` Remote Rule Updates & Rule-List Protection (user 2026-12-05). `v0.4.1` parked: only Safari left, waits for the user's Mac; v0.4.2 and v0.4.3 released 2026-12-05.
-- **Current focus:** v0.5.1 — remote lists committed (`75ebb91`); B-18 (Firefox rejected the category update) fixed 2026-12-06, uncommitted here and in `vi-safety-lists`. Next: user re-checks Firefox, then the remaining manual checks. Open bugs: B-02.
+- **Current focus:** v0.5.1 — implemented and verified (automated + all 9 manual checks on Chrome and Firefox, user 2026-12-06); B-18 closed. Next: close v0.5.1 — release entry + version bump (user decides). Open bugs: B-02.
 - **Version numbers:** `package.json` `0.4.3` (= last release) is the single source, injected into every built manifest (AD-01).
 
 ---
@@ -31,14 +31,14 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **v0.5.1 verify** (`TODO.md` v0.5.1 *Verify*): user — `npm run build:all` on Windows, manual checks on Chrome and Firefox (list arrives after install, phishing / malware page → block page with category, F5 stays, category OFF / allowlist → loads, offline start keeps the list). Firefox with ~305k `requestDomains` is unverified. Then close v0.5.1 (CHANGELOG release entry, version bump — user decides).
+1. **Close v0.5.1** — user decides the version (`package.json` `0.4.3` → `0.5.1` suggested): `CHANGELOG.md` `[Unreleased] — v0.5.1` → `[0.5.1] - <date>`, `npm version` / `package.json` + `package-lock.json`, `TODO.md` v0.5.1 section removed, handoff updated. Then the next sub-version (v0.5.2 / v0.5.3 not scheduled — user picks).
 2. **v0.4.1 Safari (when the user's Mac is ready):** `npm ci`, `npm run build:safari`, Xcode conversion, checks in `TODO.md` v0.4.1. v0.5.2 / v0.5.3 not scheduled.
 
 ---
 
 ## 4. Blockers, Open User Decisions & Do-Not-Raise
 
-- **Waiting on the user:** commit of the v0.5.1 code; Windows build + manual checks (v0.5.1); confirm the `lists.json` data licence (all rights reserved, assumption); Tempest Solutions' reply about their licence (asked by the user); Mac for Safari (v0.4.1).
+- **Waiting on the user:** the v0.5.1 release (version); confirm the `lists.json` data licence (all rights reserved, assumption); Tempest Solutions' reply about their licence; Mac for Safari (v0.4.1).
 - **Open decisions (not scheduled before v0.5.x):** free / paid tiers — `TODO.md` v0.6.0 `[DECISION]` (tentative); lists outgrowing `storage.sync` — `TODO.md` v0.5.3 `[DECISION]`.
 - **Known gaps** (documented or intended, not implemented — never "verify" these): AD-04, AD-05, AD-14 Status lines; `TODO.md` v0.3.1, v0.4.3, v0.5.3 *Large Lists & Device Sync*.
 - **Do-not-raise (user decisions):**
@@ -51,7 +51,7 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files (B-18, 2026-12-06):** `src/shared/remote-lists.js`, `tests/unit/remote-lists.test.js`, `TODO.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/session_handoff.md` — commit: `git add src/shared/remote-lists.js tests/unit/remote-lists.test.js docs TODO.md CHANGELOG.md && git commit -m "v0.5.1: fix B-18 - reject hosts ending in a number (Firefox)" -m "<trailer>" && git push` (leaves the user's own `src/rules/*.json` update out — add `src/rules` if intended). `vi-safety-lists`: `scripts/lib.mjs`, `test/lib.test.mjs`. Also left: `dist/e2e-chrome.tar.gz` (delete).
+- **Uncommitted touched files (2026-12-06):** `docs/architecture.md` (AD-11 / AD-12 numbers, AD-14 verified), `TODO.md` (v0.5.1 checklist ticked, B-18 removed), `CHANGELOG.md` (list update, verification, B-18 closed), `docs/session_handoff.md`. Commit: `git add -A && git commit -m "docs: v0.5.1 verified, B-18 closed; AD-11 / AD-12 numbers after the filter-list update" -m "<trailer>" && git push`. Also left: `dist/e2e-chrome.tar.gz` (delete).
 - **Verified (2026-12-06, remote lists):** see §2 and AD-14 Status. `prettier --check` failures in `service-worker.js`, the manifests, `options.js`, `popup.js`, `rules.js`, `block_rules.json` are pre-existing (`format:check` is not a gate); the new / changed code is formatted.
 - **Failed / not possible here:** `npm run build:all` in the VM (`dist/` cannot be deleted → webpack `clean` EPERM; build to `/tmp` with `--output-path` instead; user builds on Windows); several builds in one VM call can exceed the 180 s limit — one or two targets per call; a transient `globby` resolve error in one edge build (passed on retry); Firefox / Safari checks are manual (user); `gh` has no access to the repo (read the public GitHub API with WebFetch instead); `easylist.to` unreachable (lists come from `raw.githubusercontent.com`); `@eyeo/abp2dnr` needs a native build (pure-JS `createConverter` used, AD-11).
-- **Exact next edit or command:** user — commit + push both repos (commands in chat), wait for the green *Publish lists* run, `npm run build:all`, reload the Firefox add-on, check the console has no *Category sync failed*, then the manual checks in `TODO.md` v0.5.1 *Verify*. Safari (v0.4.1) when the Mac is ready: `npm ci`, `npm run build:safari`, `xcrun safari-web-extension-converter dist/safari` (choose the bundle ID; replace the `README.md` placeholder `com.yourorg.vi-safety`), then the checks in `TODO.md` v0.4.1.
+- **Exact next edit or command:** user — commit (command above) and choose the v0.5.1 release version. Safari (v0.4.1) when the Mac is ready: `npm ci`, `npm run build:safari`, `xcrun safari-web-extension-converter dist/safari` (choose the bundle ID; replace the `README.md` placeholder `com.yourorg.vi-safety`), then the checks in `TODO.md` v0.4.1.
