@@ -11,34 +11,32 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <!-- Header -->
+    <!-- Header: title + master toggle (ACTIVE / INACTIVE) -->
     <header class="header">
       <div class="header-logo">
-        <img src="../assets/icons/icon-32.png" alt="VI Safety" width="20" height="20" />
+        <img src="../assets/icons/icon-32.png" alt="" width="24" height="24" />
         <span class="header-title">VI Safety</span>
       </div>
-      <label class="toggle" aria-label="Enable VI Safety">
-        <input type="checkbox" id="toggle-enabled" />
-        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      <label class="switch-row" aria-label="Enable VI Safety">
+        <span class="state-label" id="master-label">…</span>
+        <span class="toggle">
+          <input type="checkbox" id="toggle-enabled" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </span>
       </label>
     </header>
 
-    <!-- Status Bar -->
-    <div class="status-bar" id="status-bar" role="status" aria-live="polite">
-      <span class="status-dot" id="status-dot"></span>
-      <span class="status-text" id="status-text">Checking…</span>
-    </div>
-
-    <!-- Current Site Card -->
-    <section class="site-card" aria-label="Current site">
-      <div class="site-info">
-        <span class="site-label">Current site</span>
-        <span class="site-host" id="site-host">—</span>
-      </div>
-      <div class="site-actions">
-        <button class="chip" id="btn-allow" title="Allow this site">✓ Allow</button>
-        <button class="chip chip-danger" id="btn-block" title="Block this site">✕ Block</button>
-      </div>
+    <!-- Current site: LOCATION <host> PROTECTED / UNPROTECTED + site toggle -->
+    <section class="site-row" aria-label="Current site">
+      <span class="site-label">Location</span>
+      <span class="site-host" id="site-host">—</span>
+      <label class="switch-row" aria-label="Protection on this site">
+        <span class="state-label" id="site-label" role="status" aria-live="polite"></span>
+        <span class="toggle">
+          <input type="checkbox" id="toggle-site" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </span>
+      </label>
     </section>
 
     <!-- Stats -->

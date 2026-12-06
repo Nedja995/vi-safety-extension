@@ -12,11 +12,10 @@ const api = typeof browser !== 'undefined' ? browser : chrome;
 // ─── DOM refs ─────────────────────────────────────────────────────────────────
 
 const $toggleEnabled = /** @type {HTMLInputElement} */ (document.getElementById('toggle-enabled'));
-const $statusDot = document.getElementById('status-dot');
-const $statusText = document.getElementById('status-text');
+const $masterLabel = document.getElementById('master-label');
+const $toggleSite = /** @type {HTMLInputElement} */ (document.getElementById('toggle-site'));
+const $siteLabel = document.getElementById('site-label');
 const $siteHost = document.getElementById('site-host');
-const $btnAllow = document.getElementById('btn-allow');
-const $btnBlock = document.getElementById('btn-block');
 const $statBlocked = document.getElementById('stat-blocked');
 const $statBlockedLabel = document.getElementById('stat-blocked-label');
 const $statAllowed = document.getElementById('stat-allowed');
@@ -72,38 +71,66 @@ async function renderPageBlockCount(state) {
 
 // ─── Render ───────────────────────────────────────────────────────────────────
 
+/**
+ * Colour a switch row: `on` blue, `off` red, `blocked` red label with the toggle ON,
+ * `neutral` grey (no web page, background unavailable).
+ * @param {HTMLInputElement} input - the row's checkbox
+ * @param {'on' | 'off' | 'blocked' | 'neutral'} tone
+ */
+function setTone(input, tone) {
+  const row = input.closest('.switch-row');
+  row.classList.remove('is-on', 'is-off', 'is-blocked', 'is-neutral');
+  row.classList.add(`is-${tone}`);
+}
+
+/** Current host, `''` when the tab is not a web page. */
+let currentHost = '';
+
 function renderState(state, stats) {
   const { enabled, host, isBlocked, isAllowed } = state;
+  currentHost = host || '';
 
   $toggleEnabled.checked = enabled;
-  $siteHost.textContent = host || '—';
+  $masterLabel.textContent = enabled ? 'Active' : 'Inactive';
+  setTone($toggleEnabled, enabled ? 'on' : 'off');
+
+  $siteHost.textContent = currentHost || '—';
+  $siteHost.title = currentHost; // full name when the row cuts it
   $statBlocked.textContent = '0'; // replaced by renderPageBlockCount()
   $statAllowed.textContent = stats?.allowlist?.length ?? 0;
 
-  $statusDot.className = 'status-dot';
-  if (!enabled) {
-    $statusDot.classList.add('disabled');
-    $statusText.textContent = 'Disabled';
-  } else if (isBlocked) {
-    $statusDot.classList.add('blocked');
-    $statusText.textContent = 'Site Blocked';
+  // Site toggle: ON = normal protection, OFF = on the allowlist (nothing blocked there).
+  $toggleSite.disabled = !currentHost || !enabled;
+  if (!currentHost) {
+    $toggleSite.checked = false;
+    $siteLabel.textContent = '';
+    setTone($toggleSite, 'neutral');
+  } else if (!enabled || isAllowed) {
+    $toggleSite.checked = false;
+    $siteLabel.textContent = 'Unprotected';
+    setTone($toggleSite, 'off');
   } else {
-    $statusDot.classList.add('active');
-    $statusText.textContent = isAllowed ? 'Allowed (manual)' : 'Protected';
+    $toggleSite.checked = true;
+    $siteLabel.textContent = isBlocked ? 'Blocked' : 'Protected';
+    setTone($toggleSite, isBlocked ? 'blocked' : 'on');
   }
-
-  $btnAllow.disabled = !host || isAllowed;
-  $btnBlock.disabled = !host || isBlocked;
 }
 
 /** Fail-open view when the background cannot answer (AD-06). */
 function renderUnavailable(error) {
-  $statusDot.className = 'status-dot disabled';
-  $statusText.textContent = 'Unavailable';
-  $statusText.title = error ?? '';
+  $masterLabel.textContent = 'Unavailable';
+  $masterLabel.title = error ?? '';
   $toggleEnabled.disabled = true;
-  $btnAllow.disabled = true;
-  $btnBlock.disabled = true;
+  $toggleSite.disabled = true;
+  setTone($toggleEnabled, 'neutral');
+  setTone($toggleSite, 'neutral');
+}
+
+/** Show a failed action in the site row and undo the toggle. */
+function showError(input, error) {
+  input.checked = !input.checked;
+  $siteLabel.textContent = error === 'Invalid host' ? 'Invalid site' : (error ?? 'Not saved');
+  setTone($toggleSite, 'off');
 }
 
 // ─── Events ───────────────────────────────────────────────────────────────────
@@ -111,32 +138,19 @@ function renderUnavailable(error) {
 $toggleEnabled.addEventListener('change', async () => {
   const res = await sendMsg({ action: MSG.SET_ENABLED, value: $toggleEnabled.checked });
   if (!res?.ok) {
-    $toggleEnabled.checked = !$toggleEnabled.checked;
-    $statusText.textContent = res?.error ?? 'Not saved';
+    showError($toggleEnabled, res?.error);
     return;
   }
   await refresh();
 });
 
-$btnAllow.addEventListener('click', async () => {
-  const host = $siteHost.textContent;
-  if (!host || host === '—') return;
-  const res = await sendMsg({ action: MSG.ALLOW_SITE, host });
+$toggleSite.addEventListener('change', async () => {
+  if (!currentHost) return;
+  // OFF → allowlist (ALLOW_SITE); ON → off the allowlist again (PROTECT_SITE).
+  const action = $toggleSite.checked ? MSG.PROTECT_SITE : MSG.ALLOW_SITE;
+  const res = await sendMsg({ action, host: currentHost });
   if (!res?.ok) {
-    $statusText.textContent =
-      res?.error === 'Invalid host' ? 'Invalid site' : (res?.error ?? 'Not saved');
-    return;
-  }
-  await refresh();
-});
-
-$btnBlock.addEventListener('click', async () => {
-  const host = $siteHost.textContent;
-  if (!host || host === '—') return;
-  const res = await sendMsg({ action: MSG.BLOCK_SITE, host });
-  if (!res?.ok) {
-    $statusText.textContent =
-      res?.error === 'Invalid host' ? 'Invalid site' : (res?.error ?? 'Not saved');
+    showError($toggleSite, res?.error);
     return;
   }
   await refresh();

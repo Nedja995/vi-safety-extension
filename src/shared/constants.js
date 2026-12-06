@@ -96,6 +96,8 @@ export const MSG = {
   GET_STATE: 'GET_STATE',
   SET_ENABLED: 'SET_ENABLED',
   ALLOW_SITE: 'ALLOW_SITE',
+  /** Take a site off the allowlist only — the popup's site toggle ON (v0.5.2). */
+  PROTECT_SITE: 'PROTECT_SITE',
   BLOCK_SITE: 'BLOCK_SITE',
   UPDATE_CATEGORIES: 'UPDATE_CATEGORIES',
   SITE_BLOCKED: 'SITE_BLOCKED',

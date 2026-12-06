@@ -16,7 +16,14 @@ import {
   REMOTE_LIST_CATEGORIES,
 } from '../shared/constants.js';
 import { storageSet, getSettings, localGet, localSet } from '../shared/storage.js';
-import { normaliseHost, isInList, blockHost, allowHost, tabHost } from '../shared/rules.js';
+import {
+  normaliseHost,
+  isInList,
+  blockHost,
+  allowHost,
+  removeFromList,
+  tabHost,
+} from '../shared/rules.js';
 import {
   buildUserRules,
   buildCategoryRules,
@@ -281,6 +288,17 @@ async function handleMessage(msg, sender) {
         [STORAGE_KEYS.BLOCKLIST]: blocklist,
       });
       // Answer after the rules match the lists: the block page navigates right away.
+      await applyRules();
+      return { ok: true };
+    }
+
+    case MSG.PROTECT_SITE: {
+      const host = normaliseHost(msg.host);
+      if (!host) return { ok: false, error: 'Invalid host' };
+      await storageSet({
+        [STORAGE_KEYS.ALLOWLIST]: removeFromList(host, settings[STORAGE_KEYS.ALLOWLIST]),
+      });
+      // Answer after the rules match the lists, like ALLOW_SITE.
       await applyRules();
       return { ok: true };
     }

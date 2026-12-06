@@ -247,6 +247,36 @@ Coverage targets:
 - `shared/rules.js` — full coverage via `rules.test.js`
 - `shared/storage.js` — mocked `chrome.storage` via `storage.test.js`
 
+### Clean testing
+
+A test is only as good as its starting point: an old `dist/`, changed dependencies, another ad blocker or an old allowlist entry can make a working build look broken. Before a manual test round:
+
+**1. Clean build** (`cmd.exe`, from the repository root):
+
+```bat
+npm run clean && npm ci && npm run lint && npm run format:check && npm test && npm run build:all
+```
+
+| Step | Why |
+| :--- | :--- |
+| `npm run clean` | deletes `dist/` — no files left from an older build |
+| `npm ci` | installs exactly `package-lock.json` (unlike `npm install`, it never changes the lock file) |
+| `lint`, `format:check`, `npm test` | the same gates as CI — stop here if one fails |
+| `npm run build:all` | builds `dist/{chrome,edge,firefox,safari}` |
+
+Optional, only when needed — then run the build line again:
+
+- `npm run icons` — after changing `src/assets/icons/icon.svg`
+- `npm run rules:update` — newer EasyList / EasyPrivacy; changes committed files in `src/rules/` — commit them separately (AD-11)
+
+**2. Clean browser** — checklist:
+
+- [ ] Use a separate, empty browser profile (or disable every other blocker: uBlock Origin, AdGuard, …) — two blockers share the work, so VI Safety's counter shows less
+- [ ] Edge: *Settings → Privacy → Tracking prevention* on **Basic** for the test (*Strict* blocks trackers before any extension sees them)
+- [ ] Remove the old VI Safety and load the new build (`dist/<target>`), or press **Reload** on its extension card
+- [ ] VI Safety *Settings*: no leftover test sites in the allowlist / blocklist (an allowlisted site blocks nothing, not even ads)
+- [ ] Baseline: open `https://adblock.turtlecute.org/` and compare *Blocked on this page* with the previous run — a large drop means a problem in the environment or the build
+
 ---
 
 ## Loading in Browsers

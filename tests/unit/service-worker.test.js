@@ -436,3 +436,31 @@ describe('AD-14: remote lists', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 });
+
+// v0.5.2: the popup's site toggle ON takes the site off the allowlist only.
+describe('PROTECT_SITE', () => {
+  test('removes the host (and its www. form) from the allowlist and re-syncs the rules', async () => {
+    mockStore[STORAGE_KEYS.ALLOWLIST] = ['www.a.com', 'other.com'];
+    mockStore[STORAGE_KEYS.BLOCKLIST] = ['b.com'];
+    expect(await send({ action: MSG.PROTECT_SITE, host: 'a.com' })).toEqual({ ok: true });
+    expect(mockStore[STORAGE_KEYS.ALLOWLIST]).toEqual(['other.com']);
+    expect(mockStore[STORAGE_KEYS.BLOCKLIST]).toEqual(['b.com']);
+    expect(
+      dynamicRules.find((r) => r.id === USER_RULE_IDS.ALLOWLIST).condition.requestDomains
+    ).toEqual(['other.com']);
+  });
+
+  test('Allow then Protect returns the site to normal protection', async () => {
+    await send({ action: MSG.ALLOW_SITE, host: 'a.com' });
+    await send({ action: MSG.PROTECT_SITE, host: 'a.com' });
+    expect(mockStore[STORAGE_KEYS.ALLOWLIST]).toEqual([]);
+    expect(dynamicRules.filter((r) => r.id === USER_RULE_IDS.ALLOWLIST)).toEqual([]);
+  });
+
+  test('an invalid host is refused', async () => {
+    expect(await send({ action: MSG.PROTECT_SITE, host: 'http://' })).toEqual({
+      ok: false,
+      error: 'Invalid host',
+    });
+  });
+});

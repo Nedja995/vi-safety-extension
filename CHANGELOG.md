@@ -11,11 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## v0.5.0 — Rule Updates, Advanced Blocking & Device Sync 🔄 In Progress
 
-### [Unreleased] — v0.5.1 Remote Rule Updates & Rule-List Protection
+### [Unreleased] — v0.5.2 Popup Redesign: Per-Site Protection Toggle
+
+#### Changed
+
+- Popup (user design 2026-12-06): header **ACTIVE / INACTIVE** + master toggle; site row `LOCATION <host> PROTECTED / UNPROTECTED / BLOCKED` + site toggle (OFF → `ALLOW_SITE`, ON → new `PROTECT_SITE`); blue ON (`#2563EB` / `#60A5FA`), red OFF (`#DC2626` / `#F87171`); status bar and Allow / Block chips removed — no Block button (user: blocking whole sites stays in Options). Fixes the finding that **Allow** after **Block** could only be undone in Options. Files: `src/popup/popup.{html,css,js}`.
+- New message `PROTECT_SITE` (`src/shared/constants.js`), handled in `service-worker.js` and `background.firefox.js`: host off the allowlist only, answers after the rules are applied (AD-05).
+- Tests: `PROTECT_SITE` in `service-worker.test.js` (3) and `background.firefox.test.js` (2).
+- `README.md` → Testing: new *Clean testing* section — clean build line and browser checklist (user, 2026-12-06, after a test with another blocker in Edge).
+- `TODO.md`: new v0.5.3 *Threat-Only Block Page: Remove the User Blocklist* (user decision 2026-12-06, option A); Advanced Blocking → v0.5.4, Large Lists & Device Sync → v0.5.5.
+
+### [0.5.1] - 2026-12-06 — Remote Rule Updates & Rule-List Protection
 
 #### Changed
 
 - `[DECISION]` rule-list protection closed (user, option A, 2026-12-05): new AD-14 in `docs/architecture.md` (Not implemented), AD-14 row in the `AGENTS.md` ADR index; `TODO.md` v0.5.1 gained the remote list delivery `[DECISION]`.
+- Release: `package.json` / `package-lock.json` `version` `0.4.3` → `0.5.1`; `TODO.md` v0.5.1 section removed, next sub-versions renumbered (v0.5.2 Popup Redesign, v0.5.3 Advanced Blocking, v0.5.4 Large Lists & Device Sync).
 - Remote lists implemented (AD-14, 2026-12-06): new `src/shared/remote-lists.js`; `src/shared/dynamic-rules.js` `buildCategoryRules` (rules 10–13, blocklist rule builder shared); `src/shared/storage.js` `localGet` / `localSet`; `src/shared/constants.js` list URL, public key, alarm, `LOCAL_KEYS`, `REMOTE_LIST_CATEGORIES`, `BLOCK_PAGE_CATEGORY_PARAM`; `service-worker.js` / `background.firefox.js` alarm + startup check + serialized category sync; `alarms` permission in all 4 manifests (AD-13). Malware and Phishing toggles now block.
 - Tooling (user, 2026-12-06, `6c4dd54`): CI step *Check formatting* (`npm run format:check`); `lint` / `format` / `format:check` also cover `tests/` (`format:check` also `scripts/`); VS Code recommended extensions, Firefox debug configuration, settings; POSIX-safe CR check in `.githooks/pre-commit`. Follow-up: `npm run format` on 17 files that failed the new check — formatting only; `AGENTS.md` lists the format command and adds it to the Definition of Done.
 - EasyList / EasyPrivacy rulesets updated (user, 2026-12-06, `aabc96c`): 3,775 + 9,354 rules, 13,131 static rules; 13,635 generic cosmetic selectors (AD-11, AD-12 Status).
