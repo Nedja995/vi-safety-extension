@@ -45,7 +45,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
     console.info('[VI Safety] Installed — defaults written.');
   }
   if (reason === 'update') {
-    // storageSet triggers storage.onChanged, which runs applyRules() and applyCategoryRules().
+    // Migrate: merge new defaults without clobbering user data
     const settings = await getSettings();
     await storageSet(settings);
     await applyRules();
@@ -90,24 +90,15 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
 });
 
-/** User rule syncs run sequentially so overlapping storage and message triggers never collide in Safari. */
-let userRuleSync = Promise.resolve();
-
 /**
  * Apply the stored settings to the network rules (AD-05): the master toggle
  * switches the static ruleset (B-08) and the user-list dynamic rules. Chrome
  * resets the enabled static rulesets to the manifest on extension update.
- * Serialized via `userRuleSync` so Safari never executes concurrent
- * `updateDynamicRules` calls for the same fixed rule IDs.
+ * Removing the fixed rule ids (instead of reading the current rules) keeps each
+ * update atomic, so overlapping syncs cannot add the same id twice.
  * @returns {Promise<void>}
  */
-function applyRules() {
-  userRuleSync = userRuleSync.catch(() => {}).then(syncUserRules);
-  return userRuleSync;
-}
-
-/** One user-rule sync — see `applyRules`. */
-async function syncUserRules() {
+async function applyRules() {
   const settings = await getSettings();
   const enabled = settings[STORAGE_KEYS.ENABLED];
   await chrome.declarativeNetRequest.updateEnabledRulesets(

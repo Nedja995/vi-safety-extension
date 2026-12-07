@@ -5,21 +5,12 @@
   "default_locale": "en",
   "author": "ViTec",
   "homepage_url": "https://github.com/Nedja995/vi-safety-extension",
-
-  "permissions": [
-    "storage",
-    "alarms",
-    "tabs",
-    "declarativeNetRequestWithHostAccess",
-    "webRequest",
-    "<all_urls>"
+  "permissions": ["storage","alarms","tabs","declarativeNetRequestWithHostAccess","webRequest","<all_urls>"
   ],
-
   "background": {
     "scripts": ["shared/browser-polyfill.js", "background/background.firefox.js"],
     "persistent": true
   },
-
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
@@ -28,7 +19,6 @@
       "run_at": "document_start"
     }
   ],
-
   "browser_action": {
     "default_popup": "popup/popup.html",
     "default_icon": {
@@ -39,18 +29,15 @@
     },
     "default_title": "__MSG_popupTitle__"
   },
-
   "options_ui": {
     "page": "options/options.html",
     "open_in_tab": true
   },
-
   "icons": {
     "16": "assets/icons/icon-16.png",
     "48": "assets/icons/icon-48.png",
     "128": "assets/icons/icon-128.png"
   },
-
   "browser_specific_settings": {
     "gecko": {
       "id": "vi-safety@vitec",
@@ -60,14 +47,24 @@
       }
     }
   },
-
   "declarative_net_request": {
     "rule_resources": [
-      { "id": "block_rules", "enabled": true, "path": "rules/block_rules.json" },
-      { "id": "easylist", "enabled": true, "path": "rules/easylist.json" },
-      { "id": "easyprivacy", "enabled": true, "path": "rules/easyprivacy.json" }
+      {
+        "id": "block_rules",
+        "enabled": true,
+        "path": "rules/block_rules.json"
+      },
+      {
+        "id": "easylist",
+        "enabled": true,
+        "path": "rules/easylist.json"
+      },
+      {
+        "id": "easyprivacy",
+        "enabled": true,
+        "path": "rules/easyprivacy.json"
+      }
     ]
   },
-
   "web_accessible_resources": ["assets/*", "blockpage/blockpage.html", "rules/redirect/*"]
 }
