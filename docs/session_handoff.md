@@ -9,22 +9,22 @@
 ## 1. Active Pointer
 
 - **Project:** `vi-safety-extension` | **Targets:** Chrome, Edge, Safari (MV3) · Firefox (MV2)
-- **Branch:** `main` | **Last release:** `v0.5.1` (2026-12-06, `CHANGELOG.md` [0.5.1]); last commit `194b29f`
+- **Branch:** `main` | **Last release:** `v0.5.1` (2026-12-06, `CHANGELOG.md` [0.5.1]); last commit `2b87320` (B-19 fix)
 - **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`, `0515ed7` · v0.3.2 `f7a6fca`, `06ba4d8`, `9ff2940` · v0.4.1 (in progress) / v0.4.2 `bb1106a`, `bb6a6d9`, `f7aea9a`, `975c9ab`, `2279a8f`, `ca646f2` · v0.4.3 `6ca379b`, `83fb409`, `74bd889`, `2f45b85`, `b468a7a`, `c0b871a`, `8282a6a` · v0.5.1 `75ebb91`, `2c333c1`, `aabc96c`, `cdcd8f0`, `6c4dd54`, `3456b06`, `194b29f`
 - **Active milestone:** `TODO.md` → `v0.5.2` Popup Redesign: Per-Site Protection Toggle (user design 2026-12-06). `v0.4.1` parked: only Safari left (user's Mac, today); v0.5.1 released 2026-12-06.
-- **Current focus:** v0.5.2 popup redesign — checks 1–6 passed on Chrome, Edge, Firefox (user 2026-12-06); only Safari open (check 7, with v0.4.1 on the user's Mac). Open bugs: B-02.
+- **Current focus:** Safari on the user's Mac (v0.4.1 + v0.5.2 check 7) — extension runs as a temporary extension in Safari 26; B-19 fixed (`2b87320`); open Safari bugs B-20, B-21 (`TODO.md` Open Bugs Register), more in the user's list `docs/bugs_macos/macos_bugs.md`. Also open: B-02.
 - **Version numbers:** `package.json` `0.5.1` (= last release) is the single source, injected into every built manifest (AD-01).
 
 ---
 
-## 2. Last Measured Verification Baseline (2026-12-06, Node 22)
+## 2. Last Measured Verification Baseline (2026-12-07, Node 22)
 
 | Check | Command (`cmd.exe`) | Measured result |
 | :--- | :--- | :--- |
-| Tests | `npm test` | 9 suites, **275 passed**, no `test.failing` left (coverage 98.89 % lines) |
+| Tests | `npm test` | 9 suites, **276 passed**, no `test.failing` left (VM, 2026-12-07; coverage last measured 2026-12-06: 98.89 % lines) |
 | Coverage | `npm run test:coverage` | threshold met: 98.88 % lines, 97.56 % branches, 100 % functions |
-| Lint | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) — now also `tests/` |
-| Format | `npm run format:check` | clean (2026-12-06, after `npm run format` on 17 files) — CI gate since `6c4dd54` |
+| Lint | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) (2026-12-07) |
+| Format | `npm run format:check` | clean (2026-12-07) — CI gate since `6c4dd54`; `.githooks/pre-commit` checks staged files (CRLF, ESLint, Prettier) |
 | Build | `npm run build:all` | VM: webpack build of all 4 targets to `/tmp` (2026-12-06); `web-ext lint` 0 errors. User Windows build pending |
 | End-to-end | headless Chrome 158 (VM) | AD-14 flow against the live list — AD-14 Status |
 
@@ -32,8 +32,8 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **Safari (v0.4.1 + v0.5.2 check 7), user's Mac:** Safari 26 → Settings → Advanced → *Show features for web developers* → Developer → *Add Temporary Extension…* → `dist/safari` (no Xcode, no paid account needed for testing); older Safari: converter + Xcode *Sign to Run Locally*. Then close v0.5.2 (release `0.5.2`). Then v0.5.3 (remove the user blocklist — plan first).
-2. **v0.4.1 Safari (user's Mac, today):** `npm ci`, `npm run build:safari`, Xcode conversion, checks in `TODO.md` v0.4.1 + the v0.5.1 manual checklist (`CHANGELOG.md` [0.5.1] Verification). v0.5.4 / v0.5.5 not scheduled.
+1. **Safari bugs first (v0.4.1, user 2026-12-07), one at a time:** remote lists on Safari (diagnostics pending), B-20 (popup page count, `activeTab`), B-21 (popup colours) → register / plan each in `TODO.md` first. Then v0.5.2 check 7 → release `0.5.2`.
+2. **Then:** `[DECISION]` B-19 Firefox parity (`TODO.md` v0.4.1); v0.5.3 (plan first).
 
 ---
 
@@ -52,8 +52,8 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files:** none — everything is in `e258af0` (release 0.5.1, v0.5.2 popup, v0.5.3 / QA planned, `README.md` *Clean testing*); `vi-safety-lists` committed up to `ecce35f`.
-- **Verified (2026-12-06):** automated — §2 (275 tests, lint, format, 4 builds; v0.5.1 end-to-end in headless Chrome 158, AD-14 Status). Manual (user, Windows) — v0.5.1 9 checks on Chrome + Firefox; v0.5.2 popup checks 1–6 on Chrome, Edge, Firefox after a clean build. Not yet: anything on macOS / Safari.
+- **Uncommitted touched files:** docs sync for B-19 — `CHANGELOG.md`, `TODO.md`, `docs/architecture.md`, `docs/session_handoff.md`, `AGENTS.md`; untracked screenshots in `docs/bugs_macos/` (user's).
+- **Verified (2026-12-07):** automated (VM) — 276 tests, lint 0 errors, `format:check` clean; the B-19 regression test fails on the pre-fix `service-worker.js` (2 calls in flight) and passes on `2b87320`. Manual (user) — Safari 26: rules apply, badge 79 on `adblock.turtlecute.org`; Edge re-check after B-19 passed. Not yet: v0.5.2 popup checks on Safari, block page / remote lists on Safari, Chrome / Firefox on macOS.
 - **Failed / not possible here:** `npm run build:all` in the VM (`dist/` cannot be deleted → webpack `clean` EPERM; build to `/tmp` with `--output-path` instead); several builds in one VM call can exceed 180 s — one or two targets per call; the VM shell has no CA bundle (HTTPS fetches run in the cloud container); `gh` has no access to the repo (public GitHub API via WebFetch); `easylist.to` unreachable (lists from `raw.githubusercontent.com`); `@eyeo/abp2dnr` needs a native build (pure-JS `createConverter`, AD-11). Manual Edge result was low (28 vs 79) only because another blocker (uBlock) was installed — `README.md` *Clean testing*.
-- **Next session = macOS (user's Mac):** commands there are **zsh**, not `cmd.exe` (AGENTS.md §1 says cmd — use zsh equivalents); the repo path on the Mac differs from `D:\…` (Claude Project instructions) — grant the Mac folder at session start. Goal: build and test the Safari extension (v0.4.1 + v0.5.2 check 7), then re-run the checks in Chrome / Edge / Firefox on macOS.
-- **Exact next edit or command (Mac):** `git pull && npm run clean && npm ci && npm run lint && npm run format:check && npm test && npm run build:all` → Safari 26: Settings → Advanced → *Show features for web developers* → Developer → *Add Temporary Extension…* → `dist/safari` (no Xcode, no paid account; older Safari: `xcrun safari-web-extension-converter dist/safari` + Xcode *Sign to Run Locally*, then Settings → Developer → *Allow unsigned extensions*) → checks: `TODO.md` v0.4.1 (Safari API / `initiatorDomains` risks listed there), v0.5.2 popup checks 1–4, remote lists (`http://phishing-test.vi-safety.example/` → block page with `category=phishing`, F5 stays), `https://adblock.turtlecute.org/` counter. Then the same popup + remote-list checks in Chrome, Edge, Firefox on macOS. Results → close v0.5.2 (release `0.5.2`).
+- **macOS sessions:** commands are **zsh**, not `cmd.exe` (AGENTS.md §1); repo `/Users/macbook_air/__PROJECTS/proj_vi_safety/vi-safety-extension`. Safari: Settings → Developer → *Add Temporary Extension…* → `dist/safari`; after a rebuild press *Reload*. `xcrun safari-web-extension-converter` warns about `type` / `open_in_tab` (ignored by Safari, harmless — the worker bundle has no `import` / `export`).
+- **Exact next edit or command:** the user's Safari diagnostics (remote lists: storage + dynamic rules; macOS Appearance for B-21) → confirm / register → plan in `TODO.md` first (AGENTS.md §3 *Docs first*).

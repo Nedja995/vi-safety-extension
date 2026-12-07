@@ -23,6 +23,7 @@
   - Firefox run: `npm run fx:run` (`web-ext run`)
   - Update the EasyList / EasyPrivacy rulesets: `npm run rules:update` (AD-11)
   - Version: `package.json` `version` is the single source — webpack writes it into every `dist/<target>/manifest.json`; `src/manifest/*.json` have no `version` field (AD-01).
+  - Git hooks: `npm install` / `npm ci` runs `prepare` → `git config core.hooksPath .githooks`; `.githooks/pre-commit` rejects staged CRLF files, ESLint errors and Prettier differences (bypass: `git commit --no-verify`).
   - Commit & push (always together, one line): `git add -A && git commit -m "<subject>" -m "<trailer>" && git push`
 
 ---
@@ -132,4 +133,5 @@ Format: `- <imperative rule> — <root cause> (YYYY-MM-DD)`. Add a line whenever
 - No obfuscation of shipped code — Chrome Web Store and Firefox AMO reject it; minification only (2026-12-04).
 - No credentials in the git remote URL (`https://<token>@github.com/...`) — a token was exposed this way (2026-12-04).
 - No speculative helpers — write a helper together with the feature and test that use it; the scaffold's `dom-utils.js` held 4 unused functions and alone failed the coverage gate (2026-12-04).
+- Serialize every `updateDynamicRules` caller through a promise queue — Safari executes overlapping calls out of order and rejects fixed rule ids as duplicates (B-19, 2026-12-07).
 - Give the user's DNR rules a priority above every list rule — EasyList uses priorities 1000–2010, so an allowlist at priority 2 would lose to list rules (2026-12-05).
