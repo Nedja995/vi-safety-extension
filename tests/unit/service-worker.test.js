@@ -254,6 +254,32 @@ describe('AD-05: user-list dynamic rules', () => {
     expect(error).toHaveBeenCalledWith('[VI Safety] Rule sync failed:', expect.any(Error));
     error.mockRestore();
   });
+
+  test('Safari regression: overlapping syncs never call updateDynamicRules concurrently', async () => {
+    const origUpdate = chrome.declarativeNetRequest.updateDynamicRules.getMockImplementation();
+    let inFlight = 0;
+    let maxInFlight = 0;
+    chrome.declarativeNetRequest.updateDynamicRules.mockImplementation(
+      async ({ removeRuleIds, addRules }) => {
+        inFlight += 1;
+        maxInFlight = Math.max(maxInFlight, inFlight);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        dynamicRules = [...dynamicRules.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
+        inFlight -= 1;
+      }
+    );
+
+    try {
+      await send({ action: MSG.ALLOW_SITE, host: 'a.com' });
+      await flush();
+      await new Promise((resolve) => setTimeout(resolve, 30));
+
+      expect(maxInFlight).toBe(1);
+      expect(dynamicRules.map((r) => r.id)).toEqual([USER_RULE_IDS.ALLOWLIST]);
+    } finally {
+      chrome.declarativeNetRequest.updateDynamicRules.mockImplementation(origUpdate);
+    }
+  });
 });
 
 // B-09 (fixed 2026-12-05): on MV3 the block count comes from the browser — per-tab badge (AD-05).

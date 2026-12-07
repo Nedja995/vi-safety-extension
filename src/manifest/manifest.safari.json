@@ -5,32 +5,17 @@
   "default_locale": "en",
   "author": "ViTec",
   "homepage_url": "https://github.com/Nedja995/vi-safety-extension",
-  "permissions": [
-    "storage",
-    "alarms",
-    "tabs",
-    "activeTab",
-    "declarativeNetRequest",
-    "scripting"
-  ],
-  "host_permissions": [
-    "<all_urls>"
-  ],
+  "permissions": ["storage", "alarms", "tabs", "activeTab", "declarativeNetRequest", "scripting"],
+  "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background/service-worker.js",
     "type": "module"
   },
   "content_scripts": [
     {
-      "matches": [
-        "<all_urls>"
-      ],
-      "js": [
-        "content/content.js"
-      ],
-      "css": [
-        "content/content.css"
-      ],
+      "matches": ["<all_urls>"],
+      "js": ["content/content.js"],
+      "css": ["content/content.css"],
       "run_at": "document_start"
     }
   ],
@@ -74,14 +59,8 @@
   "key": "YOUR_SAFARI_PUBLIC_KEY_HERE",
   "web_accessible_resources": [
     {
-      "resources": [
-        "assets/*",
-        "blockpage/blockpage.html",
-        "rules/redirect/*"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
+      "resources": ["assets/*", "blockpage/blockpage.html", "rules/redirect/*"],
+      "matches": ["<all_urls>"]
     }
   ]
 }
