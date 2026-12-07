@@ -5,7 +5,13 @@
   "default_locale": "en",
   "author": "ViTec",
   "homepage_url": "https://github.com/Nedja995/vi-safety-extension",
-  "permissions": ["storage","alarms","tabs","declarativeNetRequestWithHostAccess","webRequest","<all_urls>"
+  "permissions": [
+    "storage",
+    "alarms",
+    "tabs",
+    "declarativeNetRequestWithHostAccess",
+    "webRequest",
+    "<all_urls>"
   ],
   "background": {
     "scripts": ["shared/browser-polyfill.js", "background/background.firefox.js"],

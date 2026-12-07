@@ -10,6 +10,7 @@
     "npm": ">=10.5.1"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "build": "node scripts/build.js --target=chrome",
     "build:chrome": "node scripts/build.js --target=chrome",
     "build:firefox": "node scripts/build.js --target=firefox",
