@@ -7,9 +7,7 @@
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit"
   },
-  "editor.rulers": [
-    100
-  ],
+  "editor.rulers": [100],
   "editor.wordWrap": "off",
   // ── Files ────────────────────────────────────────────────────────────────────
   "files.eol": "\n",
@@ -23,19 +21,12 @@
   // ── JS / ESLint ──────────────────────────────────────────────────────────────
   "js/ts.preferences.importModuleSpecifier": "relative",
   "js/ts.suggest.autoImports": true,
-  "eslint.validate": [
-    "javascript"
-  ],
+  "eslint.validate": ["javascript"],
   "eslint.workingDirectories": [
     {
       "mode": "auto"
     }
   ],
-  // ── Prettier ─────────────────────────────────────────────────────────────────
-  "prettier.singleQuote": true,
-  "prettier.semi": true,
-  "prettier.printWidth": 100,
-  "prettier.trailingComma": "es5",
   // ── Search ───────────────────────────────────────────────────────────────────
   "search.exclude": {
     "dist/**": true,
@@ -51,10 +42,10 @@
   },
   // ── Extension-specific ───────────────────────────────────────────────────────
   "[json]": {
-    "editor.defaultFormatter": "vscode.json-language-features"
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "[jsonc]": {
-    "editor.defaultFormatter": "vscode.json-language-features"
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "[markdown]": {
     "files.trimTrailingWhitespace": false,

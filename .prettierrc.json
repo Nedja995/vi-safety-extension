@@ -10,12 +10,10 @@
   "endOfLine": "lf",
   "overrides": [
     {
-      "files": ["*.json"],
-      "options": { "printWidth": 120 }
-    },
-    {
       "files": ["*.css"],
-      "options": { "singleQuote": false }
+      "options": {
+        "singleQuote": false
+      }
     }
   ]
 }
