@@ -8,6 +8,13 @@
   padding: 0;
 }
 
+/* macOS Safari popover color scheme fix: enables system light/dark detection without affecting Windows */
+@supports (hanging-punctuation: first) and (font: -apple-system-body) and (-webkit-appearance: none) {
+  :root {
+    color-scheme: light dark;
+  }
+}
+
 :root {
   --bg: #0b1120;
   --surface: #111928;
