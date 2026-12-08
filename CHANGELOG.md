@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## v0.5.0 — Rule Updates, Advanced Blocking & Device Sync 🔄 In Progress
 
-### [Unreleased] — v0.5.2 Popup Redesign: Per-Site Protection Toggle
+### [0.5.2] - 2026-12-08 — Popup Redesign: Per-Site Protection Toggle
 
 #### Changed
 
@@ -24,7 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 #### Verification
 
 - 2026-12-06 (VM, Node 22): `npm test` 9 suites, 275 passed; `npm run lint` 0 errors; `npm run format:check` clean; webpack build of all 4 targets; all 5 popup states rendered from the Chrome build (light + dark).
-- 2026-12-06 (user, Windows): clean build (`README.md` → *Clean testing*), popup checks 1–6 of `TODO.md` v0.5.2 passed on Chrome, Edge and Firefox. Safari open (v0.4.1).
+- 2026-12-06 (user, Windows): clean build (`README.md` → *Clean testing*), popup checks 1–6 of `TODO.md` v0.5.2 passed on Chrome, Edge and Firefox.
+- 2026-12-08 (user, Safari 26 on macOS): check 7 — popup states 1–4 passed (light theme, B-21); no `Rule sync failed` during the toggles.
 
 ### [0.5.1] - 2026-12-06 — Remote Rule Updates & Rule-List Protection
 

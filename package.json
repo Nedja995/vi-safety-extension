@@ -1,6 +1,6 @@
 {
   "name": "vi-safety-extension",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Cross-platform browser safety extension (Chrome, Firefox, Edge, Safari).",
   "type": "module",
   "private": true,

@@ -9,11 +9,11 @@
 ## 1. Active Pointer
 
 - **Project:** `vi-safety-extension` | **Targets:** Chrome, Edge, Safari (MV3) · Firefox (MV2)
-- **Branch:** `main` | **Last release:** `v0.5.1` (2026-12-06, `CHANGELOG.md` [0.5.1]); last commit `943ae6f` (B-20)
-- **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`, `0515ed7` · v0.3.2 `f7a6fca`, `06ba4d8`, `9ff2940` · v0.4.1 (in progress) / v0.4.2 `bb1106a`, `bb6a6d9`, `f7aea9a`, `975c9ab`, `2279a8f`, `ca646f2` · v0.4.3 `6ca379b`, `83fb409`, `74bd889`, `2f45b85`, `b468a7a`, `c0b871a`, `8282a6a` · v0.5.1 `75ebb91`, `2c333c1`, `aabc96c`, `cdcd8f0`, `6c4dd54`, `3456b06`, `194b29f`
-- **Active milestone:** `TODO.md` → `v0.5.2` Popup Redesign: Per-Site Protection Toggle (user design 2026-12-06). `v0.4.1` parked: only Safari left (user's Mac, today); v0.5.1 released 2026-12-06.
-- **Current focus:** Safari on the user's Mac (v0.4.1 + v0.5.2 check 7) — extension runs as a temporary extension in Safari 26; B-19 fixed (`2b87320`); B-22 fixed (Safari check passed); B-20 fixed (`943ae6f`); B-21 closed as a Safari limitation; B-23 reopened and parked (`TODO.md` Open Bugs Register), more in the user's list `docs/bugs_macos/macos_bugs.md`. Also open: B-02.
-- **Version numbers:** `package.json` `0.5.1` (= last release) is the single source, injected into every built manifest (AD-01).
+- **Branch:** `main` | **Last release:** `v0.5.2` (2026-12-08, `CHANGELOG.md` [0.5.2]); last commit `f1705f0` (docs: B-20, B-21 closed)
+- **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`, `0515ed7` · v0.3.2 `f7a6fca`, `06ba4d8`, `9ff2940` · v0.4.1 (in progress) / v0.4.2 `bb1106a`, `bb6a6d9`, `f7aea9a`, `975c9ab`, `2279a8f`, `ca646f2` · v0.4.3 `6ca379b`, `83fb409`, `74bd889`, `2f45b85`, `b468a7a`, `c0b871a`, `8282a6a` · v0.5.1 `75ebb91`, `2c333c1`, `aabc96c`, `cdcd8f0`, `6c4dd54`, `3456b06`, `194b29f` · v0.5.2 `c939596`, `e258af0` + the user's release commit
+- **Active milestone:** none chosen yet — v0.5.2 released 2026-12-08; candidates in §3 item 2 (user to choose). `v0.4.1` open: Safari items left (B-23 parked, API check, Xcode conversion).
+- **Current focus:** Safari on the user's Mac (v0.4.1); v0.5.2 checks all passed (check 7 Safari, 2026-12-08) — extension runs as a temporary extension in Safari 26; B-19 fixed (`2b87320`); B-22 fixed (Safari check passed); B-20 fixed (`943ae6f`); B-21 closed as a Safari limitation; B-23 reopened and parked (`TODO.md` Open Bugs Register), more in the user's list `docs/bugs_macos/macos_bugs.md`. Also open: B-02.
+- **Version numbers:** `package.json` `0.5.2` (= last release) is the single source, injected into every built manifest (AD-01).
 
 ---
 
@@ -32,7 +32,7 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **Safari bugs (v0.4.1), one at a time:** B-23 reopened and parked (rare `Rule sync failed`; probe: no overlap after the update resolves, each category sync costs ~8 s on Safari); then v0.5.2 check 7 (popup states 1–4 on Safari) → release `0.5.2`.
+1. **Safari bugs (v0.4.1), one at a time:** B-23 reopened and parked (rare `Rule sync failed`; probe: no overlap after the update resolves, each category sync costs ~8 s on Safari); v0.5.2 released 2026-12-08 (`0.5.2`).
 2. **Then:** `[DECISION]` B-19 Firefox parity (`TODO.md` v0.4.1); possible follow-up B-22 option B (no category re-attempt while the fallback is active); v0.5.3 (plan first).
 
 ---
@@ -53,9 +53,9 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files:** B-20 closure, B-21 closure — `TODO.md`, `CHANGELOG.md`, `docs/architecture.md`, this file. B-22 / B-23 code is in `e6da9c2`, their docs in `12bcaca`. User's own, untracked / unstaged: `.gitignore`, `docs/bugs_macos/rules_limit.md`.
+- **Uncommitted touched files:** release 0.5.2 — `package.json`, `package-lock.json`, `TODO.md`, `CHANGELOG.md`, this file. B-22 / B-23 code is in `e6da9c2`, their docs in `12bcaca`. User's own, untracked / unstaged: `.gitignore`, `docs/bugs_macos/rules_limit.md`, `docs/bugs_macos/popup_color.md`.
 - **Verified (2026-12-08):** automated (VM, Node 22) — 290 tests (B-20 `parseBadgeCount` +3), lint 0 errors (2 old warnings), `format:check` clean, Safari webpack build to `/tmp`; B-22 tests fail on the pre-fix worker, the B-23 test fails with two queues (2 calls in flight). Manual (user, Safari 26 on macOS 26): B-19 fixed (`2b87320`, badge 79, Edge re-check passed); `requestDomains` loads and blocks (allowlist rule, test `block` rule); remote lists download and verify (malware 67,312, phishing 238,270); B-22 fallback — warning *category rules were not kept by the browser*, `vi_category_fallback: true`, `example.org` added to the stored phishing list → block page with `category=phishing`, warnings / Phishing toggles behave as expected.
 - **Failed (2026-12-08):** B-23 Safari check — rare red `Rule sync failed` / `Message error` (`updateEnabledRulesets … Failed to apply rules`) after fast clicks in the popup and Settings, even with the shared queue (every DNR write in `service-worker.js` is queued). Probe (1 run): a category-sized update resolves after **8.2 s** with 0 rules kept; `updateEnabledRulesets` right after and 5 s later → ok — the "Safari still busy after resolve" suspicion is not confirmed. B-23 parked. Not yet tested on Safari: v0.5.2 popup checks 1–4 (check 7), B-20, B-21; Chrome / Firefox on macOS.
 - **Not possible here (VM):** `npm run build:all` (`dist/` cannot be deleted → webpack `clean` EPERM; build one target to `/tmp` with `node node_modules/webpack-cli/bin/cli.js --config webpack.config.js --env target=<t> --output-path /tmp/<t>`); `npx prettier` misbehaves — use `node node_modules/prettier/bin/prettier.cjs --check …`; run Jest from a copy outside `mnt/` (`node_modules` symlinked); no CA bundle (HTTPS fetches run in the cloud container); `gh` has no repo access.
 - **macOS sessions:** commands are **zsh**, not `cmd.exe` (AGENTS.md §1); repo `/Users/macbook_air/__PROJECTS/proj_vi_safety/vi-safety-extension`. Safari: Settings → Developer → *Add Temporary Extension…* → `dist/safari`; after `npm run build:safari` press *Reload*. Background console: Develop → Web Extension Background Content → VI Safety. `phishing-test.vi-safety.example` cannot test the Safari fallback (no DNS → no page → no content script); add a resolving host to the stored list from the background console instead (`TODO.md` v0.4.1 B-22).
-- **Exact next edit or command:** v0.5.2 check 7 — popup states 1–4 on Safari (`TODO.md` v0.5.2; light theme expected, B-21). B-23: wait for the next `Rule sync failed` lines, or option B (no category re-attempt while the fallback is active).
+- **Exact next edit or command:** user commits release `0.5.2`; then the next milestone (user to choose — see §3). B-23: wait for the next `Rule sync failed` lines, or option B (no category re-attempt while the fallback is active).
