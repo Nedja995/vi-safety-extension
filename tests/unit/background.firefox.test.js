@@ -366,3 +366,62 @@ describe('PROTECT_SITE', () => {
     });
   });
 });
+
+// B-19 parity (fixed 2026-12-08): Firefox ran user and category syncs unqueued — they overlapped.
+describe('B-19: user and category syncs share one queue (Firefox)', () => {
+  const D = browser.declarativeNetRequest;
+  let origDynamic;
+  let origRulesets;
+  let inFlight;
+  let maxInFlight;
+
+  /** Wrap a DNR mock so it counts calls in flight and takes 10 ms. */
+  const tracked = (fn) => async (arg) => {
+    inFlight += 1;
+    maxInFlight = Math.max(maxInFlight, inFlight);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await fn(arg);
+    inFlight -= 1;
+  };
+
+  beforeEach(() => {
+    origDynamic = D.updateDynamicRules.getMockImplementation();
+    origRulesets = D.updateEnabledRulesets.getMockImplementation();
+    inFlight = 0;
+    maxInFlight = 0;
+    D.updateDynamicRules.mockImplementation(tracked(origDynamic));
+    D.updateEnabledRulesets.mockImplementation(tracked(origRulesets));
+  });
+
+  afterEach(() => {
+    D.updateDynamicRules.mockImplementation(origDynamic);
+    D.updateEnabledRulesets.mockImplementation(origRulesets);
+  });
+
+  test('B-19: overlapping user-rule syncs never call DNR concurrently', async () => {
+    // Firefox fires storage.onChanged for the allowlist write while the handler syncs too.
+    const answer = onMessage({ action: MSG.ALLOW_SITE, host: 'a.com' }, {});
+    onStorageChanged({ [STORAGE_KEYS.ALLOWLIST]: {} }, 'sync');
+    await answer;
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(maxInFlight).toBe(1);
+    expect(dynamicRules.map((r) => r.id)).toEqual([USER_RULE_IDS.ALLOWLIST]);
+  });
+
+  test('B-19: a click during a running category sync never overlaps it', async () => {
+    mockLocal[LOCAL_KEYS.REMOTE_LISTS] = { version: 5, etag: '"e1"', categories: LISTS };
+    mockStore[STORAGE_KEYS.CATEGORIES] = { malware: true, phishing: true };
+    onStorageChanged({ [STORAGE_KEYS.CATEGORIES]: {} }, 'sync');
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    await onMessage({ action: MSG.ALLOW_SITE, host: 'a.com' }, {});
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(maxInFlight).toBe(1);
+    expect(dynamicRules.map((r) => r.id).sort((a, b) => a - b)).toEqual([
+      USER_RULE_IDS.ALLOWLIST,
+      10,
+      11,
+      12,
+      13,
+    ]);
+  });
+});

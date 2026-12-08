@@ -34,6 +34,7 @@ import {
   ALL_CATEGORY_RULE_IDS,
 } from '../shared/dynamic-rules.js';
 import { refreshRemoteLists, isStale } from '../shared/remote-lists.js';
+import { createSerialQueue } from '../shared/serial-queue.js';
 import { buildCosmeticCss } from '../shared/cosmetic.js';
 
 // ─── Install / Update ────────────────────────────────────────────────────────
@@ -96,17 +97,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 /** Every rule update runs through one queue — Safari fails overlapping DNR calls (B-19, B-23). */
-let ruleSync = Promise.resolve();
-
-/**
- * Run a rule sync after every earlier one has finished; an earlier failure does not block it.
- * @param {() => Promise<void>} sync
- * @returns {Promise<void>}
- */
-function enqueueRuleSync(sync) {
-  ruleSync = ruleSync.catch(() => {}).then(sync);
-  return ruleSync;
-}
+const enqueueRuleSync = createSerialQueue();
 
 /**
  * Apply the stored settings to the network rules (AD-05): the master toggle

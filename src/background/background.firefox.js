@@ -35,6 +35,7 @@ import {
   ALL_CATEGORY_RULE_IDS,
 } from '../shared/dynamic-rules.js';
 import { refreshRemoteLists, isStale } from '../shared/remote-lists.js';
+import { createSerialQueue } from '../shared/serial-queue.js';
 import { TabBlockCounter } from '../shared/request-counter.js';
 import { buildCosmeticCss } from '../shared/cosmetic.js';
 
@@ -86,12 +87,21 @@ browser.storage.onChanged.addListener((changes, area) => {
   }
 });
 
+/** Every rule update runs through one queue, like `service-worker.js` (B-19 parity, B-23). */
+const enqueueRuleSync = createSerialQueue();
+
 /**
  * Apply the stored settings to the network rules — same as `service-worker.js`:
  * the master toggle switches the static rulesets and the user-list dynamic rules.
+ * Queued with the category syncs (`enqueueRuleSync`).
  * @returns {Promise<void>}
  */
-async function applyRules() {
+function applyRules() {
+  return enqueueRuleSync(syncUserRules);
+}
+
+/** One user-rule sync — see `applyRules`. */
+async function syncUserRules() {
   const settings = await getSettings();
   const enabled = settings[STORAGE_KEYS.ENABLED];
   await browser.declarativeNetRequest.updateEnabledRulesets(
@@ -157,18 +167,15 @@ async function updateRemoteLists() {
   await localSet(changed ? { [LOCAL_KEYS.REMOTE_LISTS]: record, ...checked } : checked);
 }
 
-/** Category syncs run one after another: each takes ~1 s, and an older sync finishing last would undo a newer one. */
-let categorySync = Promise.resolve();
-
 /**
  * Apply the stored remote lists to the category rules: only categories that are ON,
- * none while protection is OFF. Separate from `applyRules` — adding ~300k domains
- * takes about a second, which an allow / block click must not wait for.
+ * none while protection is OFF. Queued with the user-rule syncs (`enqueueRuleSync`):
+ * an older sync finishing last would undo a newer one — a click can wait for a running
+ * category sync (~1 s), like MV3.
  * @returns {Promise<void>}
  */
 function applyCategoryRules() {
-  categorySync = categorySync.catch(() => {}).then(syncCategoryRules);
-  return categorySync;
+  return enqueueRuleSync(syncCategoryRules);
 }
 
 /** One category sync — see `applyCategoryRules`. */
