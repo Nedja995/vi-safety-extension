@@ -6,8 +6,12 @@
 
 import { MSG } from '../shared/constants.js';
 import { shouldShowOverlay } from '../shared/rules.js';
+import { retryAsync } from '../shared/retry.js';
 
 const OVERLAY_ID = 'vi-safety-overlay';
+
+/** B-24: a cold Safari worker needs ~1 s to load the category lists before it answers. */
+const GET_STATE_RETRY = { attempts: 4, delayMs: 500 };
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
 
@@ -20,9 +24,9 @@ const OVERLAY_ID = 'vi-safety-overlay';
 
   let response;
   try {
-    response = await sendMessage({ action: MSG.GET_STATE });
+    response = await retryAsync(() => sendMessage({ action: MSG.GET_STATE }), GET_STATE_RETRY);
   } catch {
-    return; // Extension context invalidated or not ready
+    return; // Fail open (AD-06): context invalidated, or the worker never answered
   }
 
   // B-22: a page in a category list while the browser rejects the category rules.

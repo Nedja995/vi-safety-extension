@@ -43,7 +43,7 @@ vi-safety-extension/
 │   ├── options/             # options.{html,css,js}
 │   ├── popup/               # popup.{html,css,js} (360px)
 │   ├── rules/               # block_rules.json + generated easylist.json, easyprivacy.json (static rulesets, AD-11), redirect/ (packaged redirect targets, B-17), cosmetic.json (AD-12)
-│   ├── shared/              # browser-polyfill.js, constants.js, cosmetic.js, dynamic-rules.js, request-counter.js, rules.js, storage.js
+│   ├── shared/              # browser-polyfill.js, constants.js, cosmetic.js, dynamic-rules.js, remote-lists.js, request-counter.js, retry.js, rules.js, storage.js
 │   ├── utils/               # empty — DOM helpers arrive with the feature that needs them (AD-02)
 │   ├── assets/icons/        # icon.svg + generated icon-{16,32,48,128}.png
 │   └── _locales/en/         # messages.json (single i18n source, copied to dist by webpack)
@@ -55,7 +55,7 @@ vi-safety-extension/
   - **Stateless MV3 lifecycle (`service-worker.js`):** terminates after ~30 s. Never rely on in-memory globals — hydrate from `src/shared/storage.js` on startup/events. Register all `runtime.onMessage` and `declarativeNetRequest` listeners synchronously at the top level.
   - **Firefox MV2 (`background.firefox.js`):** persistent background page; the same `declarativeNetRequest` rule sync as the service worker, plus non-blocking `webRequest` listeners for the page block estimate (AD-05).
 - **`src/content/`** (`content.js`, `content.css`): isolated-world DOM access at `document_start`. Never call `tabs`, `scripting` or `declarativeNetRequest` directly — message the background worker instead. Prefix all injected CSS/IDs.
-- **`src/shared/`** (`browser-polyfill.js`, `constants.js`, `cosmetic.js`, `dynamic-rules.js`, `request-counter.js`, `rules.js`, `storage.js`): core business logic, normalized rule helpers, storage wrapper and cross-browser API shim (`chrome`→`browser` on MV3; replaced by `webextension-polyfill` in Firefox builds). Must remain 100 % free of `window`/`document` DOM calls.
+- **`src/shared/`** (`browser-polyfill.js`, `constants.js`, `cosmetic.js`, `dynamic-rules.js`, `remote-lists.js`, `request-counter.js`, `retry.js`, `rules.js`, `storage.js`): core business logic, normalized rule helpers, storage wrapper and cross-browser API shim (`chrome`→`browser` on MV3; replaced by `webextension-polyfill` in Firefox builds). Must remain 100 % free of `window`/`document` DOM calls.
 - **`src/utils/`** (empty): DOM helpers for `content/`, `popup/` and `options/` only, created with the feature that needs them (element hiding needs none — AD-12). **Never** import it inside `background/` or `shared/`. Pure, non-DOM helpers (URL checks, list logic) belong in `src/shared/`.
 
 ### 2b. Platform Constraints
