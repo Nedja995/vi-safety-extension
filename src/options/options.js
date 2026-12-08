@@ -41,7 +41,7 @@ let _settings = null;
     render(_settings);
     bindEvents();
   } catch (err) {
-    console.error('[VI Safety] Options failed to load:', err);
+    console.error('[ViGuard] Options failed to load:', err);
     $saveStatus.textContent = 'Settings could not be loaded — reopen this page.';
   }
 })();

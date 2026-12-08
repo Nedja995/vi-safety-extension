@@ -15,5 +15,5 @@
 export const browser = (() => {
   if (typeof globalThis.browser !== 'undefined') return globalThis.browser;
   if (typeof globalThis.chrome !== 'undefined') return globalThis.chrome;
-  throw new Error('[VI Safety] No browser extension API found.');
+  throw new Error('[ViGuard] No browser extension API found.');
 })();

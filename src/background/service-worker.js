@@ -45,7 +45,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   });
   if (reason === 'install') {
     await storageSet(DEFAULTS);
-    console.info('[VI Safety] Installed — defaults written.');
+    console.info('[ViGuard] Installed — defaults written.');
   }
   if (reason === 'update') {
     // storageSet triggers storage.onChanged, which runs applyRules() and applyCategoryRules().
@@ -53,11 +53,9 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
     await storageSet(settings);
     await applyRules();
     await applyCategoryRules();
-    console.info('[VI Safety] Updated — settings migrated.');
+    console.info('[ViGuard] Updated — settings migrated.');
   }
-  await startRemoteLists().catch((err) =>
-    console.warn('[VI Safety] Remote list check failed:', err)
-  );
+  await startRemoteLists().catch((err) => console.warn('[ViGuard] Remote list check failed:', err));
 });
 
 // ─── Rule Sync ────────────────────────────────────────────────────────────────
@@ -84,7 +82,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   const changed = (keys) => keys.some((key) => key in changes);
   if (area === 'sync' && changed(RULE_KEYS)) {
     applyRules().catch((err) =>
-      console.error(`[VI Safety] Rule sync failed: ${err?.message ?? err}`, err)
+      console.error(`[ViGuard] Rule sync failed: ${err?.message ?? err}`, err)
     );
   }
   if (
@@ -92,7 +90,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     (area === 'local' && changed([LOCAL_KEYS.REMOTE_LISTS]))
   ) {
     applyCategoryRules().catch((err) =>
-      console.error(`[VI Safety] Category sync failed: ${err?.message ?? err}`, err)
+      console.error(`[ViGuard] Category sync failed: ${err?.message ?? err}`, err)
     );
   }
 });
@@ -151,11 +149,11 @@ const CATEGORY_RULE_KEYS = [
 
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name !== REMOTE_LISTS_ALARM) return;
-  updateRemoteLists().catch((err) => console.warn('[VI Safety] Remote list update failed:', err));
+  updateRemoteLists().catch((err) => console.warn('[ViGuard] Remote list update failed:', err));
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  startRemoteLists().catch((err) => console.warn('[VI Safety] Remote list check failed:', err));
+  startRemoteLists().catch((err) => console.warn('[ViGuard] Remote list check failed:', err));
 });
 
 /**
@@ -226,7 +224,7 @@ async function syncCategoryRules() {
     }
   } catch (err) {
     // B-22: Safari caps dynamic rules at ~40k domains in total — check pages on load instead.
-    console.warn('[VI Safety] Category rules rejected — checking pages on load:', err);
+    console.warn('[ViGuard] Category rules rejected — checking pages on load:', err);
     await chrome.declarativeNetRequest.updateDynamicRules({
       removeRuleIds: ALL_CATEGORY_RULE_IDS,
       addRules: [],
@@ -316,7 +314,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     .then(sendResponse)
     .catch((err) => {
       // B-23: the text in the first argument — Safari's Errors list shows only that one.
-      console.error(`[VI Safety] Message error: ${err?.message ?? err}`, err);
+      console.error(`[ViGuard] Message error: ${err?.message ?? err}`, err);
       sendResponse({ ok: false, error: err.message });
     });
   return true; // keep channel open for async response

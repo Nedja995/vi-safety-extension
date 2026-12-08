@@ -10,7 +10,7 @@ import { DEFAULTS, STORAGE_WRITE_ERROR } from './constants.js';
 const _api = (() => {
   if (typeof browser !== 'undefined' && browser.storage) return browser.storage;
   if (typeof chrome !== 'undefined' && chrome.storage) return chrome.storage;
-  throw new Error('[VI Safety] No storage API available.');
+  throw new Error('[ViGuard] No storage API available.');
 })();
 
 /**
@@ -23,7 +23,7 @@ export async function storageGet(keys) {
   try {
     return await _api.sync.get(keys);
   } catch (err) {
-    console.warn('[VI Safety] storage.sync read failed — using defaults:', err);
+    console.warn('[ViGuard] storage.sync read failed — using defaults:', err);
     return {};
   }
 }
@@ -51,7 +51,7 @@ export async function localGet(keys) {
   try {
     return await _api.local.get(keys);
   } catch (err) {
-    console.warn('[VI Safety] storage.local read failed:', err);
+    console.warn('[ViGuard] storage.local read failed:', err);
     return {};
   }
 }

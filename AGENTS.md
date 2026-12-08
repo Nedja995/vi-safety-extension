@@ -7,7 +7,7 @@
 
 ## 1. Project Identity & Stack
 
-- **Project:** `vi-safety-extension` — cross-browser content safety & blocker extension (**Chrome, Edge, Safari** MV3; **Firefox** MV2).
+- **Project:** `vi-safety-extension` — product name **ViGuard** (store name `ViGuard — Ad, Tracker & Malware Blocker`, `_locales/en/messages.json`), publisher ViTec; Firefox ID `viguardext@vitec.com`, Safari bundle ID `com.vitec.viguardext` — cross-browser content safety & blocker extension (**Chrome, Edge, Safari** MV3; **Firefox** MV2).
 - **Goals** (not the current state — what is implemented: ADR **Status** lines in `docs/architecture.md`):
   1. **Ad, tracker & harmful content blocking:** network request blocking (`declarativeNetRequest` on every target — Firefox MV2 from Firefox 128, AD-05) and `document_start` block overlay injection.
   2. **Configurable categories & site overrides:** toggle categories (*Malware*, *Phishing*, *Adult*, *Gambling*, *Violence*) plus per-site Allowlist and Blocklist persisted in `storage.sync`.

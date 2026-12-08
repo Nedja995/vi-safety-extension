@@ -1,6 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
+  "short_name": "__MSG_extensionShortName__",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
   "author": "ViTec",
@@ -56,7 +57,6 @@
       }
     ]
   },
-  "key": "YOUR_SAFARI_PUBLIC_KEY_HERE",
   "web_accessible_resources": [
     {
       "resources": ["assets/*", "blockpage/blockpage.html", "rules/redirect/*"],

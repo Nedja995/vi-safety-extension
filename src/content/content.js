@@ -58,12 +58,12 @@ function showBlockOverlay(host) {
   overlay.id = OVERLAY_ID;
   overlay.setAttribute('role', 'alertdialog');
   overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', 'Site blocked by VI Safety');
+  overlay.setAttribute('aria-label', 'Site blocked by ViGuard');
 
   const icon = createElement('div', 'vi-overlay-icon', '🛡️');
   icon.setAttribute('aria-hidden', 'true');
   const desc = createElement('p', 'vi-overlay-desc', 'This site has been blocked by ');
-  desc.append(createElement('strong', '', 'VI Safety'), '.');
+  desc.append(createElement('strong', '', 'ViGuard'), '.');
   const btnBack = createElement('button', 'vi-btn vi-btn-primary', 'Go Back');
   const btnAllow = createElement('button', 'vi-btn vi-btn-secondary', 'Allow This Site');
   const actions = createElement('div', 'vi-overlay-actions');

@@ -1,5 +1,5 @@
 {
-  "name": "vi-safety-extension",
+  "name": "viguard-extension",
   "version": "0.5.2",
   "description": "Cross-platform browser safety extension (Chrome, Firefox, Edge, Safari).",
   "type": "module",

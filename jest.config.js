@@ -1,5 +1,5 @@
 /**
- * jest.config.js — VI Safety Extension
+ * jest.config.js — ViGuard Extension
  * Explicit config file (keeps package.json clean).
  */
 export default {

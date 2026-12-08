@@ -1,4 +1,4 @@
-// ESLint configuration for VI Safety extension
+// ESLint configuration for ViGuard extension
 // Flat-config format (ESLint ≥8.21, default from v9+)
 import globals from "globals";
 

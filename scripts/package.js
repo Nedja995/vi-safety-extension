@@ -7,7 +7,7 @@
  *   node scripts/package.js --target=chrome
  *   node scripts/package.js --target=all
  *
- * Outputs: vi-safety-<target>-<version>.zip in project root.
+ * Outputs: viguard-<target>-<version>.zip in project root.
  * Requires: npm install --save-dev archiver
  */
 
@@ -37,7 +37,7 @@ const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 
 
   for (const target of TARGETS) {
     const srcDir = path.join(ROOT, 'dist', target);
-    const outFile = path.join(ROOT, `vi-safety-${target}-${version}.zip`);
+    const outFile = path.join(ROOT, `viguard-${target}-${version}.zip`);
 
     if (!fs.existsSync(srcDir)) {
       console.error(`❌  dist/${target}/ not found. Run: node scripts/build.js --target=${target}`);

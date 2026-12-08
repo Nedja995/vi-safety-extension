@@ -1,14 +1,18 @@
 {
   "extensionName": {
-    "message": "VI Safety",
+    "message": "ViGuard — Ad, Tracker & Malware Blocker",
     "description": "Extension name shown in browser UI."
   },
+  "extensionShortName": {
+    "message": "ViGuard",
+    "description": "Short extension name (toolbar, app lists); 12 characters or fewer."
+  },
   "extensionDescription": {
-    "message": "Cross-platform content safety and site filtering.",
+    "message": "Block ads, trackers, fingerprinting, malware, phishing & explicit sites (adult, gambling, violence). 100% local, no data collected.",
     "description": "Extension description shown in browser UI."
   },
   "popupTitle": {
-    "message": "VI Safety",
+    "message": "ViGuard",
     "description": "Popup window title."
   },
   "statusProtected": {
@@ -44,7 +48,7 @@
     "description": "Heading on the block overlay."
   },
   "overlayDesc": {
-    "message": "This site has been blocked by VI Safety.",
+    "message": "This site has been blocked by ViGuard.",
     "description": "Body text on block overlay."
   },
   "overlayBtnBack": {

@@ -1,4 +1,4 @@
-# VI Safety Extension
+# ViGuard — Ad, Tracker & Malware Blocker
 
 > Cross-platform browser content safety extension — Chrome · Firefox · Edge · Safari (MV3/MV2).
 > Generate by Claude in project conversation: [(https://claude.ai/share/f74b0e64-45c6-499e-ba10-4a37ac747d89)](https://claude.ai/share/f74b0e64-45c6-499e-ba10-4a37ac747d89)
@@ -26,7 +26,7 @@
 
 ## Overview
 
-VI Safety is a production-grade browser extension skeleton implementing:
+ViGuard (repository `vi-safety-extension`) is a production-grade browser extension skeleton implementing:
 
 - **Content filtering** via `declarativeNetRequest` (MV3) and `webRequest` (Firefox MV2)
 - **Block overlay** injected by the content script at `document_start`
@@ -273,10 +273,10 @@ Optional, only when needed — then run the build line again:
 
 **2. Clean browser** — checklist:
 
-- [ ] Use a separate, empty browser profile (or disable every other blocker: uBlock Origin, AdGuard, …) — two blockers share the work, so VI Safety's counter shows less
+- [ ] Use a separate, empty browser profile (or disable every other blocker: uBlock Origin, AdGuard, …) — two blockers share the work, so ViGuard's counter shows less
 - [ ] Edge: *Settings → Privacy → Tracking prevention* on **Basic** for the test (*Strict* blocks trackers before any extension sees them)
-- [ ] Remove the old VI Safety and load the new build (`dist/<target>`), or press **Reload** on its extension card
-- [ ] VI Safety *Settings*: no leftover test sites in the allowlist / blocklist (an allowlisted site blocks nothing, not even ads)
+- [ ] Remove the old ViGuard (or VI Safety) and load the new build (`dist/<target>`), or press **Reload** on its extension card
+- [ ] ViGuard *Settings*: no leftover test sites in the allowlist / blocklist (an allowlisted site blocks nothing, not even ads)
 - [ ] Baseline: open `https://adblock.turtlecute.org/` and compare *Blocked on this page* with the previous run — a large drop means a problem in the environment or the build
 
 ---
@@ -321,17 +321,17 @@ npm run build:safari
 # 2. Convert to Xcode project (one-time)
 xcrun safari-web-extension-converter dist/safari \
   --project-location ./safari-app \
-  --app-name "VI Safety" \
-  --bundle-identifier com.yourorg.vi-safety \
+  --app-name "ViGuard" \
+  --bundle-identifier com.vitec.viguardext \
   --swift
 
 # 3. Open in Xcode, set signing team, run on device/simulator
-open safari-app/VI\ Safety/VI\ Safety.xcodeproj
+open safari-app/ViGuard/ViGuard.xcodeproj
 ```
 
 The Xcode project is gitignored (`*.xcodeproj/`). Regenerate it from `dist/safari/` after any manifest/asset changes.
 
-> **Note:** The `key` field in `manifest.safari.json` must be replaced with your actual Safari extension public key from the Xcode-generated entitlements.
+> **Note:** Safari identifies the extension by the app's bundle identifier (`com.vitec.viguardext`) and your Apple Team ID — the manifest has no `key` field (that field is Chrome-only).
 
 ---
 
@@ -342,18 +342,18 @@ The Xcode project is gitignored (`*.xcodeproj/`). Regenerate it from `dist/safar
 ```bash
 npm run build:chrome
 # Zip dist/chrome/ — do NOT include the outer dist/chrome folder itself
-cd dist/chrome && zip -r ../../vi-safety-chrome.zip .
+cd dist/chrome && zip -r ../../viguard-chrome.zip .
 ```
 
-Upload `vi-safety-chrome.zip` at [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole/).
+Upload `viguard-chrome.zip` at [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole/).
 
 ### Firefox Add-ons (AMO)
 
 ```bash
 npm run build:firefox
-cd dist/firefox && zip -r ../../vi-safety-firefox.zip .
+cd dist/firefox && zip -r ../../viguard-firefox.zip .
 # Also zip source for AMO review requirement:
-zip -r vi-safety-source.zip src/ scripts/ package.json webpack.config.js
+zip -r viguard-source.zip src/ scripts/ package.json webpack.config.js
 ```
 
 Upload at [addons.mozilla.org/developers](https://addons.mozilla.org/developers/).

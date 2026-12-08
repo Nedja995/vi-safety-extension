@@ -71,7 +71,7 @@ async function renderPageBlockCount(state) {
       await api.action?.getBadgeText({ tabId: tab.id }).catch(() => null)
     );
     if (badgeCount === null) {
-      console.warn('[VI Safety] Page block count unavailable:', err);
+      console.warn('[ViGuard] Page block count unavailable:', err);
       return;
     }
     $statBlocked.textContent = badgeCount;

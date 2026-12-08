@@ -36,8 +36,8 @@ src/                          # code, base locales, rules — shared by every br
   "author": "ViTec",
   "homepageUrl": "https://github.com/Nedja995/vi-safety-extension",
   "supportEmail": "support@example.com",
-  "geckoId": "vi-safety@vitec",
-  "safariBundleId": "com.vitec.vi-safety"
+  "geckoId": "viguardext@vitec.com",
+  "safariBundleId": "com.vitec.viguardext"
 }
 ```
 
@@ -51,7 +51,7 @@ src/                          # code, base locales, rules — shared by every br
 
 ## 5. Things to watch
 
-- **Hard-coded name:** `EXTENSION_NAME = 'VI Safety'` in `src/shared/constants.js` must come from `getMessage` or the manifest. Internal `vi_` storage keys and CSS prefixes can stay — users never see them.
+- **Hard-coded name:** `EXTENSION_NAME = 'ViGuard'` in `src/shared/constants.js` must come from `getMessage` or the manifest. Internal `vi_` storage keys and CSS prefixes can stay — users never see them.
 - **Store policy:** the Chrome Web Store spam policy (as far as known on 2026-12-05) forbids one developer account publishing several near-identical extensions. White-label copies published under each client's own account are the usual way around it — confirm with the current policy text before planning releases.
 - **One identity per brand:** each brand needs its own Chrome key, Firefox ID, Safari bundle ID and store listing. A published ID can never change.
 - **Licensing:** the EasyList / EasyPrivacy attribution (CC BY-SA, AD-11) ships with every brand.

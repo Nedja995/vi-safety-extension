@@ -253,7 +253,7 @@ describe('AD-05: user-list dynamic rules', () => {
     await chrome.storage.sync.set({ [STORAGE_KEYS.BLOCKLIST]: ['b.com'] });
     await flush();
     // B-23: Safari's Errors list shows only the first argument — it carries the cause.
-    expect(error).toHaveBeenCalledWith('[VI Safety] Rule sync failed: invalid', expect.any(Error));
+    expect(error).toHaveBeenCalledWith('[ViGuard] Rule sync failed: invalid', expect.any(Error));
     error.mockRestore();
   });
 
@@ -435,7 +435,7 @@ describe('AD-14: remote lists', () => {
     await flush();
     expect(mockLocal[LOCAL_KEYS.REMOTE_LISTS].version).toBe(5);
     expect(mockLocal[LOCAL_KEYS.REMOTE_LISTS_CHECKED_AT]).toBeUndefined();
-    expect(warn).toHaveBeenCalledWith('[VI Safety] Remote list update failed:', expect.any(Error));
+    expect(warn).toHaveBeenCalledWith('[ViGuard] Remote list update failed:', expect.any(Error));
   });
 
   test('an invalid signature keeps the stored list', async () => {
@@ -491,7 +491,7 @@ describe('B-22: category page check when the category rules are rejected', () =>
     await chrome.storage.sync.set({ [STORAGE_KEYS.CATEGORIES]: { malware: true, phishing: true } });
     await flush();
     expect(warn).toHaveBeenCalledWith(
-      '[VI Safety] Category rules rejected — checking pages on load:',
+      '[ViGuard] Category rules rejected — checking pages on load:',
       expect.any(Error)
     );
     expect(dynamicRules.filter((r) => r.id >= 10)).toEqual([]);

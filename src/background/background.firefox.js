@@ -48,9 +48,7 @@ browser.runtime.onInstalled.addListener(async ({ reason }) => {
     await applyRules();
     await applyCategoryRules();
   }
-  await startRemoteLists().catch((err) =>
-    console.warn('[VI Safety] Remote list check failed:', err)
-  );
+  await startRemoteLists().catch((err) => console.warn('[ViGuard] Remote list check failed:', err));
 });
 
 // ─── Rule Sync (AD-05) ────────────────────────────────────────────────────────
@@ -78,13 +76,13 @@ const ruleOptions = (settings) => ({
 browser.storage.onChanged.addListener((changes, area) => {
   const changed = (keys) => keys.some((key) => key in changes);
   if (area === 'sync' && changed(RULE_KEYS)) {
-    applyRules().catch((err) => console.error('[VI Safety] Rule sync failed:', err));
+    applyRules().catch((err) => console.error('[ViGuard] Rule sync failed:', err));
   }
   if (
     (area === 'sync' && changed(CATEGORY_RULE_KEYS)) ||
     (area === 'local' && changed([LOCAL_KEYS.REMOTE_LISTS]))
   ) {
-    applyCategoryRules().catch((err) => console.error('[VI Safety] Category sync failed:', err));
+    applyCategoryRules().catch((err) => console.error('[ViGuard] Category sync failed:', err));
   }
 });
 
@@ -122,11 +120,11 @@ const CATEGORY_RULE_KEYS = [
 
 browser.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name !== REMOTE_LISTS_ALARM) return;
-  updateRemoteLists().catch((err) => console.warn('[VI Safety] Remote list update failed:', err));
+  updateRemoteLists().catch((err) => console.warn('[ViGuard] Remote list update failed:', err));
 });
 
 browser.runtime.onStartup.addListener(() => {
-  startRemoteLists().catch((err) => console.warn('[VI Safety] Remote list check failed:', err));
+  startRemoteLists().catch((err) => console.warn('[ViGuard] Remote list check failed:', err));
 });
 
 /**
@@ -276,7 +274,7 @@ async function injectCosmetic(sender, settings) {
 
 browser.runtime.onMessage.addListener((msg, sender) => {
   return handleMessage(msg, sender).catch((err) => {
-    console.error('[VI Safety] Message error:', err);
+    console.error('[ViGuard] Message error:', err);
     return { ok: false, error: err.message };
   });
 });
