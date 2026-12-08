@@ -79,6 +79,10 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ### [Unreleased] — v0.4.1 Firefox MV2 & Safari MV3 Target Parity
 
+#### Changed
+
+- B-23 diagnostics (user 2026-12-08): `src/background/service-worker.js` logs `Rule sync failed`, `Category sync failed` and `Message error` with the error text in the first `console.error` argument (error object second) — Safari's *Errors for "VI Safety"* list showed only `[VI Safety] Rule sync failed:` with no cause. Test: the fail-open rule-sync test in `service-worker.test.js` expects the text. `background.firefox.js` unchanged.
+
 #### Fixed
 
 - B-21 closed as a Safari limitation (option B — user 2026-12-08): the Safari popup renders the light theme because Safari reports `prefers-color-scheme: light` to it with macOS on Dark (probe 2026-12-08); no code change. Re-check in the Xcode-converted app (`TODO.md` v0.4.1); follow-up `TODO.md` *Popup Theme Setting*. B-21 → Closed Bugs Register; handoff Do-Not-Raise.

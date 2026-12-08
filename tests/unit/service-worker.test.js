@@ -252,7 +252,8 @@ describe('AD-05: user-list dynamic rules', () => {
     chrome.declarativeNetRequest.updateDynamicRules.mockRejectedValueOnce(new Error('invalid'));
     await chrome.storage.sync.set({ [STORAGE_KEYS.BLOCKLIST]: ['b.com'] });
     await flush();
-    expect(error).toHaveBeenCalledWith('[VI Safety] Rule sync failed:', expect.any(Error));
+    // B-23: Safari's Errors list shows only the first argument — it carries the cause.
+    expect(error).toHaveBeenCalledWith('[VI Safety] Rule sync failed: invalid', expect.any(Error));
     error.mockRestore();
   });
 

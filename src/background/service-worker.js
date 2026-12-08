@@ -83,13 +83,17 @@ const ruleOptions = (settings) => ({
 chrome.storage.onChanged.addListener((changes, area) => {
   const changed = (keys) => keys.some((key) => key in changes);
   if (area === 'sync' && changed(RULE_KEYS)) {
-    applyRules().catch((err) => console.error('[VI Safety] Rule sync failed:', err));
+    applyRules().catch((err) =>
+      console.error(`[VI Safety] Rule sync failed: ${err?.message ?? err}`, err)
+    );
   }
   if (
     (area === 'sync' && changed(CATEGORY_RULE_KEYS)) ||
     (area === 'local' && changed([LOCAL_KEYS.REMOTE_LISTS]))
   ) {
-    applyCategoryRules().catch((err) => console.error('[VI Safety] Category sync failed:', err));
+    applyCategoryRules().catch((err) =>
+      console.error(`[VI Safety] Category sync failed: ${err?.message ?? err}`, err)
+    );
   }
 });
 
@@ -311,7 +315,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   handleMessage(msg, sender)
     .then(sendResponse)
     .catch((err) => {
-      console.error('[VI Safety] Message error:', err);
+      // B-23: the text in the first argument — Safari's Errors list shows only that one.
+      console.error(`[VI Safety] Message error: ${err?.message ?? err}`, err);
       sendResponse({ ok: false, error: err.message });
     });
   return true; // keep channel open for async response
