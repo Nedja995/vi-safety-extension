@@ -5,7 +5,7 @@
  */
 
 import { MSG } from '../shared/constants.js';
-import { countBlockedRequests } from '../shared/dynamic-rules.js';
+import { countBlockedRequests, parseBadgeCount } from '../shared/dynamic-rules.js';
 
 const api = typeof browser !== 'undefined' ? browser : chrome;
 
@@ -48,6 +48,8 @@ async function refresh() {
  * rule matches — `activeTab` is granted by the toolbar click, so no
  * `declarativeNetRequestFeedback` is needed. Firefox has no `getMatchedRules`:
  * it shows the background's estimate (`pageBlockCount`, `request-counter.js`).
+ * Safari rejects `getMatchedRules` (`activeTab` not granted) but fills the badge:
+ * the count is read from the badge text instead (B-20).
  * @param {{ pageBlockCount?: number }} state - `GET_STATE` response
  */
 async function renderPageBlockCount(state) {
@@ -58,14 +60,22 @@ async function renderPageBlockCount(state) {
     }
     return;
   }
+  const [tab] = await api.tabs.query({ active: true, currentWindow: true }).catch(() => []);
+  if (tab?.id === undefined) return;
   try {
-    const [tab] = await api.tabs.query({ active: true, currentWindow: true });
-    if (tab?.id === undefined) return;
     const { rulesMatchedInfo } = await api.declarativeNetRequest.getMatchedRules({ tabId: tab.id });
     $statBlocked.textContent = countBlockedRequests(rulesMatchedInfo);
     $statBlockedLabel.textContent = 'Blocked on this page';
   } catch (err) {
-    console.warn('[VI Safety] Page block count unavailable:', err);
+    const badgeCount = parseBadgeCount(
+      await api.action?.getBadgeText({ tabId: tab.id }).catch(() => null)
+    );
+    if (badgeCount === null) {
+      console.warn('[VI Safety] Page block count unavailable:', err);
+      return;
+    }
+    $statBlocked.textContent = badgeCount;
+    $statBlockedLabel.textContent = 'Blocked on this page';
   }
 }
 

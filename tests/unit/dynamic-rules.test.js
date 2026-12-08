@@ -8,6 +8,7 @@ import {
   buildUserRules,
   buildCategoryRules,
   countBlockedRequests,
+  parseBadgeCount,
   USER_RULE_IDS,
   CATEGORY_RULE_IDS,
   ALL_CATEGORY_RULE_IDS,
@@ -133,6 +134,22 @@ describe('countBlockedRequests (B-09)', () => {
   });
   test('empty → 0', () => {
     expect(countBlockedRequests([])).toBe(0);
+  });
+});
+
+// B-20: Safari rejects getMatchedRules in the popup; the count comes from the badge text.
+describe('parseBadgeCount (B-20)', () => {
+  test('plain number → count', () => {
+    expect(parseBadgeCount('78')).toBe(78);
+    expect(parseBadgeCount('0')).toBe(0);
+  });
+  test('empty, placeholder or abbreviated text → null', () => {
+    for (const text of ['', ' 78', '78+', '1K', '999+', '-1', '7.5', '•']) {
+      expect(parseBadgeCount(text)).toBeNull();
+    }
+  });
+  test('non-string → null', () => {
+    for (const value of [undefined, null, 78]) expect(parseBadgeCount(value)).toBeNull();
   });
 });
 

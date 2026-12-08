@@ -180,3 +180,14 @@ export function countBlockedRequests(rulesMatchedInfo) {
       : rule.ruleId < NON_BLOCKING_RULE_ID_MIN
   ).length;
 }
+
+/**
+ * Block count from the toolbar badge text (B-20). Safari fills the badge through
+ * `displayActionCountAsBadgeText` but rejects `getMatchedRules` from the popup
+ * (`activeTab` not granted), so the popup falls back to `action.getBadgeText`.
+ * @param {unknown} text - `action.getBadgeText` result
+ * @returns {number | null} the count, or `null` when the text is not a plain number
+ */
+export function parseBadgeCount(text) {
+  return typeof text === 'string' && /^\d+$/.test(text) ? Number(text) : null;
+}
