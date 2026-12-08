@@ -133,5 +133,5 @@ Format: `- <imperative rule> — <root cause> (YYYY-MM-DD)`. Add a line whenever
 - No obfuscation of shipped code — Chrome Web Store and Firefox AMO reject it; minification only (2026-12-04).
 - No credentials in the git remote URL (`https://<token>@github.com/...`) — a token was exposed this way (2026-12-04).
 - No speculative helpers — write a helper together with the feature and test that use it; the scaffold's `dom-utils.js` held 4 unused functions and alone failed the coverage gate (2026-12-04).
-- Serialize every `updateDynamicRules` caller through a promise queue — Safari executes overlapping calls out of order and rejects fixed rule ids as duplicates (B-19, 2026-12-07).
+- Run every DNR call (`updateDynamicRules`, `updateEnabledRulesets`) through the one rule-sync queue — Safari executes overlapping calls out of order or fails them (B-19 2026-12-07, B-23 2026-12-08).
 - Give the user's DNR rules a priority above every list rule — EasyList uses priorities 1000–2010, so an allowlist at priority 2 would lose to list rules (2026-12-05).

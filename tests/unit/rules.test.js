@@ -15,6 +15,7 @@ import {
   isSiteBlocked,
   tabHost,
   parseBlockedUrl,
+  listedCategory,
 } from '../../src/shared/rules.js';
 
 describe('normaliseHost', () => {
@@ -279,5 +280,37 @@ describe('AD-14: isSiteBlocked', () => {
   });
   test('without a category only the blocklist counts', () => {
     expect(isSiteBlocked('phish.example', null, [], { phishing: true })).toBe(false);
+  });
+});
+
+// B-22: page check while the browser rejects the category rules (Safari).
+describe('B-22: listedCategory', () => {
+  const lists = { malware: new Set(['mal.example']), phishing: new Set(['www.phish.example']) };
+  const ON = { malware: true, phishing: true };
+
+  test('matches the listed host and its subdomains on a label boundary', () => {
+    expect(listedCategory('https://mal.example/a', lists, ON)).toBe('malware');
+    expect(listedCategory('http://a.b.mal.example/', lists, ON)).toBe('malware');
+    expect(listedCategory('https://notmal.example/', lists, ON)).toBeNull();
+    expect(listedCategory('https://example/', lists, ON)).toBeNull();
+  });
+
+  test('keeps www. — list entries are exact hosts', () => {
+    expect(listedCategory('https://www.phish.example/', lists, ON)).toBe('phishing');
+    expect(listedCategory('https://phish.example/', lists, ON)).toBeNull();
+  });
+
+  test('ignores categories that are OFF', () => {
+    expect(listedCategory('https://mal.example/', lists, { ...ON, malware: false })).toBeNull();
+    expect(listedCategory('https://mal.example/', lists, undefined)).toBeNull();
+  });
+
+  test('host case and trailing dot are normalised', () => {
+    expect(listedCategory('https://MAL.Example./', lists, ON)).toBe('malware');
+  });
+
+  test('non-http(s) and invalid URLs never match', () => {
+    expect(listedCategory('ftp://mal.example/', lists, ON)).toBeNull();
+    expect(listedCategory('not a url', lists, ON)).toBeNull();
   });
 });

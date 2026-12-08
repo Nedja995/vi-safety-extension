@@ -55,6 +55,8 @@ export const LOCAL_KEYS = {
   REMOTE_LISTS: 'vi_remote_lists',
   /** Time (ms) of the last successful check — kept apart, so a `304` does not re-apply the rules. */
   REMOTE_LISTS_CHECKED_AT: 'vi_remote_lists_checked_at',
+  /** `true` while the browser rejects the category rules (B-22: Safari caps dynamic rules at ~40k domains) — pages are checked on load instead. */
+  CATEGORY_FALLBACK: 'vi_category_fallback',
 };
 
 /** Signed remote lists (AD-14), built and published by the `vi-safety-lists` repository. */

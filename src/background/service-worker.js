@@ -14,6 +14,8 @@ import {
   REMOTE_LISTS_PERIOD_MINUTES,
   REMOTE_LISTS_PUBLIC_KEY,
   REMOTE_LIST_CATEGORIES,
+  BLOCK_PAGE_PLAIN_PARAM,
+  BLOCK_PAGE_CATEGORY_PARAM,
 } from '../shared/constants.js';
 import { storageSet, getSettings, localGet, localSet } from '../shared/storage.js';
 import {
@@ -23,6 +25,7 @@ import {
   allowHost,
   removeFromList,
   tabHost,
+  listedCategory,
 } from '../shared/rules.js';
 import {
   buildUserRules,
@@ -90,20 +93,28 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
 });
 
-/** User rule syncs run sequentially so overlapping storage and message triggers never collide in Safari. */
-let userRuleSync = Promise.resolve();
+/** Every rule update runs through one queue — Safari fails overlapping DNR calls (B-19, B-23). */
+let ruleSync = Promise.resolve();
+
+/**
+ * Run a rule sync after every earlier one has finished; an earlier failure does not block it.
+ * @param {() => Promise<void>} sync
+ * @returns {Promise<void>}
+ */
+function enqueueRuleSync(sync) {
+  ruleSync = ruleSync.catch(() => {}).then(sync);
+  return ruleSync;
+}
 
 /**
  * Apply the stored settings to the network rules (AD-05): the master toggle
  * switches the static ruleset (B-08) and the user-list dynamic rules. Chrome
  * resets the enabled static rulesets to the manifest on extension update.
- * Serialized via `userRuleSync` so Safari never executes concurrent
- * `updateDynamicRules` calls for the same fixed rule IDs.
+ * Queued with the category syncs (`enqueueRuleSync`, B-19, B-23).
  * @returns {Promise<void>}
  */
 function applyRules() {
-  userRuleSync = userRuleSync.catch(() => {}).then(syncUserRules);
-  return userRuleSync;
+  return enqueueRuleSync(syncUserRules);
 }
 
 /** One user-rule sync — see `applyRules`. */
@@ -173,19 +184,19 @@ async function updateRemoteLists() {
   await localSet(changed ? { [LOCAL_KEYS.REMOTE_LISTS]: record, ...checked } : checked);
 }
 
-/** Category syncs run one after another: each takes ~1 s, and an older sync finishing last would undo a newer one. */
-let categorySync = Promise.resolve();
-
 /**
  * Apply the stored remote lists to the category rules: only categories that are ON,
- * none while protection is OFF. Separate from `applyRules` — adding ~300k domains
- * takes about a second, which an allow / block click must not wait for.
+ * none while protection is OFF. Queued with the user-rule syncs (`enqueueRuleSync`):
+ * an older sync finishing last would undo a newer one, and Safari fails overlapping
+ * DNR calls (B-23) — a click can wait for a running category sync (~1 s on Chrome).
  * @returns {Promise<void>}
  */
 function applyCategoryRules() {
-  categorySync = categorySync.catch(() => {}).then(syncCategoryRules);
-  return categorySync;
+  return enqueueRuleSync(syncCategoryRules);
 }
+
+/** B-22: domains per category as `Set`s, built on the first page check after the worker starts. */
+let _categorySets;
 
 /** One category sync — see `applyCategoryRules`. */
 async function syncCategoryRules() {
@@ -193,16 +204,61 @@ async function syncCategoryRules() {
   const lists = settings[STORAGE_KEYS.ENABLED]
     ? (await localGet(LOCAL_KEYS.REMOTE_LISTS))[LOCAL_KEYS.REMOTE_LISTS]
     : undefined;
-  await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: ALL_CATEGORY_RULE_IDS,
-    addRules: lists
-      ? buildCategoryRules(
-          lists.categories,
-          settings[STORAGE_KEYS.CATEGORIES],
-          ruleOptions(settings)
-        )
-      : [],
-  });
+  const addRules = lists
+    ? buildCategoryRules(lists.categories, settings[STORAGE_KEYS.CATEGORIES], ruleOptions(settings))
+    : [];
+  _categorySets = undefined;
+  try {
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds: ALL_CATEGORY_RULE_IDS,
+      addRules,
+    });
+    // B-22: Safari can accept the update and still drop the rules — read them back.
+    const kept = new Set(
+      (await chrome.declarativeNetRequest.getDynamicRules()).map((rule) => rule.id)
+    );
+    if (!addRules.every((rule) => kept.has(rule.id))) {
+      throw new Error('category rules were not kept by the browser');
+    }
+  } catch (err) {
+    // B-22: Safari caps dynamic rules at ~40k domains in total — check pages on load instead.
+    console.warn('[VI Safety] Category rules rejected — checking pages on load:', err);
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds: ALL_CATEGORY_RULE_IDS,
+      addRules: [],
+    });
+    await localSet({ [LOCAL_KEYS.CATEGORY_FALLBACK]: true });
+    return;
+  }
+  await localSet({ [LOCAL_KEYS.CATEGORY_FALLBACK]: false });
+}
+
+/** @returns {Promise<Record<string, Set<string>>>} */
+async function loadCategorySets() {
+  const lists = (await localGet(LOCAL_KEYS.REMOTE_LISTS))[LOCAL_KEYS.REMOTE_LISTS];
+  return Object.fromEntries(
+    REMOTE_LIST_CATEGORIES.map((id) => [id, new Set(lists?.categories?.[id] ?? [])])
+  );
+}
+
+/**
+ * Block page URL for a page in a listed category while the category rules are
+ * rejected (B-22); `undefined` when the page may load.
+ * @param {string} pageUrl
+ * @param {object} settings
+ * @returns {Promise<string | undefined>}
+ */
+async function categoryRedirect(pageUrl, settings) {
+  if (!settings[STORAGE_KEYS.ENABLED]) return undefined;
+  const flag = (await localGet(LOCAL_KEYS.CATEGORY_FALLBACK))[LOCAL_KEYS.CATEGORY_FALLBACK];
+  if (!flag) return undefined;
+  _categorySets ??= loadCategorySets();
+  const category = listedCategory(pageUrl, await _categorySets, settings[STORAGE_KEYS.CATEGORIES]);
+  if (!category) return undefined;
+  const target = new URL(BLOCK_PAGE_URL);
+  if (!settings[STORAGE_KEYS.SHOW_WARNINGS]) target.searchParams.set(BLOCK_PAGE_PLAIN_PARAM, '');
+  target.searchParams.set(BLOCK_PAGE_CATEGORY_PARAM, category);
+  return `${target.href}#${pageUrl}`;
 }
 
 // ─── Element Hiding (AD-12) ──────────────────────────────────────────────────
@@ -271,12 +327,18 @@ async function handleMessage(msg, sender) {
       // B-05: a content script asks for its own tab; the popup has no sender.tab.
       const tab = sender.tab ?? (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
       const host = tab?.url ? tabHost(tab.url, BLOCK_PAGE_URL) : ''; // B-16
+      const isAllowed = isInList(host, settings[STORAGE_KEYS.ALLOWLIST]);
       return {
         enabled: settings[STORAGE_KEYS.ENABLED],
         host,
-        isAllowed: isInList(host, settings[STORAGE_KEYS.ALLOWLIST]),
+        isAllowed,
         isBlocked: isInList(host, settings[STORAGE_KEYS.BLOCKLIST]),
         showWarnings: settings[STORAGE_KEYS.SHOW_WARNINGS],
+        // B-22: only a content script (sender.tab) is redirected, never the popup.
+        redirect:
+          sender.tab?.url && !isAllowed
+            ? await categoryRedirect(sender.tab.url, settings)
+            : undefined,
       };
     }
 

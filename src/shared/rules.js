@@ -139,6 +139,33 @@ export function isSiteBlocked(host, category, blocklist, categories) {
 }
 
 /**
+ * Category of a page when the category rules are rejected (B-22): the first category
+ * that is ON whose domains hold the page host or a parent domain — label boundary,
+ * like `requestDomains` (AD-09). `www.` is not stripped: list entries are exact hosts.
+ * @param {string} pageUrl
+ * @param {Record<string, Set<string>>} lists - domains per category
+ * @param {Record<string, boolean> | undefined} categories - the user's category toggles
+ * @returns {string | null} category id
+ */
+export function listedCategory(pageUrl, lists, categories) {
+  let url;
+  try {
+    url = new URL(pageUrl);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  const labels = url.hostname.toLowerCase().replace(/\.$/, '').split('.');
+  for (const [id, domains] of Object.entries(lists)) {
+    if (!categories?.[id]) continue;
+    for (let i = 0; i < labels.length - 1; i += 1) {
+      if (domains.has(labels.slice(i).join('.'))) return id;
+    }
+  }
+  return null;
+}
+
+/**
  * Decide whether the content script shows the block overlay.
  * The allowlist wins over the blocklist (same rule as the Firefox `webRequest` path);
  * the *"Show block warning page"* setting turns the overlay off (AD-05).

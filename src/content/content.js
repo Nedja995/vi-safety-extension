@@ -25,6 +25,11 @@ const OVERLAY_ID = 'vi-safety-overlay';
     return; // Extension context invalidated or not ready
   }
 
+  // B-22: a page in a category list while the browser rejects the category rules.
+  if (response?.redirect) {
+    location.replace(response.redirect);
+    return;
+  }
   if (shouldShowOverlay(response)) showBlockOverlay(response.host);
 })();
 

@@ -43,6 +43,7 @@ globalThis.chrome = {
     updateDynamicRules: jest.fn(async ({ removeRuleIds, addRules }) => {
       dynamicRules = [...dynamicRules.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
     }),
+    getDynamicRules: jest.fn(async () => dynamicRules),
   },
   scripting: { insertCSS: jest.fn(async () => {}) },
   tabs: { query: jest.fn(async () => [{ url: 'https://active.example/' }]) },
@@ -464,6 +465,136 @@ describe('AD-14: remote lists', () => {
 });
 
 // v0.5.2: the popup's site toggle ON takes the site off the allowlist only.
+// B-22 (fixed 2026-12-08): Safari rejects category rules above ~40k domains in total;
+// pages in a category list are then redirected by the content script (GET_STATE → redirect).
+describe('B-22: category page check when the category rules are rejected', () => {
+  const LISTS = { malware: ['mal.example'], phishing: ['phish.example'] };
+  const page = (url) => send({ action: MSG.GET_STATE }, { tab: { url } });
+  const rejectCategoryRules = () =>
+    chrome.declarativeNetRequest.updateDynamicRules.mockImplementation(
+      async ({ removeRuleIds, addRules }) => {
+        if (addRules.some((r) => r.id >= 10)) throw new Error('Unable to load rules.');
+        dynamicRules = [...dynamicRules.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
+      }
+    );
+  const origUpdate = chrome.declarativeNetRequest.updateDynamicRules.getMockImplementation();
+
+  beforeEach(() => {
+    mockLocal[LOCAL_KEYS.REMOTE_LISTS] = { version: 5, etag: '"e1"', categories: LISTS };
+  });
+  afterEach(() => chrome.declarativeNetRequest.updateDynamicRules.mockImplementation(origUpdate));
+
+  test('B-22: a rejected sync warns, keeps no category rules and redirects listed pages', async () => {
+    rejectCategoryRules();
+    dynamicRules = [{ id: 12 }];
+    await chrome.storage.sync.set({ [STORAGE_KEYS.CATEGORIES]: { malware: true, phishing: true } });
+    await flush();
+    expect(warn).toHaveBeenCalledWith(
+      '[VI Safety] Category rules rejected — checking pages on load:',
+      expect.any(Error)
+    );
+    expect(dynamicRules.filter((r) => r.id >= 10)).toEqual([]);
+    expect(mockLocal[LOCAL_KEYS.CATEGORY_FALLBACK]).toBe(true);
+    expect((await page('https://a.phish.example/x?y=1')).redirect).toBe(
+      'chrome-extension://abc/blockpage/blockpage.html?category=phishing#https://a.phish.example/x?y=1'
+    );
+    expect((await page('https://clean.example/')).redirect).toBeUndefined();
+  });
+
+  test('B-22: rules the browser accepts but does not keep also start the page check', async () => {
+    // Safari 26 (user 2026-12-07): the update resolves, getDynamicRules() returns no category rules.
+    chrome.declarativeNetRequest.updateDynamicRules.mockImplementation(
+      async ({ removeRuleIds, addRules }) => {
+        dynamicRules = [
+          ...dynamicRules.filter((r) => !removeRuleIds.includes(r.id)),
+          ...addRules.filter((r) => r.id < 10),
+        ];
+      }
+    );
+    await chrome.storage.sync.set({ [STORAGE_KEYS.CATEGORIES]: { malware: true, phishing: true } });
+    await flush();
+    expect(mockLocal[LOCAL_KEYS.CATEGORY_FALLBACK]).toBe(true);
+    expect((await page('https://mal.example/')).redirect).toContain('category=malware');
+  });
+
+  test('B-22: warnings OFF → plain block page', async () => {
+    rejectCategoryRules();
+    await chrome.storage.sync.set({ [STORAGE_KEYS.SHOW_WARNINGS]: false });
+    await flush();
+    expect((await page('https://mal.example/')).redirect).toBe(
+      'chrome-extension://abc/blockpage/blockpage.html?plain=&category=malware#https://mal.example/'
+    );
+  });
+
+  test('B-22: no redirect when allowlisted, category OFF, protection OFF or for the popup', async () => {
+    rejectCategoryRules();
+    await chrome.storage.sync.set({
+      [STORAGE_KEYS.CATEGORIES]: { malware: false, phishing: true },
+      [STORAGE_KEYS.ALLOWLIST]: ['phish.example'],
+    });
+    await flush();
+    expect((await page('https://phish.example/')).redirect).toBeUndefined();
+    expect((await page('https://mal.example/')).redirect).toBeUndefined();
+    expect((await send({ action: MSG.GET_STATE })).redirect).toBeUndefined();
+    mockStore[STORAGE_KEYS.ENABLED] = false;
+    mockStore[STORAGE_KEYS.ALLOWLIST] = [];
+    expect((await page('https://phish.example/')).redirect).toBeUndefined();
+  });
+
+  test('B-22: rules that load clear the fallback — no page check', async () => {
+    mockLocal[LOCAL_KEYS.CATEGORY_FALLBACK] = true;
+    await chrome.storage.sync.set({ [STORAGE_KEYS.CATEGORIES]: { malware: true, phishing: true } });
+    await flush();
+    expect(mockLocal[LOCAL_KEYS.CATEGORY_FALLBACK]).toBe(false);
+    expect(dynamicRules.filter((r) => r.id >= 10)).toHaveLength(4);
+    expect((await page('https://mal.example/')).redirect).toBeUndefined();
+  });
+});
+
+// B-23 (fixed 2026-12-08): Safari fails updateEnabledRulesets while a category update runs.
+describe('B-23: user and category syncs share one queue', () => {
+  test('B-23: a click during a running category sync never overlaps it', async () => {
+    const D = chrome.declarativeNetRequest;
+    const origDynamic = D.updateDynamicRules.getMockImplementation();
+    const origRulesets = D.updateEnabledRulesets.getMockImplementation();
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const tracked = (fn) => async (arg) => {
+      inFlight += 1;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      await fn(arg);
+      inFlight -= 1;
+    };
+    D.updateDynamicRules.mockImplementation(tracked(origDynamic));
+    D.updateEnabledRulesets.mockImplementation(tracked(origRulesets));
+    mockLocal[LOCAL_KEYS.REMOTE_LISTS] = {
+      version: 5,
+      etag: '"e1"',
+      categories: { malware: ['mal.example'], phishing: ['phish.example'] },
+    };
+    try {
+      await chrome.storage.sync.set({
+        [STORAGE_KEYS.CATEGORIES]: { malware: true, phishing: true },
+      });
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      await send({ action: MSG.ALLOW_SITE, host: 'a.com' });
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      expect(maxInFlight).toBe(1);
+      expect(dynamicRules.map((r) => r.id).sort((a, b) => a - b)).toEqual([
+        USER_RULE_IDS.ALLOWLIST,
+        10,
+        11,
+        12,
+        13,
+      ]);
+    } finally {
+      D.updateDynamicRules.mockImplementation(origDynamic);
+      D.updateEnabledRulesets.mockImplementation(origRulesets);
+    }
+  });
+});
+
 describe('PROTECT_SITE', () => {
   test('removes the host (and its www. form) from the allowlist and re-syncs the rules', async () => {
     mockStore[STORAGE_KEYS.ALLOWLIST] = ['www.a.com', 'other.com'];
