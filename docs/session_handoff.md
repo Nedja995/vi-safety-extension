@@ -9,10 +9,10 @@
 ## 1. Active Pointer
 
 - **Project:** `vi-safety-extension` | **Targets:** Chrome, Edge, Safari (MV3) · Firefox (MV2)
-- **Branch:** `main` | **Last release:** `v0.5.2` (2026-12-08, `CHANGELOG.md` [0.5.2]); last commit `522ee4b` (ViGuard rename)
-- **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`, `0515ed7` · v0.3.2 `f7a6fca`, `06ba4d8`, `9ff2940` · v0.4.1 (in progress) / v0.4.2 `bb1106a`, `bb6a6d9`, `f7aea9a`, `975c9ab`, `2279a8f`, `ca646f2` · v0.4.3 `6ca379b`, `83fb409`, `74bd889`, `2f45b85`, `b468a7a`, `c0b871a`, `8282a6a` · v0.5.1 `75ebb91`, `2c333c1`, `aabc96c`, `cdcd8f0`, `6c4dd54`, `3456b06`, `194b29f` · v0.5.2 `c939596`, `e258af0`, `fb414b5`
-- **Active milestone:** v0.4.1 close-out — B-19 Firefox parity (user 2026-12-08; plan in `TODO.md` v0.4.1). Then v0.5.3 (plan first).
-- **Current focus:** B-19 Firefox parity — shared `src/shared/serial-queue.js` for both backgrounds. Safari converted app works (Xcode, `com.vitec.viguardext`, user 2026-12-08); B-19–B-24 closed (B-23 not reproduced); open bugs: B-02.
+- **Branch:** `main` | **Last release:** `v0.5.2` (2026-12-08, `CHANGELOG.md` [0.5.2]); last commit `5651fe1` (B-19 Firefox parity)
+- **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`, `0515ed7` · v0.3.2 `f7a6fca`, `06ba4d8`, `9ff2940` · v0.4.1 closed 2026-12-08 (last `43c4a71`, `5651fe1`; no release tag) · v0.4.2 `bb1106a`, `bb6a6d9`, `f7aea9a`, `975c9ab`, `2279a8f`, `ca646f2` · v0.4.3 `6ca379b`, `83fb409`, `74bd889`, `2f45b85`, `b468a7a`, `c0b871a`, `8282a6a` · v0.5.1 `75ebb91`, `2c333c1`, `aabc96c`, `cdcd8f0`, `6c4dd54`, `3456b06`, `194b29f` · v0.5.2 `c939596`, `e258af0`, `fb414b5`
+- **Active milestone:** v0.5.3 Threat Block Page — scope proposal waiting for the user's `[DECISION]` (`TODO.md` v0.5.3). No code started.
+- **Current focus:** v0.5.3 plan approval. v0.4.1 closed (B-19 Firefox parity committed `5651fe1`, Firefox stress test passed, user 2026-12-08). Open bugs: B-02.
 - **Version numbers:** `package.json` `0.5.2` (= last release) is the single source, injected into every built manifest (AD-01).
 
 ---
@@ -32,17 +32,17 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **Before release (v0.4.1):** done — rename, icons, Xcode conversion, Safari API check, B-21 / B-23 closed (`TODO.md` v0.4.1). Optional: `extensionPath` check (8 list rules). The store description names unimplemented features — fix before the first store submission.
-2. **Now:** B-19 Firefox parity — code done; Firefox manual check (user, `TODO.md` v0.4.1 Verify), then commit.
-3. **Then:** v0.5.3 (plan first); possible follow-up B-22 option B (no category re-attempt while the fallback is active — no `TODO.md` item yet).
+1. **Now:** v0.5.3 — user approves or changes the scope proposal (`TODO.md` v0.5.3 `[DECISION]`, recommended 1A + 2 + 3 + 4); then write the approved plan into `TODO.md` (files, tests, verify), then code.
+2. **Before the first store submission:** the store description names unimplemented features (`TODO.md` v0.4.1 rename item).
+3. **Later (unscheduled, `TODO.md`):** block statistics per category (v0.5.3 idea); B-22 option B (v0.5.5); optional `extensionPath` check (8 list rules, v0.4.1).
 
 ---
 
 ## 4. Blockers, Open User Decisions & Do-Not-Raise
 
-- **Waiting on the user:** commits (v0.5.1 release, v0.5.2 popup); manual popup checks; Mac for Safari (v0.4.1). Licence of `lists.json` and Tempest's reply: `TODO.md` v0.6.0 (not blocking).
-- **Open decisions (not scheduled before v0.5.x):** free / paid tiers — `TODO.md` v0.6.0 `[DECISION]` (tentative); lists outgrowing `storage.sync` — `TODO.md` v0.5.3 `[DECISION]`.
-- **Known gaps** (documented or intended, not implemented — never "verify" these): AD-04, AD-05, AD-14 Status lines; `TODO.md` v0.3.1, v0.4.3, v0.5.3 *Large Lists & Device Sync*.
+- **Waiting on the user:** v0.5.3 scope decision (`TODO.md` v0.5.3). Licence of `lists.json` and Tempest's reply: `TODO.md` v0.6.0 (not blocking).
+- **Open decisions (not scheduled before v0.5.x):** free / paid tiers — `TODO.md` v0.6.0 `[DECISION]` (tentative); lists outgrowing `storage.sync` — `TODO.md` v0.5.5 `[DECISION]`.
+- **Known gaps** (documented or intended, not implemented — never "verify" these): AD-04, AD-05, AD-14 Status lines; `TODO.md` v0.3.1, v0.4.3, v0.5.5 *Large Lists & Device Sync*.
 - **Do-not-raise (user decisions):**
   - The git `origin` URL embeds a GitHub token — keep it; the repo is public, the token is only in the local `.git/config` (user, 2026-12-05, re-confirmed).
   - B-04 won't fix (user, 2026-12-04).
@@ -53,8 +53,8 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted touched files (B-19 parity, 2026-12-08):** `src/shared/serial-queue.js` (new), `src/background/service-worker.js`, `src/background/background.firefox.js`, `tests/unit/serial-queue.test.js` (new), `tests/unit/background.firefox.test.js`, `AGENTS.md`, `docs/architecture.md`, `CHANGELOG.md`, `TODO.md`, this file. `docs/qa/index.html` is the user's own.
-- **Verified (2026-12-08):** automated (VM, Node 22) — 290 tests (B-20 `parseBadgeCount` +3), lint 0 errors (2 old warnings), `format:check` clean, Safari webpack build to `/tmp`; B-22 tests fail on the pre-fix worker, the B-23 test fails with two queues (2 calls in flight). Manual (user, Safari 26 on macOS 26): B-19 fixed (`2b87320`, badge 79, Edge re-check passed); `requestDomains` loads and blocks (allowlist rule, test `block` rule); remote lists download and verify (malware 67,312, phishing 238,270); B-22 fallback — warning *category rules were not kept by the browser*, `vi_category_fallback: true`, `example.org` added to the stored phishing list → block page with `category=phishing`, warnings / Phishing toggles behave as expected. Real host (user 2026-12-08): `0-105.com` (Tempest malware list) → VI Safety block page; the page shows no category (finding → `TODO.md` v0.5.3).
+- **Uncommitted touched files:** `TODO.md`, this file (session close-out 2026-12-17: v0.5.3 proposal recorded, handoff refreshed — docs only). `docs/qa/index.html` is the user's own.
+- **Verified (2026-12-08):** B-19 parity — VM (Node 22) 304 tests, coverage threshold met, lint 0 errors (2 old warnings), format clean, 4 webpack builds, `web-ext lint` 0 errors (1 known AD-11 warning); both `B-19` tests failed on the pre-fix code (2 DNR calls in flight). Firefox stress test passed (user 2026-12-08).
 - **Not possible here (VM):** `npm run build:all` (`dist/` cannot be deleted → webpack `clean` EPERM; build one target to `/tmp` with `node node_modules/webpack-cli/bin/cli.js --config webpack.config.js --env target=<t> --output-path /tmp/<t>`); `npx prettier` misbehaves — use `node node_modules/prettier/bin/prettier.cjs --check …`; run Jest from a copy outside `mnt/` (`node_modules` symlinked); no CA bundle (HTTPS fetches run in the cloud container); `gh` has no repo access.
 - **macOS sessions:** commands are **zsh**, not `cmd.exe` (AGENTS.md §1); repo `/Users/macbook_air/__PROJECTS/proj_vi_safety/vi-safety-extension`. Safari: Settings → Developer → *Add Temporary Extension…* → `dist/safari`; after `npm run build:safari` press *Reload*. Background console: Develop → Web Extension Background Content → VI Safety. `phishing-test.vi-safety.example` cannot test the Safari fallback (no DNS → no page → no content script); add a resolving host to the stored list from the background console instead (`TODO.md` v0.4.1 B-22).
-- **Exact next edit or command:** user — `npm run build:all`, then the Firefox manual check (`npm run fx:run`, `TODO.md` v0.4.1 B-19 parity Verify); on pass: tick the item, commit. Then v0.5.3 (plan first).
+- **Exact next edit or command:** new session — read `TODO.md` v0.5.3, ask the user to approve the `[DECISION]` scope (1A / 1B, points 2–4); after approval write the detailed plan (files, tests, verify) into that item and this §5, then code. Do not start code before approval.
