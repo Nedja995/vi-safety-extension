@@ -11,7 +11,7 @@
 - **Last release:** `v0.5.2` (2026-12-08). v0.5.3 committed 2026-12-31 (`abe96ae`, `6b2d99c`), not released — `[DECISION]` in `docs/QA/TODO.md` → *Publishing*.
 - **Version:** `package.json` `0.5.2` is the single source (AD-01).
 - **Open bugs:** B-02, B-25 (`docs/QA/TODO.md` → Open Bugs Register).
-- **Current focus:** docs restructure of 2026-12-31 (§5) — waiting for the user's review and commit; then the next milestone (§3).
+- **Current focus:** next version *Small Fixes* (§3). Docs restructure of 2026-12-31 done and pushed (`415aa87`).
 
 ---
 
@@ -31,15 +31,15 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **Now:** user reviews and commits the docs restructure (§5). Then on Windows: `npm run test:e2e:install`, `npm run test:e2e` → 13 passed (`docs/QA/TODO.md` → *QA — Browser Tests*).
-2. **Next version:** *Small Fixes* (overlay **Allow This Site**, then the `qa-capture` automated UI test skill) in `docs/QA/TODO.md`; also open: B-25 fix (`src/blockpage/blockpage.js`, check QA-B10) · store-description fix (`docs/QA/TODO.md` → *Publishing*) · an unscheduled item (*Ideas*, v0.5.4, v0.5.5).
-3. **Publishing (not scheduled):** v0.5.3 release `[DECISION]`, store description and AMO reviewer notes before the first submission.
+1. **Now — Windows check:** user runs `npm ci && npm run test:e2e:install`, then `npm run test:e2e` → 13 passed (`docs/QA/TODO.md` → *QA — Browser Tests*). `qa-capture` depends on it.
+2. **Next version — Small Fixes** (`docs/QA/TODO.md`), in order: (a) overlay **Allow This Site** removed (`src/content/`); (b) `qa-capture` — local Windows dev feature, automated UI tests that read badge / popup data and save screenshots. Plan each in `docs/QA/TODO.md` before code (`AGENTS.md` §3).
+3. **Then:** B-25 fix (`src/blockpage/blockpage.js`, check QA-B10) or *Publishing* (v0.5.3 release `[DECISION]`, store description, AMO reviewer notes).
 
 ---
 
 ## 4. Blockers, Open User Decisions & Do-Not-Raise
 
-- **Waiting on the user:** licence of `lists.json` and Tempest's reply — `docs/QA/TODO.md` v0.6.0 (not blocking).
+- **Waiting on the user:** `docs/QA/quick-start.md` step 1 says `npm uninstall -D @playwright/test or … selenium-webdriver` — that would remove the AD-16 tool; user to confirm removing that line. Licence of `lists.json` and Tempest's reply — `docs/QA/TODO.md` v0.6.0 (not blocking).
 - **Open decisions:** free / paid tiers (v0.6.0, tentative); lists outgrowing `storage.sync` (v0.5.5) — both in `docs/QA/TODO.md`.
 - **Known gaps** (never "verify" these): the Status lines of AD-04, AD-05, AD-10, AD-12, AD-14.
 - **Do-not-raise (user decisions):**
@@ -52,5 +52,5 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Docs restructure (user 2026-12-31), uncommitted:** ADRs trimmed to Decision / Rules / Status / Refs, full old text in `docs/archive/architecture/AD-xx.md`; QA rules → `.agents/skills/qa/SKILL.md`, check list → `docs/QA/CHECKS.md` (`docs/QA/SKILL.md` removed); environment notes → `.agents/skills/session-env/SKILL.md`; `AGENTS.md` deduplicated, pitfalls numbered P-01 … P-09, archive rules in §4; `CHANGELOG.md` milestones v0.1 – v0.4 → `docs/archive/changelog/`; snapshots of the old `AGENTS.md` and handoff in `docs/archive/agents/`, `docs/archive/handoff/`.
-- **Exact next edit or command:** user — `git diff --stat`, review, then commit and push.
+- **Open in the project settings (user):** the Claude Project instructions still name the repo as `D:\__STORAGE\__DEV\__PROJECTS\vi-safety-extension`; it now lives at `F:\__STORAGE\__PROJECTS_F\vi-safety-extension`.
+- **Exact next edit or command:** user — `npm run test:e2e` on Windows; then a new session plans *Small Fixes* (a) in `docs/QA/TODO.md`.
