@@ -55,6 +55,9 @@ async function refresh() {
 async function renderPageBlockCount(state) {
   if (!api.declarativeNetRequest?.getMatchedRules) {
     if (typeof state.pageBlockCount === 'number') {
+      // TODO: add sum of all
+      console.debug('[ViGuard] Page block count (background estimate):', state.pageBlockCount);
+
       $statBlocked.textContent = state.pageBlockCount;
       $statBlockedLabel.textContent = 'Blocked on this page (approx.)';
     }
@@ -71,7 +74,8 @@ async function renderPageBlockCount(state) {
       await api.action?.getBadgeText({ tabId: tab.id }).catch(() => null)
     );
     if (badgeCount === null) {
-      console.warn('[ViGuard] Page block count unavailable:', err);
+      // Expected without a toolbar click (no `activeTab`) — not an extension error.
+      console.debug('[ViGuard] Page block count unavailable:', err);
       return;
     }
     $statBlocked.textContent = badgeCount;

@@ -31,7 +31,7 @@ Unit gates always run first: `npm run verify`
 | Way | Browsers | State |
 | :--- | :--- | :--- |
 | **Claude session** — ask _"run the browser checks for this change (`docs/QA/CHECKS.md`)"_ | Chrome, Edge, Firefox (Linux builds) | Works; done 2026-12-31 for the checks marked **Auto** or **Local** in `docs/QA/CHECKS.md`. For Edge and Firefox the scripts are not in the repo, so a new session has to write them again |
-| **Local command** — `npm run test:e2e` (AD-16); also GitHub → _Actions_ → _Browser Tests_ → _Run workflow_ | Chromium with `dist/chrome` | Checks marked **Local** in `docs/QA/CHECKS.md`. Screenshots: directly in `test-results/`, named `<check id>-<what>.png` (`picturePath`, `tests/e2e/extension-fixture.js`) |
+| **Local command** — `npm run test:e2e` (AD-16); also GitHub → _Actions_ → _Browser Tests_ → _Run workflow_ | Chromium with `dist/chrome` | Checks marked **Local** in `docs/QA/CHECKS.md`. Screenshots: directly in `test-results/`, named `<check id>-<what>-<dark or light>.png` (`screenshotThemes`, `tests/e2e/extension-fixture.js`); listed at the end of the run |
 | **By hand** | Safari always; the rest for checks marked **Hand** | — |
 
 Safari has no automated way here: every Safari check is by hand on the Mac.

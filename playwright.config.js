@@ -12,4 +12,5 @@ export default defineConfig({
   timeout: 30_000,
   maxFailures: 3, // a failed list download would otherwise time out once per test
   reporter: 'list',
+  globalTeardown: './tests/e2e/list-screenshots.js',
 });

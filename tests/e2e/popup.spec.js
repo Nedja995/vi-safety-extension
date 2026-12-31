@@ -16,7 +16,9 @@ test('QA-P1: normal site → Active, Protected', async ({ page, openPopupFor }, 
   await popup.expectText('#site-host', 'example.org');
   await popup.expectText('#master-label', 'Active');
   await popup.expectText('#site-label', 'Protected');
-  await popup.screenshot(picturePath(testInfo, 'QA-P1-popup-normal-site.png'));
+  await popup.screenshotThemes((theme) =>
+    picturePath(testInfo, `QA-P1-popup-normal-site-${theme}.png`)
+  );
 });
 
 test('QA-P2: phishing block page → Blocked · Phishing', async ({
@@ -38,13 +40,17 @@ test('QA-P2, QA-P3, QA-P4: site toggle on a malware block page', async ({
   await page.goto(siteUrl);
   const popup = await openPopupFor(page);
   await popup.expectText('#site-label', 'Blocked · Malware');
-  await popup.screenshot(picturePath(testInfo, 'QA-P2-popup-malware.png'));
+  await popup.screenshotThemes((theme) =>
+    picturePath(testInfo, `QA-P2-popup-malware-${theme}.png`)
+  );
 
   await popup.click(SITE_TOGGLE);
   await expect(page).toHaveURL(siteUrl); // leaves the block page without F5
   await popup.expectText('#site-label', 'Unprotected');
   await popup.expectText('#stat-allowed', '1');
-  await popup.screenshot(picturePath(testInfo, 'QA-P3-popup-unprotected.png'));
+  await popup.screenshotThemes((theme) =>
+    picturePath(testInfo, `QA-P3-popup-unprotected-${theme}.png`)
+  );
 
   await popup.click(SITE_TOGGLE);
   await popup.expectText('#site-label', 'Protected');
@@ -65,7 +71,9 @@ test('QA-P5: master toggle OFF → nothing blocked, ON → blocks again', async 
   await popup.expectText('#master-label', 'Inactive');
   await popup.expectText('#site-label', 'Unprotected');
   expect(await popup.isDisabled('#toggle-site')).toBe(true);
-  await popup.screenshot(picturePath(testInfo, 'QA-P5-popup-inactive.png'));
+  await popup.screenshotThemes((theme) =>
+    picturePath(testInfo, `QA-P5-popup-inactive-${theme}.png`)
+  );
   await expect(async () => {
     await page.goto(siteUrl);
     await expect(page).toHaveURL(siteUrl, { timeout: 500 });

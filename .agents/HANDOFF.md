@@ -11,7 +11,7 @@
 - **Last release:** `v0.5.2` (2026-12-08). v0.5.3 committed 2026-12-31 (`abe96ae`, `6b2d99c`), not released — `[DECISION]` in `docs/QA/TODO.md` → *Publishing*.
 - **Version:** `package.json` `0.5.2` is the single source (AD-01).
 - **Open bugs:** B-02, B-30 – B-35 (`docs/QA/TODO.md`). B-25 fixed 2026-12-31 (second fix, `9ecec3d`).
-- **Current focus:** next version *Small Fixes* (§3). Docs restructure of 2026-12-31 done and pushed (`415aa87`).
+- **Current focus:** next version *Small Fixes* — 3 steps (`docs/QA/TODO.md`); steps 1 and 3 done, not committed; the check by hand of step 1 is open.
 
 ---
 
@@ -31,16 +31,16 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **Now (user):** choose which of B-30 – B-35 comes next (recommended: B-34), and whether the three appearance suggestions join *Small Fixes* (`docs/QA/TODO.md`).
-2. **Next version — Small Fixes** (`docs/QA/TODO.md`): the chosen bugs; then `qa-capture` — `[DECISION]` waiting for the user.
-3. **Then:** *Publishing* (v0.5.3 release `[DECISION]`, store description, AMO reviewer notes).
+1. **Small Fixes** (`docs/QA/TODO.md`), one commit per step: step 1 (user: check by hand, commit) → step 2 B-34.
+2. **Browser checks** listed there, then *Publishing* (v0.5.3 release `[DECISION]`, store description, AMO reviewer notes).
+3. **Then:** B-35, `qa-capture` `[DECISION]`.
 
 ---
 
 ## 4. Blockers, Open User Decisions & Do-Not-Raise
 
 - **Waiting on the user:** licence of `lists.json` and Tempest's reply — `docs/QA/TODO.md` v0.6.0 (not blocking).
-- **Open decisions:** `qa-capture` scope and counter source (*Small Fixes*); free / paid tiers (v0.6.0, tentative); lists outgrowing `storage.sync` (v0.5.5) — all in `docs/QA/TODO.md`.
+- **Open decisions:** `qa-capture` scope; B-32 / B-33 expected behaviour; free / paid tiers (v0.6.0, tentative); lists outgrowing `storage.sync` (v0.5.5) — all in `docs/QA/TODO.md`.
 - **Known gaps** (never "verify" these): the Status lines of AD-04, AD-05, AD-12, AD-14.
 - **Do-not-raise (user decisions):**
   - The git `origin` URL embeds a GitHub token — keep it; the repo is public, the token is only in the local `.git/config` (user, 2026-12-05, re-confirmed).
@@ -54,4 +54,4 @@
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
 - **e2e fixture note:** `cleanState` (`tests/e2e/extension-fixture.js`) waits for rule **ids** only, so right after QA-B9 the old *warnings-OFF* rule content can still be active for a moment; QA-B10 retries its first load like QA-B7 does. Not a bug in the extension.
-- **Exact next edit or command:** after the user's choice: plan the fix in `docs/QA/TODO.md`, then code.
+- **Exact next edit or command:** on the user's go: *Small Fixes* step 2 — `B-34: …` `test.failing` in `tests/unit/dynamic-rules.test.js`, then `toRequestDomains` in `src/shared/dynamic-rules.js`.

@@ -1,7 +1,6 @@
 {
   "version": "2.0.0",
   "tasks": [
-    // ── Build tasks ────────────────────────────────────────────────────────────
     {
       "label": "Build: Chrome",
       "type": "shell",
@@ -72,7 +71,6 @@
       },
       "problemMatcher": []
     },
-    // ── Filter lists (AD-11) ───────────────────────────────────────────────────
     {
       "label": "Rules: Update filter lists",
       "type": "shell",
@@ -84,7 +82,6 @@
       },
       "problemMatcher": []
     },
-    // ── Watch ──────────────────────────────────────────────────────────────────
     {
       "label": "Watch: Chrome (webpack)",
       "type": "shell",
@@ -119,7 +116,6 @@
       },
       "problemMatcher": []
     },
-    // ── Icons ──────────────────────────────────────────────────────────────────
     {
       "label": "Generate Icons",
       "type": "shell",
@@ -131,7 +127,6 @@
       },
       "problemMatcher": []
     },
-    // ── Test / Lint ────────────────────────────────────────────────────────────
     {
       "label": "Test",
       "type": "shell",
@@ -157,7 +152,6 @@
       },
       "problemMatcher": []
     },
-    // ── Browser tests (AD-16) / all gates ──────────────────────────────────────
     {
       "label": "Test: Browsers",
       "type": "shell",
@@ -213,7 +207,6 @@
       },
       "problemMatcher": []
     },
-    // ── Clean ──────────────────────────────────────────────────────────────────
     {
       "label": "Clean dist/",
       "type": "shell",
@@ -224,6 +217,14 @@
         "panel": "shared"
       },
       "problemMatcher": []
+    },
+    {
+      "type": "npm",
+      "script": "build:webpack",
+      "group": "build",
+      "problemMatcher": [],
+      "label": "npm: build:webpack",
+      "detail": "webpack --config webpack.config.js"
     }
   ]
 }

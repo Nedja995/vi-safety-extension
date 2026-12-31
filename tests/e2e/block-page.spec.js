@@ -4,7 +4,7 @@
  */
 
 import { DEFAULTS, MSG, RULE_SCOPE, STORAGE_KEYS } from '../../src/shared/constants.js';
-import { test, expect, picturePath } from './extension-fixture.js';
+import { test, expect, screenshotThemes } from './extension-fixture.js';
 
 const NORMAL_SITE = 'http://example.org/';
 const BLOCK_PAGE = /\/blockpage\/blockpage\.html/;
@@ -36,7 +36,7 @@ for (const [id, category, title] of [
     await expect(page.locator('#title')).toHaveText(title);
     await expect(page.locator('#blocked-host')).toHaveText(host);
     await expect(page.getByRole('button')).toHaveText(['Go Back']);
-    await page.screenshot({ path: picturePath(testInfo, `${id}-block-page-${category}.png`) });
+    await screenshotThemes(page, testInfo, `${id}-block-page-${category}`);
 
     await page.reload();
     await expect(page.locator('#title')).toHaveText(title);

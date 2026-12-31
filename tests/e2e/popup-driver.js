@@ -7,6 +7,9 @@
 import { writeFile } from 'node:fs/promises';
 import { expect } from '@playwright/test';
 
+/** Colour themes of every screenshot (`prefers-color-scheme`). */
+export const THEMES = ['dark', 'light'];
+
 /**
  * Open the popup for the active tab.
  * @param {import('@playwright/test').Page} sitePage - becomes the popup's current site
@@ -83,13 +86,22 @@ export async function openPopup(sitePage, serviceWorker) {
       await send('Input.dispatchMouseEvent', { ...mouse, type: 'mousePressed' });
       await send('Input.dispatchMouseEvent', { ...mouse, type: 'mouseReleased' });
     },
-    /** Save a PNG once the toggle animations have finished. */
-    async screenshot(path) {
-      await evaluate(
-        'Promise.all(document.getAnimations().map(({ finished }) => finished)).then(() => {})'
-      );
-      const { data } = await send('Page.captureScreenshot');
-      await writeFile(path, Buffer.from(data, 'base64'));
+    /**
+     * Save one PNG per theme, each once the toggle animations have finished.
+     * @param {(theme: string) => string} pathFor
+     */
+    async screenshotThemes(pathFor) {
+      for (const theme of THEMES) {
+        await send('Emulation.setEmulatedMedia', {
+          features: [{ name: 'prefers-color-scheme', value: theme }],
+        });
+        await evaluate(
+          'Promise.all(document.getAnimations().map(({ finished }) => finished)).then(() => {})'
+        );
+        const { data } = await send('Page.captureScreenshot');
+        await writeFile(pathFor(theme), Buffer.from(data, 'base64'));
+      }
+      await send('Emulation.setEmulatedMedia', { features: [] });
     },
   };
 }

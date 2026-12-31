@@ -39,7 +39,9 @@
     --surface: #ffffff;
     --border: #dde4ef;
     --text-primary: #0f1623;
-    --text-secondary: #5a7498;
+    --text-secondary: #3d5576;
+    --on-text: #1d4ed8;
+    --off-text: #b91c1c;
   }
 }
 
@@ -264,5 +266,4 @@ body {
 .footer-version {
   font-size: 10px;
   color: var(--text-secondary);
-  opacity: 0.6;
 }

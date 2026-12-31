@@ -43,6 +43,10 @@ ViGuard (repository `vi-safety-extension`) is a production-grade browser extensi
 - **Popup** (360px) + full **Options page**
 - **Cross-browser polyfill** strategy — shim for MV3 targets, real `webextension-polyfill` for Firefox
 
+## Commands
+
+- Jest test reports: `npm run test:coverage && start "" coverage\lcov-report\index.html`
+
 ---
 
 ## Project Structure

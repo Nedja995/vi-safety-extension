@@ -16,7 +16,7 @@ import {
   STATIC_RULESET_IDS,
 } from '../../src/shared/constants.js';
 import { ALL_CATEGORY_RULE_IDS } from '../../src/shared/dynamic-rules.js';
-import { openPopup } from './popup-driver.js';
+import { THEMES, openPopup } from './popup-driver.js';
 
 const EXTENSION_DIR = fileURLToPath(new URL('../../dist/chrome', import.meta.url));
 const LISTS_TIMEOUT = 45_000;
@@ -30,6 +30,24 @@ const LISTS_TIMEOUT = 45_000;
 export function picturePath({ project }, name) {
   mkdirSync(project.outputDir, { recursive: true });
   return path.join(project.outputDir, name);
+}
+
+/**
+ * Save one full-page screenshot per theme: `<name>-dark.png`, `<name>-light.png`.
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').TestInfo} testInfo
+ * @param {string} name - starting with the check id (`QA-B1-…`)
+ */
+export async function screenshotThemes(page, testInfo, name) {
+  for (const theme of THEMES) {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.screenshot({
+      path: picturePath(testInfo, `${name}-${theme}.png`),
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
+  await page.emulateMedia({ colorScheme: null });
 }
 
 /** Ids of the active dynamic rules and static rulesets. */
