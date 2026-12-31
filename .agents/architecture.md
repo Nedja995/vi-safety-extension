@@ -86,7 +86,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 - **Status:** Partial.
   - Implemented: everything above, unit-tested; checked on Chrome, Edge, Firefox and Safari (history).
   - Not implemented: the Adult, Gambling and Violence categories are saved but have no list.
-  - Known gaps: Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). The overlay keeps **Allow This Site**, which the block page dropped in v0.5.3 (AD-10) — accepted, user 2026-12-31. A `vi_block_count` value from old versions stays orphaned in existing profiles.
+  - Known gaps: Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). The overlay still offers **Allow This Site**, which the block page dropped in v0.5.3 (AD-10) — fix planned: `docs/QA/TODO.md` → *Next version — Small Fixes*. A `vi_block_count` value from old versions stays orphaned in existing profiles.
 - **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23 · P-08, P-09.
 
 ---

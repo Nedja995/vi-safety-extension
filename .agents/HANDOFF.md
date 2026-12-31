@@ -32,7 +32,7 @@
 ## 3. Next Queue (execute in order)
 
 1. **Now:** user reviews and commits the docs restructure (§5). Then on Windows: `npm run test:e2e:install`, `npm run test:e2e` → 13 passed (`docs/QA/TODO.md` → *QA — Browser Tests*).
-2. **Next milestone — pick one:** B-25 fix (`src/blockpage/blockpage.js`, check QA-B10) · store-description fix (`docs/QA/TODO.md` → *Publishing*) · an unscheduled item (*Ideas*, v0.5.4, v0.5.5).
+2. **Next version:** *Small Fixes* (overlay **Allow This Site**, then the `qa-capture` skill) in `docs/QA/TODO.md`; also open: B-25 fix (`src/blockpage/blockpage.js`, check QA-B10) · store-description fix (`docs/QA/TODO.md` → *Publishing*) · an unscheduled item (*Ideas*, v0.5.4, v0.5.5).
 3. **Publishing (not scheduled):** v0.5.3 release `[DECISION]`, store description and AMO reviewer notes before the first submission.
 
 ---
@@ -46,8 +46,6 @@
   - The git `origin` URL embeds a GitHub token — keep it; the repo is public, the token is only in the local `.git/config` (user, 2026-12-05, re-confirmed).
   - B-04 won't fix (user, 2026-12-04).
   - B-02 known issue, later version, not scheduled (user, 2026-12-05).
-  - The content overlay keeps **Allow This Site** although the block page dropped it (user, 2026-12-31; AD-05 Status).
-  - `.agents/skills/qa-capture/` holds only empty files — leave it for now (user, 2026-12-31).
   - Keep the detailed `README.md` (VS Code tasks, Safari Xcode packaging, store submission); fix only factual errors (user, 2026-12-04).
 
 ---

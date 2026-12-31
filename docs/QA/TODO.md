@@ -35,6 +35,11 @@
 
 ## v0.5.0 — Rule Updates, Advanced Blocking & Device Sync 🔄 In Progress (v0.5.2 released 2026-12-08; v0.5.3 committed 2026-12-31, release: *Publishing*)
 
+### Next version — Small Fixes (user 2026-12-31; version number set at release)
+
+- [ ] Overlay like the block page (AD-10): remove **Allow This Site** from the content overlay — `src/content/content.js` (`btnAllow` and its `ALLOW_SITE` handler), `src/content/content.css` (`vi-btn-secondary` if then unused); **Go Back** stays. The overlay only shows for bracketed IPv6 blocklist entries (AD-05), so check by hand with such an entry. Plan before code (AGENTS.md §3).
+- [ ] `qa-capture` skill (user 2026-12-31): automatic UI capture — clicks through the extension UI and saves a screenshot of every popup state (plus block page and Options). `.agents/skills/qa-capture/SKILL.md` and `scripts/capture_issue.mjs` are empty today. Plan first: reuse `tests/e2e/extension-fixture.js` and `popup-driver.js` (real popup; hosts mapped to a local server — AD-16 safety), screenshots to a git-ignored folder; which states, which command.
+
 ### Popup Theme Setting — Auto / Light / Dark (user decision 2026-12-08, not scheduled, no version yet)
 
 - [ ] Options setting *Appearance*: Auto (follow `prefers-color-scheme`, today's behaviour) / Light / Dark, stored in `storage.sync` (AD-04); popup and Options apply it. *(Changed 2026-12-08: reason "Safari's popup always reports light" → none left — the `popup.css` `color-scheme` rule fixed B-21; the setting is an optional preference only.)*
