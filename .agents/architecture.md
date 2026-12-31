@@ -92,7 +92,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 - **Status:** Partial.
   - Implemented: everything above, unit-tested; checked on Chrome, Edge, Firefox and Safari (history).
   - Not implemented: the Adult, Gambling and Violence categories are saved but have no list.
-  - Known gaps: the Firefox popup shows 0 blocked on the page (B-37; badge and total are right). On Firefox the few filter-list rules for whole pages (5 in EasyList / EasyPrivacy) do not apply to a page opened from an allowlisted page in the same tab — same cause as B-36, ads only. Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). A `vi_block_count` value from old versions stays orphaned in existing profiles.
+  - Known gaps: on Firefox the few filter-list rules for whole pages (5 in EasyList / EasyPrivacy) do not apply to a page opened from an allowlisted page in the same tab — same cause as B-36, ads only. Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). A `vi_block_count` value from old versions stays orphaned in existing profiles.
 - **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23, B-25, B-29, B-30, B-31, B-34, B-36, B-37 · P-08, P-09, P-11.
 
 ---

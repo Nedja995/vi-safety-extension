@@ -53,7 +53,7 @@ ViGuard blocks ads, trackers, malware sites and phishing sites, hides leftover a
 | F-10 | Block page | Works | §5 |
 | F-11 | Block overlay with **Go Back** and **Allow This Site** | Partial | §6 — B-30, B-31 |
 | F-12 | Popup | Partial | §7 — B-32, B-35 |
-| F-13 | Blocked-request counter, badge and total | Partial | §8 — an estimate on Firefox, page counter in the Firefox popup B-37; no total on Safari |
+| F-13 | Blocked-request counter, badge and total | Partial | §8 — an estimate on Firefox; no total on Safari |
 | F-14 | Settings page | Partial | §9 — B-33 |
 | F-15 | Settings sync between devices | Works | §10 — through the browser's own sync |
 | F-16 | Light and dark appearance | Works | §11 — follows the system, no setting |
@@ -213,7 +213,6 @@ A dark cover over the page, with scrolling locked.
 - *Total blocked* in the popup is the sum over all pages since the installation. It survives reloads and browser restarts, is written about a second after a request was blocked, and is refreshed each time the popup opens. On Chrome, Edge and Firefox another blocker's work can be included.
 - The total is one number on this device: no sites, no dates, nothing sent. *Reset to Defaults* does not clear it.
 - There is no history. Allowed requests do not count.
-- Known gap: on Firefox the popup shows 0 for the page; the badge is right (B-37).
 
 | Browser | Source for the page | Popup label | Total |
 | :--- | :--- | :--- | :--- |

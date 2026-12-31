@@ -42,7 +42,7 @@ Planned 2026-12-31. One commit per step, in this order; after each step: `npm ru
 - [ ] **Before the release — browser checks** (`qa` skill §1): QA-A, QA-B, QA-P, QA-R on Chrome, Edge, Firefox, Safari; includes the open B-25 checks on Edge, Firefox, Safari.
   - Safari, extra: with `example.org` on the blocklist, another site must still open normally. Current WebKit source seems to ignore `requestDomains` in a rule with `regexSubstitution` (our block page redirect); not confirmed on a released Safari.
 
-- [ ] `[DECISION]` B-37 (Firefox popup shows 0 blocked) — recommended: fix before the release; delete the leftover lines in `renderPageBlockCount`.
+- [x] **B-37 — Firefox popup counter**: done 2026-12-31 (`CHANGELOG.md`).
 
 Not in this version:
 
@@ -93,5 +93,4 @@ Only unresolved bugs. Candidates found by code reading (2026-12-04); each is con
 | B-32 | Popup site toggle ON does nothing on a subdomain of an allowlisted site (`sub.example.org`, list has `example.org`): stays UNPROTECTED, no message — measured. Expected behaviour is the user's decision | `src/popup/popup.js`, `PROTECT_SITE` | Open | — |
 | B-33 | Settings: adding a subdomain of an allowlisted site to the blocklist says *Saved ✓*, but the site still opens (the allowlist wins, AD-09) — measured. Expected behaviour is the user's decision | `src/options/options.js`, `src/shared/rules.js` | Open | — |
 | B-35 | Popup on a browser page (`chrome://version`) shows host *version*, PROTECTED and an active toggle; QA-P6 expects `—` and a locked toggle — measured | `src/shared/rules.js` (`tabHost`) | Open | — |
-| B-37 | Firefox popup: *Blocked on this page* stays 0 and the label without *(approx.)* — `renderPageBlockCount` calls `api.locator(…)`, a Playwright function (`TypeError`), since `7322f6a`. Badge and total are right — measured (built Firefox popup, stubbed API) | `src/popup/popup.js` | Open | — (needs a real DOM) |
 | B-38 | Popup: a click on the master toggle before the first render sends the wrong value (the checkbox starts unchecked) — nothing changes. Makes QA-P5 fail sometimes (4 of 60) — measured | `src/popup/popup.js` | Open | QA-P5 (sometimes) |

@@ -129,3 +129,26 @@ test('QA-P5: master toggle OFF → nothing blocked, ON → blocks again', async 
     await expect(page.locator('#title')).toHaveText('Malware Site Blocked', { timeout: 500 });
   }).toPass();
 });
+
+// Firefox has no `getMatchedRules`: the popup shows the background's estimate. Chromium runs the
+// same popup code with a stubbed `browser` API.
+test('B-37: Firefox popup shows the page count and the total', async ({ page, serviceWorker }) => {
+  await page.addInitScript(() => {
+    const answers = {
+      GET_STATE: { enabled: true, host: 'example.org', pageBlockCount: 7 },
+      GET_STATS: { allowlist: [], blocklist: [] },
+      GET_BLOCKED_TOTAL: { blockedTotal: 1234 },
+    };
+    globalThis.browser = {
+      runtime: {
+        getManifest: () => ({ version: '0.0.0' }),
+        sendMessage: ({ action }, respond) => respond(answers[action]),
+      },
+      declarativeNetRequest: {},
+    };
+  });
+  await page.goto(new URL('/popup/popup.html', serviceWorker.url()).href);
+  await expect(page.locator('#stat-total')).toHaveText('1,234');
+  await expect(page.locator('#stat-blocked')).toHaveText('7');
+  await expect(page.locator('#stat-blocked-label')).toHaveText('Blocked on this page (approx.)');
+});
