@@ -8,6 +8,7 @@
  */
 
 import {
+  MSG,
   STORAGE_KEYS,
   BLOCK_PAGE_PLAIN_PARAM,
   BLOCK_PAGE_CATEGORY_PARAM,
@@ -103,11 +104,22 @@ async function closeTab() {
 render();
 window.addEventListener('hashchange', render);
 
-// Popup site toggle OFF, master toggle OFF, Options list / category changes → leave live.
+/** Fallback check after a settings change when `RULES_APPLIED` never arrives (B-25). */
+const RULES_APPLIED_FALLBACK_MS = 3000;
+let fallbackTimer;
+
+// Popup site toggle OFF, master toggle OFF, Options list / category changes → leave live,
+// but only once the background has applied the rules (B-25): leaving on the storage change
+// itself raced the rule removal, and the redirect brought the page back several times.
+api.runtime.onMessage.addListener((msg) => {
+  if (msg?.action !== MSG.RULES_APPLIED || !blocked) return;
+  clearTimeout(fallbackTimer);
+  leaveIfNoLongerBlocked(blocked);
+});
 api.storage.onChanged.addListener((changes) => {
-  if (blocked && Object.values(STORAGE_KEYS).some((key) => key in changes)) {
-    leaveIfNoLongerBlocked(blocked);
-  }
+  if (!blocked || !Object.values(STORAGE_KEYS).some((key) => key in changes)) return;
+  clearTimeout(fallbackTimer);
+  fallbackTimer = setTimeout(() => leaveIfNoLongerBlocked(blocked), RULES_APPLIED_FALLBACK_MS);
 });
 
 $btnBack.addEventListener('click', () => (canGoBack ? history.back() : closeTab()));

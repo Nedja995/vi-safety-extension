@@ -42,6 +42,7 @@ globalThis.browser = {
     onInstalled: { addListener: jest.fn((listener) => (onInstalled = listener)) },
     onMessage: { addListener: jest.fn((listener) => (onMessage = listener)) },
     onStartup: { addListener: jest.fn((listener) => (onStartup = listener)) },
+    sendMessage: jest.fn(async () => {}),
   },
   alarms: {
     create: jest.fn(),
@@ -483,4 +484,45 @@ describe('B-27 / B-28: stored settings are never replaced by defaults', () => {
       }
     }
   );
+});
+
+// B-25: the block page waits for RULES_APPLIED instead of leaving on storage.onChanged.
+describe('B-25: RULES_APPLIED once the rule queue is idle', () => {
+  const applied = () =>
+    browser.runtime.sendMessage.mock.calls.filter(([msg]) => msg?.action === MSG.RULES_APPLIED);
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 60));
+
+  afterEach(() => browser.runtime.sendMessage.mockImplementation(async () => {}));
+
+  test('B-25: protection OFF → one message, after the user and the category rules are gone', async () => {
+    mockLocal[LOCAL_KEYS.REMOTE_LISTS] = { version: 5, etag: '"e1"', categories: LISTS };
+    await changeStorage({
+      [STORAGE_KEYS.CATEGORIES]: { malware: true, phishing: true },
+      [STORAGE_KEYS.BLOCKLIST]: ['blocked.example'],
+    });
+    await settle();
+    expect(dynamicRules.length).toBeGreaterThan(4);
+
+    let rulesAtMessage;
+    browser.runtime.sendMessage.mockClear();
+    browser.runtime.sendMessage.mockImplementation(async () => {
+      rulesAtMessage = dynamicRules.map((rule) => rule.id);
+    });
+    await changeStorage({ [STORAGE_KEYS.ENABLED]: false });
+    await settle();
+    expect(applied()).toHaveLength(1);
+    expect(rulesAtMessage).toEqual([]);
+  });
+
+  test('B-25: no block page open (sendMessage rejects) is ignored', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    browser.runtime.sendMessage.mockRejectedValue(
+      new Error('Could not establish connection. Receiving end does not exist.')
+    );
+    await changeStorage({ [STORAGE_KEYS.ENABLED]: false });
+    await settle();
+    expect(applied()).toHaveLength(1);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
 });

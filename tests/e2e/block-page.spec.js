@@ -3,7 +3,7 @@
  * Run: npm run test:e2e
  */
 
-import { STORAGE_KEYS } from '../../src/shared/constants.js';
+import { DEFAULTS, STORAGE_KEYS } from '../../src/shared/constants.js';
 import { test, expect } from './extension-fixture.js';
 
 const NORMAL_SITE = 'http://example.org/';
@@ -98,3 +98,35 @@ test('QA-B9: warnings OFF → browser error page', async ({
   }).toPass();
   expect(localServer.requestedHosts).not.toContain(listedHosts.malware);
 });
+
+// B-25: the page left on the storage change while the rules were still being removed, and the
+// redirect brought it back 3–7 times. It must reach the site without another block-page load.
+for (const [what, settings] of [
+  [
+    'Malware category',
+    { [STORAGE_KEYS.CATEGORIES]: { ...DEFAULTS[STORAGE_KEYS.CATEGORIES], malware: false } },
+  ],
+  ['protection', { [STORAGE_KEYS.ENABLED]: false }],
+]) {
+  test(`QA-B10, B-25: ${what} OFF on a malware block page → the site in one step`, async ({
+    page,
+    serviceWorker,
+    listedHosts,
+  }) => {
+    const siteUrl = `http://${listedHosts.malware}/`;
+    await expect(async () => {
+      await page.goto(siteUrl).catch(() => {}); // an earlier test's rules may still be in place
+      await expect(page).toHaveURL(BLOCK_PAGE, { timeout: 500 });
+    }).toPass(); // the rules follow the reset settings a moment later
+
+    let blockPageLoads = 0;
+    page.on('framenavigated', (frame) => {
+      if (frame === page.mainFrame() && BLOCK_PAGE.test(frame.url())) blockPageLoads += 1;
+    });
+    await serviceWorker.evaluate((items) => chrome.storage.sync.set(items), settings);
+    await expect(page).toHaveURL(siteUrl);
+    await page.waitForTimeout(1500); // a late redirect would show up here
+    await expect(page).toHaveURL(siteUrl);
+    expect(blockPageLoads).toBe(0);
+  });
+}

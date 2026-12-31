@@ -13,6 +13,24 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## v0.5.0 — Rule Updates, Advanced Blocking & Device Sync 🔄 In Progress
 
+### [Unreleased] — next version: Small Fixes
+
+#### Fixed
+
+- B-25: the block page reloaded several times before it left when the Malware category or protection was turned OFF. The rule queue now reports when it is idle (`createSerialQueue({ onIdle })`, `src/shared/serial-queue.js`); both backgrounds then send `MSG.RULES_APPLIED`; `src/blockpage/blockpage.js` re-checks on that message instead of on `storage.onChanged` (3 s fallback). AD-05, AD-10.
+
+#### Changed
+
+- `tests/e2e/block-page.spec.js`: QA-B10 automated (Malware category OFF, protection OFF; block-page loads counted) — `docs/QA/CHECKS.md` QA-B10 → **Local**.
+- `README.md`: npm script table, setup with `npm ci` + `npm run test:e2e:install`, VS Code launch *Debug: Browser Tests (Playwright)* and task *Setup: Install All (npm ci + test browser)* (`.vscode/launch.json`, `.vscode/tasks.json`).
+- `docs/QA/quick-start.md`: the uninstall line replaced by `npm ci` + `npm run test:e2e:install`, with refs to `package.json` and `.vscode/tasks.json`.
+
+#### Verification
+
+- 2026-12-31 (VM, Node 22): `npm test` 12 suites, 339 passed (7 new `B-25` tests, all failing before the fix); coverage threshold met; lint 0 errors (2 known warnings); format clean.
+- 2026-12-31 (cloud container, Chromium 161 headless shell): `npm run test:e2e` 15 passed, twice. QA-B10 on the unfixed code: 8 block-page loads (category OFF), 2 (protection OFF); with the fix 0.
+
+
 ### [Unreleased] — v0.5.3 Threat Block Page: Name the Threat
 
 #### Fixed

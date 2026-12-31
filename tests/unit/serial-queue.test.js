@@ -3,6 +3,7 @@
  * Run: npm test
  */
 
+import { jest } from '@jest/globals';
 import { createSerialQueue } from '../../src/shared/serial-queue.js';
 
 /** A task that records start / end in `log` and takes `ms` milliseconds. */
@@ -47,5 +48,42 @@ describe('createSerialQueue', () => {
     const log = [];
     await Promise.all([first(task(log, 'a', 10)), second(task(log, 'b', 0))]);
     expect(log).toEqual(['a:start', 'b:start', 'b:end', 'a:end']);
+  });
+});
+
+// B-25: the backgrounds tell the block page when every queued rule sync has finished.
+describe('createSerialQueue onIdle', () => {
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  test('B-25: runs once, after the last pending task — not after each one', async () => {
+    const onIdle = jest.fn();
+    const enqueue = createSerialQueue({ onIdle });
+    const log = [];
+    const first = enqueue(task(log, 'a', 10));
+    const last = enqueue(task(log, 'b', 0));
+    await first;
+    await tick();
+    expect(onIdle).not.toHaveBeenCalled();
+    await last;
+    await tick();
+    expect(onIdle).toHaveBeenCalledTimes(1);
+  });
+
+  test('B-25: runs after a rejected last task too', async () => {
+    const onIdle = jest.fn();
+    const enqueue = createSerialQueue({ onIdle });
+    await expect(enqueue(async () => Promise.reject(new Error('x')))).rejects.toThrow('x');
+    await tick();
+    expect(onIdle).toHaveBeenCalledTimes(1);
+  });
+
+  test('B-25: runs again for a later batch', async () => {
+    const onIdle = jest.fn();
+    const enqueue = createSerialQueue({ onIdle });
+    await enqueue(async () => {});
+    await tick();
+    await enqueue(async () => {});
+    await tick();
+    expect(onIdle).toHaveBeenCalledTimes(2);
   });
 });

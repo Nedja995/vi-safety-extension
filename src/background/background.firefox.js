@@ -98,7 +98,15 @@ browser.storage.onChanged.addListener((changes, area) => {
 });
 
 /** Every rule update runs through one queue, like `service-worker.js` (B-19 parity, B-23). */
-const enqueueRuleSync = createSerialQueue();
+const enqueueRuleSync = createSerialQueue({ onIdle: notifyRulesApplied });
+
+/**
+ * B-25: tell an open block page that the rules match the settings now — it leaves only then,
+ * so the redirect rule cannot bring it back. Rejects when no extension page listens: ignored.
+ */
+function notifyRulesApplied() {
+  browser.runtime.sendMessage({ action: MSG.RULES_APPLIED }).catch(() => {});
+}
 
 /**
  * Apply the stored settings to the network rules — same as `service-worker.js`:

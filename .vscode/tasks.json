@@ -181,6 +181,17 @@
       "problemMatcher": []
     },
     {
+      "label": "Setup: Install All (npm ci + test browser)",
+      "type": "shell",
+      "command": "npm ci && npm run test:e2e:install",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "Format: Check",
       "type": "shell",
       "command": "npm run format:check",

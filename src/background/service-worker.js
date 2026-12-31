@@ -103,7 +103,15 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 /** Every rule update runs through one queue — Safari fails overlapping DNR calls (B-19, B-23). */
-const enqueueRuleSync = createSerialQueue();
+const enqueueRuleSync = createSerialQueue({ onIdle: notifyRulesApplied });
+
+/**
+ * B-25: tell an open block page that the rules match the settings now — it leaves only then,
+ * so the redirect rule cannot bring it back. Rejects when no extension page listens: ignored.
+ */
+function notifyRulesApplied() {
+  chrome.runtime.sendMessage({ action: MSG.RULES_APPLIED }).catch(() => {});
+}
 
 /**
  * Apply the stored settings to the network rules (AD-05): the master toggle

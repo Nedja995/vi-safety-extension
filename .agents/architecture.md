@@ -76,7 +76,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
   - `requestDomains` matches subdomains on a label boundary (AD-09). The allowlist wins; adding a host to one list removes it from the other.
   - User priorities stay above every list rule — `MAX_LIST_RULE_PRIORITY` 9,999, enforced by `scripts/build-rules.js` (P-09).
   - Each sync removes the fixed rule ids and adds the new rules in one `updateDynamicRules` call.
-  - Every DNR call — user and category syncs, `updateEnabledRulesets` — goes through the one queue `enqueueRuleSync = createSerialQueue()` (`src/shared/serial-queue.js`), in both backgrounds (P-08).
+  - Every DNR call — user and category syncs, `updateEnabledRulesets` — goes through the one queue `enqueueRuleSync = createSerialQueue({ onIdle })` (`src/shared/serial-queue.js`), in both backgrounds (P-08). When the last queued sync has settled, `onIdle` sends `{ action: MSG.RULES_APPLIED }` with `runtime.sendMessage` to the extension pages (block page, AD-10; B-25); the rejection when no page listens is ignored.
   - `ALLOW_SITE` / `BLOCK_SITE` / `PROTECT_SITE` answer only after the rules are applied, so the block page can navigate at once.
   - Never pass invalid legacy entries or bracketed IPv6 literals to `requestDomains`.
 - **Rules — block counter** (ads / trackers per page; no lifetime total):
@@ -87,7 +87,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
   - Implemented: everything above, unit-tested; checked on Chrome, Edge, Firefox and Safari (history).
   - Not implemented: the Adult, Gambling and Violence categories are saved but have no list.
   - Known gaps: Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). The overlay still offers **Allow This Site**, which the block page dropped in v0.5.3 (AD-10) — fix planned: `docs/QA/TODO.md` → *Next version — Small Fixes*. A `vi_block_count` value from old versions stays orphaned in existing profiles.
-- **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23 · P-08, P-09.
+- **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23, B-25 · P-08, P-09.
 
 ---
 
@@ -151,11 +151,10 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
   - **Query:** `?category=<id>` (`BLOCK_PAGE_CATEGORY_PARAM`) — blocked by a remote-list category (AD-14); `?plain` (`BLOCK_PAGE_PLAIN_PARAM`) — Firefox with warnings OFF (no error page for a cancelled navigation): no button, no hint. MV3 never uses plain.
   - **Text:** `blockReason(category)` → `malware` / `phishing` / `blocklist` (no category) / `site` (unknown category); texts `blockTitle_*`, `blockDesc_*`, `blockHint` in `src/_locales/en/messages.json`.
   - **Actions:** **Go Back** only; **Close Tab** (`tabs.getCurrent` + `tabs.remove`, `window.close()` fallback) when the tab has no history. No way to continue from the page — the popup site toggle is the one way, and the hint says so.
-  - **Leaving:** on load, F5, `hashchange` and every `storage.onChanged` of a settings key the page re-checks (`isSiteBlocked`, `shouldStayOnBlockPage`) and returns to the site when it would no longer be redirected to this mode. It stays when the settings cannot be read, so a remaining redirect rule cannot loop.
+  - **Leaving:** the page re-checks (`isSiteBlocked`, `shouldStayOnBlockPage`) on load, F5 and `hashchange`, and after a settings change only when the background reports `RULES_APPLIED` — sent when its rule queue is idle (AD-05), so the rules already match the settings and no redirect can bring the page back (B-25). A settings change also arms a 3 s fallback re-check in case the message never arrives. The page returns to the site when it would no longer be redirected to this mode, and stays when the settings cannot be read.
   - **Popup on the block page:** `GET_STATE` takes the host from the fragment (`tabHost`, B-16) and reports `blockedCategory` (`blockPageCategory`) → **BLOCKED · <category>**.
-- **Status:** Implemented — unit-tested, browser tests (AD-16); Safari supports the `main_frame` `regexSubstitution` redirect.
-  - Known gap: B-25 (open) — turning a category or protection OFF makes the page reload several times before it leaves (it leaves on `storage.onChanged` before the rules are removed). The site toggle is not affected.
-- **Refs:** History `docs/archive/architecture/AD-10.md` · B-12, B-16, B-25 (open).
+- **Status:** Implemented — unit-tested, browser tests (AD-16, QA-B10 for B-25); Safari supports the `main_frame` `regexSubstitution` redirect.
+- **Refs:** History `docs/archive/architecture/AD-10.md` · B-12, B-16, B-25.
 
 ---
 

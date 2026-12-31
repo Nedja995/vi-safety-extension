@@ -108,4 +108,6 @@ export const MSG = {
   SITE_BLOCKED: 'SITE_BLOCKED',
   GET_STATS: 'GET_STATS',
   INJECT_COSMETIC: 'INJECT_COSMETIC',
+  /** Background → extension pages: every queued rule sync has finished (B-25). */
+  RULES_APPLIED: 'RULES_APPLIED',
 };

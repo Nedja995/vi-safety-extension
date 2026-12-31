@@ -163,8 +163,9 @@ ms-edgedevtools.vscode-edge-devtools    # Edge debugging
 git clone https://github.com/Nedja995/vi-safety-extension.git
 cd vi-safety-extension
 
-# Install dependencies
-npm install
+# Install dependencies (exactly package-lock.json) and the browser for the browser tests
+npm ci
+npm run test:e2e:install
 
 # Generate PNG icons from SVG source
 # Edit src/assets/icons/icon.svg first, then:
@@ -182,6 +183,23 @@ npm run icons
 3. Changed the popup, block page, Options, content script, background or rules? Also `npm run test:e2e` — the real extension in a browser, about a minute, needs network for the remote lists.
 4. Before a commit: `npm run verify` — lint, format check, unit tests and all four builds. It does not include the browser tests.
 5. Before a release: *Actions → Browser Tests → Run workflow* on GitHub, then the checks by hand in [`docs/QA/CHECKS.md`](docs/QA/CHECKS.md) §3 (Firefox and Safari have no local browser tests).
+
+### npm scripts
+
+| Command | What it does |
+| :--- | :--- |
+| `npm run verify` | all gates before a commit: lint, format check, unit tests, all four builds (no browser tests) |
+| `npm test` · `npm run test:watch` · `npm run test:coverage` | unit tests (Jest) — once, on every change, with coverage |
+| `npm run test:e2e` | builds Chrome, then the browser tests in Chromium (Playwright, AD-16); screenshots in `test-results/` |
+| `npm run test:e2e:install` | downloads Playwright's Chromium — once per Playwright version |
+| `npm run lint` · `npm run lint:fix` | ESLint — check, or fix what it can |
+| `npm run format:check` · `npm run format` | Prettier — check, or rewrite |
+| `npm run build:<target>` · `npm run build:all` | one target (`chrome`, `firefox`, `edge`, `safari`) or all four into `dist/` |
+| `npm run watch` | Chrome build on every change |
+| `npm run fx:run` · `npm run fx:build` · `npm run fx:lint` | Firefox: build and start, package with `web-ext` (`web-ext-artifacts/`), AMO lint |
+| `npm run rules:update` | download EasyList / EasyPrivacy and regenerate `src/rules/` (AD-11) |
+| `npm run icons` | PNG icons from `src/assets/icons/icon.svg` |
+| `npm run clean` | delete `dist/` |
 
 ### Build per target
 
@@ -210,11 +228,13 @@ A task is a saved terminal command from `.vscode/tasks.json`: start it with `Ctr
 | ------------------------- | ------------------------------------ | ------------------------------ |
 | Build: Chrome             | `npm run build:chrome`               | `Ctrl+Shift+B` (default build) |
 | Build: Firefox / Edge / Safari / All Targets | `npm run build:<target>` / `build:all` |           |
+| Build: All Targets (update filter lists first) | `npm run rules:update`, then `build:all` |         |
 | Watch: Chrome (webpack)   | `npm run watch`                      |                                |
 | Run: Firefox (web-ext)    | builds, then starts Firefox with it  |                                |
 | Test                      | `npm test`                           | `Ctrl+Shift+P` → Run Test Task |
 | Test: Browsers            | `npm run test:e2e`                   |                                |
 | Test: Install Browser     | `npm run test:e2e:install`           |                                |
+| Setup: Install All (npm ci + test browser) | `npm ci && npm run test:e2e:install` | after a clone or a dependency change |
 | Lint                      | `npm run lint`                       |                                |
 | Format: Check             | `npm run format:check`               |                                |
 | Verify: All               | `npm run verify`                     |                                |
@@ -265,8 +285,9 @@ npm test
 # Watch mode
 npm run test:watch
 
-# Debug in VS Code
-# Launch config: "Debug: Jest Tests" → F5
+# Debug in VS Code (Run and Debug → pick the config → F5)
+# "Debug: Jest Tests"                  — unit tests
+# "Debug: Browser Tests (Playwright)"  — builds Chrome, then runs tests/e2e in a visible browser
 
 # Browser tests: the real extension in Chromium (builds dist/chrome first)
 npm run test:e2e:install   # once per Playwright version
