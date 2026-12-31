@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Verification
 
+- 2026-12-31 (user, Chrome): check of step 1 passed — toolbar click on `adblock.turtlecute.org`, counter and *Errors* page.
 - 2026-12-31 (cloud container, Node 22), B-36: 4 unit tests fail on the old code; with the fix `npm run verify` green (357 tests, all 4 targets built), `npm run test:e2e` 17 passed (Chromium 161). Firefox 162 (temporary add-on, automated, 300,000 domains), old and new build compared: own blocklist and malware, link and address bar, warnings ON and OFF, subdomain and files of an allowlisted page, allow from the open block page, protection OFF — all as expected. Safari not affected by the change, not tested.
 - 2026-12-31 (cloud container, Node 22), B-34: both unit tests and the new QA-B11 browser test fail on the old code; with the fix `npm run verify` green (350 tests, all 4 targets built), `npm run test:e2e` 17 passed (Chromium 161), QA-B11 repeated 8 times. Firefox 162 (temporary add-on, automated): `[::1]` and `example.org` in one list → block page, plain page with warnings OFF, allowlist wins. Found there: B-36. Safari not tested.
 - 2026-12-31 (user, Windows, 20:42): `npm run test:e2e` passed, 14 screenshots (popup colours and theme screenshots, `c2433b0`).

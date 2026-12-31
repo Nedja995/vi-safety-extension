@@ -33,14 +33,18 @@
 
 Planned 2026-12-31. One commit per step, in this order; after each step: `npm run verify`, then docs (`AGENTS.md` §4).
 
-- [ ] **Step 1 — `declarativeNetRequestFeedback` removed, popup warning quiet**: code done 2026-12-31, results in `CHANGELOG.md`. Open, by hand in Chrome (after `npm run build:all` and *Reload*; clear the old entries under *Errors* first): toolbar click on `https://adblock.turtlecute.org` → counter > 0, no new *Page block count unavailable* entry.
+- [x] **Step 1 — `declarativeNetRequestFeedback` removed, popup warning quiet**: done, check in Chrome passed (user, 2026-12-31; `CHANGELOG.md`).
 - [x] **Step 2 — B-34: IPv6 entries get real browser rules**: done 2026-12-31 (`CHANGELOG.md`). Safari: QA-B11 with the browser checks below — one rejected entry would fail the whole rule update (as in B-18).
 - [x] **Step 3 — readable popup colours**, dark and light screenshots, screenshot list in the test log: done 2026-12-31 (`CHANGELOG.md`). Firefox and Safari: with the browser checks below.
 - [x] **Step 4 — B-36: Firefox blocks after an allowlisted page** (option A, Firefox only): done 2026-12-31 (`CHANGELOG.md`).
-- [ ] **Step 5 — total of blocked requests** (user 2026-12-31; reverses "no lifetime total", AD-05). Not started.
-  - Count in the background, not from the popup's text: `webRequest.onErrorOccurred` with `net::ERR_BLOCKED_BY_CLIENT` (Chrome, Edge — new permission `webRequest`, AD-13 row); Firefox: the existing `TabBlockCounter`. Measured on Chromium 161: 5 of 5, same as `getMatchedRules` and the badge. Other blockers count too. Safari: check first.
-  - Store one number in `storage.local`, written in batches; no hosts, nothing sent (AD-06). Show *Total blocked* in the popup and log it in the background console (`console.debug`).
-  - After the first store release (user): a small database for more statistics. IndexedDB is built into every browser; SQLite would add a WASM file to the package.
+- [ ] **Step 5 — total of blocked requests** (user 2026-12-31; reverses "no lifetime total", AD-05). Planned, code not started.
+  - Decided 2026-12-31 (user left the choice to Claude): permission `webRequest` on Chrome and Edge, only to observe — before the first store release, so no store user meets a permission change later. Ghostery (MV3) and Privacy Badger declare it, uBlock Origin Lite does not (manifests read 2026-12-31). Rejected: summing the popup's number — counts only pages where the popup was opened.
+  - Count: `webRequest.onErrorOccurred` with `net::ERR_BLOCKED_BY_CLIENT`, no `main_frame` (measured on Chromium 161: 5 of 5, same as `getMatchedRules` and the badge; other blockers count too). Firefox: the existing `TabBlockCounter`. Safari: no total until checked on the Mac.
+  - Store one number in `storage.local`, written in batches; no hosts, nothing sent (AD-06). The MV3 worker can stop at any time (AD-03): a batch may wait about a second, not longer.
+  - Show *Total blocked* in the popup; log it in the background console (`console.debug`).
+  - Files: `src/shared/request-counter.js`, `src/shared/constants.js`, both backgrounds, `src/popup/popup.{html,css,js}`, `manifest.{chrome,edge}.json`. Tests first: `request-counter.test.js`, both background tests; e2e: total grows, survives a reload.
+  - Docs with the code: AD-05, AD-13 row, `docs/product_specification.md` §7, `README.md` store submission (reason for `webRequest`: counts blocked requests on the device).
+  - After the first store release (user): a small database for more statistics — IndexedDB (built in); SQLite would add a WASM file.
 - [ ] **Before the release — browser checks** (`qa` skill §1): QA-A, QA-B, QA-P, QA-R on Chrome, Edge, Firefox, Safari; includes the open B-25 checks on Edge, Firefox, Safari.
   - Safari, extra: with `example.org` on the blocklist, another site must still open normally. Current WebKit source seems to ignore `requestDomains` in a rule with `regexSubstitution` (our block page redirect); not confirmed on a released Safari.
 

@@ -11,7 +11,7 @@
 - **Last release:** `v0.5.2` (2026-12-08). v0.5.3 committed 2026-12-31 (`abe96ae`, `6b2d99c`), not released — `[DECISION]` in `docs/QA/TODO.md` → *Publishing*.
 - **Version:** `package.json` `0.5.2` is the single source (AD-01).
 - **Open bugs:** B-02, B-30 – B-33, B-35 — `docs/QA/TODO.md`. B-25 fixed 2026-12-31 (second fix, `9ecec3d`).
-- **Current focus:** next version *Small Fixes* — (`docs/QA/TODO.md`); steps 1 – 3 committed (`c2433b0`, `7322f6a`), step 4 (B-36) committed; the check by hand of step 1 is open.
+- **Current focus:** next version *Small Fixes* — (`docs/QA/TODO.md`); steps 1 – 3 committed (`c2433b0`, `7322f6a`), step 4 (B-36) committed (`ab4212c`); step 1 checked by hand; step 5 planned.
 
 ---
 
@@ -31,7 +31,7 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **Small Fixes** (`docs/QA/TODO.md`), one commit per step: step 1 (user: check by hand) → step 5 total of blocked requests.
+1. **Small Fixes** (`docs/QA/TODO.md`), one commit per step: step 5 total of blocked requests (`webRequest` decided).
 2. **Browser checks** listed there, then *Publishing* (v0.5.3 release `[DECISION]`, store description, AMO reviewer notes).
 3. **Then:** B-35, `qa-capture` `[DECISION]`.
 
