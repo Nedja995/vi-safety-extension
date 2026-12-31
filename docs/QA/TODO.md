@@ -35,10 +35,12 @@ Planned 2026-12-31. One commit per step, in this order; after each step: `npm ru
 
 - [ ] **Step 1 — `declarativeNetRequestFeedback` removed, popup warning quiet**: code done 2026-12-31, results in `CHANGELOG.md`. Open, by hand in Chrome (after `npm run build:all` and *Reload*; clear the old entries under *Errors* first): toolbar click on `https://adblock.turtlecute.org` → counter > 0, no new *Page block count unavailable* entry.
 - [x] **Step 2 — B-34: IPv6 entries get real browser rules**: done 2026-12-31 (`CHANGELOG.md`). Safari: QA-B11 with the browser checks below — one rejected entry would fail the whole rule update (as in B-18).
-- [ ] **Step 4 — `[DECISION]` B-36: Firefox does not block after an allowlisted page.** Recommended before the release.
-  - A (recommended): `main_frame` block rules get a priority above the allowlist rule and exclude allowlisted hosts with `excludedRequestDomains`; same result on every browser, no new permission. Changes AD-05 priorities. Measure first: allowlisted subdomains, list size.
-  - B: Firefox only, `background.firefox.js` checks each page load itself. More code, a second blocking path.
 - [x] **Step 3 — readable popup colours**, dark and light screenshots, screenshot list in the test log: done 2026-12-31 (`CHANGELOG.md`). Firefox and Safari: with the browser checks below.
+- [x] **Step 4 — B-36: Firefox blocks after an allowlisted page** (option A, Firefox only): done 2026-12-31 (`CHANGELOG.md`).
+- [ ] **Step 5 — total of blocked requests** (user 2026-12-31; reverses "no lifetime total", AD-05). Not started.
+  - Count in the background, not from the popup's text: `webRequest.onErrorOccurred` with `net::ERR_BLOCKED_BY_CLIENT` (Chrome, Edge — new permission `webRequest`, AD-13 row); Firefox: the existing `TabBlockCounter`. Measured on Chromium 161: 5 of 5, same as `getMatchedRules` and the badge. Other blockers count too. Safari: check first.
+  - Store one number in `storage.local`, written in batches; no hosts, nothing sent (AD-06). Show *Total blocked* in the popup and log it in the background console (`console.debug`).
+  - After the first store release (user): a small database for more statistics. IndexedDB is built into every browser; SQLite would add a WASM file to the package.
 - [ ] **Before the release — browser checks** (`qa` skill §1): QA-A, QA-B, QA-P, QA-R on Chrome, Edge, Firefox, Safari; includes the open B-25 checks on Edge, Firefox, Safari.
   - Safari, extra: with `example.org` on the blocklist, another site must still open normally. Current WebKit source seems to ignore `requestDomains` in a rule with `regexSubstitution` (our block page redirect); not confirmed on a released Safari.
 
@@ -91,4 +93,3 @@ Only unresolved bugs. Candidates found by code reading (2026-12-04); each is con
 | B-32 | Popup site toggle ON does nothing on a subdomain of an allowlisted site (`sub.example.org`, list has `example.org`): stays UNPROTECTED, no message — measured. Expected behaviour is the user's decision | `src/popup/popup.js`, `PROTECT_SITE` | Open | — |
 | B-33 | Settings: adding a subdomain of an allowlisted site to the blocklist says *Saved ✓*, but the site still opens (the allowlist wins, AD-09) — measured. Expected behaviour is the user's decision | `src/options/options.js`, `src/shared/rules.js` | Open | — |
 | B-35 | Popup on a browser page (`chrome://version`) shows host *version*, PROTECTED and an active toggle; QA-P6 expects `—` and a locked toggle — measured | `src/shared/rules.js` (`tabHost`) | Open | — |
-| B-36 | Firefox: from an allowlisted page, a blocked site opened in the same tab (link or address bar) is **not blocked** — user blocklist and malware / phishing categories. Firefox applies the `allowAllRequests` rule of the page being left to the next page load. Measured on Firefox 162; Chromium 161 blocks correctly; Safari unknown. Not new: the same with any allowlisted name | `src/shared/dynamic-rules.js` (rules 1, 3, 11, 13) | Open — **security**, recommended next | — |

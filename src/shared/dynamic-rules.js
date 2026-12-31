@@ -40,6 +40,9 @@ export const CATEGORY_RULE_IDS = Object.freeze(
 const BLOCK_PRIORITY = MAX_LIST_RULE_PRIORITY + 1;
 const ALLOW_PRIORITY = BLOCK_PRIORITY * 2;
 
+/** B-36 (Firefox): `main_frame` block rules above the allowlist rule — see `buildBlockRules`. */
+const PAGE_PRIORITY = ALLOW_PRIORITY + 1;
+
 /**
  * Convert a stored list to `requestDomains` (matches subdomains on a label boundary, AD-09).
  * Drops invalid legacy entries (B-03); IPv6 literals stay in brackets, the form DNR matches (B-34).
@@ -56,10 +59,11 @@ export function toRequestDomains(list) {
  * empty — `requestDomains` must not be empty.
  * @param {string[]} allowlist
  * @param {string[]} blocklist
- * @param {{ showWarnings: boolean, blockPageUrl: string, plainBlockPageUrl?: string }} options -
+ * @param {{ showWarnings: boolean, blockPageUrl: string, plainBlockPageUrl?: string, pageRuleExceptions?: string[] }} options -
  *   `blockPageUrl`: absolute URL of the block page (AD-10), e.g. from `runtime.getURL`;
  *   `plainBlockPageUrl` (Firefox): with warnings OFF, redirect there instead of `block` —
- *   Firefox shows no error page for a blocked navigation and keeps the old page (B-12)
+ *   Firefox shows no error page for a blocked navigation and keeps the old page (B-12);
+ *   `pageRuleExceptions` (Firefox): the allowlist — see `buildBlockRules` (B-36)
  * @returns {chrome.declarativeNetRequest.Rule[]}
  */
 export function buildUserRules(allowlist, blocklist, options) {
@@ -94,7 +98,7 @@ export function buildUserRules(allowlist, blocklist, options) {
  * the user blocklist — the allowlist (`allowAllRequests`) wins.
  * @param {Record<string, string[]>} lists - verified domains per category (`parsePayload`)
  * @param {Record<string, boolean>} categories - the user's category toggles
- * @param {{ showWarnings: boolean, blockPageUrl: string, plainBlockPageUrl?: string }} options -
+ * @param {{ showWarnings: boolean, blockPageUrl: string, plainBlockPageUrl?: string, pageRuleExceptions?: string[] }} options -
  *   as in `buildUserRules`
  * @returns {chrome.declarativeNetRequest.Rule[]}
  */
@@ -120,10 +124,13 @@ export const ALL_CATEGORY_RULE_IDS = Object.freeze(
  * is blocked; `main_frame` redirects to the block page with the original URL (`\\0`)
  * in the fragment — warnings ON → full page; OFF → plain page where given (Firefox),
  * else `block`.
+ * With `pageRuleExceptions` (Firefox: the allowlist, B-36) the `main_frame` rule sits above the
+ * allowlist rule and skips those hosts itself: Firefox applies the `allowAllRequests` rule of the
+ * page being left to the next page load, so a lower rule would not block it.
  * @param {number} subresourcesId
  * @param {number} mainFrameId
  * @param {string[]} domains
- * @param {{ showWarnings: boolean, blockPageUrl: string, plainBlockPageUrl?: string }} options
+ * @param {{ showWarnings: boolean, blockPageUrl: string, plainBlockPageUrl?: string, pageRuleExceptions?: string[] }} options
  * @param {string} [category] - added to the block page query (AD-14)
  * @returns {chrome.declarativeNetRequest.Rule[]}
  */
@@ -131,9 +138,10 @@ function buildBlockRules(
   subresourcesId,
   mainFrameId,
   domains,
-  { showWarnings, blockPageUrl, plainBlockPageUrl },
+  { showWarnings, blockPageUrl, plainBlockPageUrl, pageRuleExceptions },
   category
 ) {
+  const exceptions = toRequestDomains(pageRuleExceptions ?? []);
   const page = showWarnings ? blockPageUrl : plainBlockPageUrl;
   let target = page;
   if (page && category) {
@@ -151,13 +159,16 @@ function buildBlockRules(
     },
     {
       id: mainFrameId,
-      priority: BLOCK_PRIORITY,
+      priority: pageRuleExceptions ? PAGE_PRIORITY : BLOCK_PRIORITY,
       action: target
         ? { type: 'redirect', redirect: { regexSubstitution: `${target}#\\0` } }
         : { type: 'block' },
-      condition: target
-        ? { regexFilter: '^.+$', requestDomains: domains, resourceTypes: ['main_frame'] }
-        : { requestDomains: domains, resourceTypes: ['main_frame'] },
+      condition: {
+        ...(target && { regexFilter: '^.+$' }),
+        requestDomains: domains,
+        ...(exceptions.length && { excludedRequestDomains: exceptions }),
+        resourceTypes: ['main_frame'],
+      },
     },
   ];
 }

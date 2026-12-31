@@ -73,6 +73,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
   1. Allowlist → `allowAllRequests` (`main_frame`, `sub_frame`), priority 20,000 — exempt from every rule.
   2. Blocklist `requestDomains` → `block`, every resource type except `main_frame`, priority 10,000.
   3. Blocklist `main_frame`: warnings ON → `redirect` (`regexSubstitution`, URL in the fragment) to the block page (AD-10); OFF → MV3 `block` (browser error page), Firefox redirect to the plain block page.
+  - Firefox only (B-36): it applies the `allowAllRequests` rule of the page being left to the next page load. So the `main_frame` rules (3, 11, 13) have priority 20,001 there and skip the allowlist themselves (`excludedRequestDomains`, option `pageRuleExceptions`). A user sync rewrites the category rules first when the allowlist changed — before the allowlist rule and before its `RULES_APPLIED` report, else an allowed page bounces (~2 s with 300k domains). Never use this on MV3: Chromium does not need it, and Safari would run a failing category sync on every allowlist change (B-22).
   - `requestDomains` matches subdomains on a label boundary (AD-09). The allowlist wins; adding a host to one list removes it from the other.
   - User priorities stay above every list rule — `MAX_LIST_RULE_PRIORITY` 9,999, enforced by `scripts/build-rules.js` (P-09).
   - Each sync removes the fixed rule ids and adds the new rules in one `updateDynamicRules` call.
@@ -86,7 +87,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 - **Status:** Partial.
   - Implemented: everything above, unit-tested; checked on Chrome, Edge, Firefox and Safari (history).
   - Not implemented: the Adult, Gambling and Violence categories are saved but have no list.
-  - Known gaps: on Firefox the allowlist rule of the page being left also applies to the next page opened in the same tab, so a blocked site or a category site is not blocked there (B-36). Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). A `vi_block_count` value from old versions stays orphaned in existing profiles.
+  - Known gaps: on Firefox the few filter-list rules for whole pages (5 in EasyList / EasyPrivacy) do not apply to a page opened from an allowlisted page in the same tab — same cause as B-36, ads only. Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). A `vi_block_count` value from old versions stays orphaned in existing profiles.
 - **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23, B-25, B-29, B-30, B-31, B-34, B-36 · P-08, P-09.
 
 ---

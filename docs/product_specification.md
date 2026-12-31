@@ -118,7 +118,6 @@ ViGuard blocks ads, trackers, malware sites and phishing sites, hides leftover a
 - Size limit: about 400 sites per list. Beyond it, saving fails with a message (§9).
 - Known gaps:
   - A subdomain of an allowlisted site cannot be protected or blocked separately (B-32, B-33).
-  - Firefox: opening a blocked, malware or phishing site from an allowlisted page in the same tab is not blocked (B-36).
 
 ---
 

@@ -16,7 +16,7 @@ import {
   REMOTE_LISTS_ALARM,
   REMOTE_LISTS_PERIOD_MINUTES,
 } from '../../src/shared/constants.js';
-import { USER_RULE_IDS } from '../../src/shared/dynamic-rules.js';
+import { USER_RULE_IDS, CATEGORY_RULE_IDS } from '../../src/shared/dynamic-rules.js';
 
 // background.firefox.js registers its listeners and storage.js resolves the
 // storage API at module evaluation — the mock must exist before the dynamic import below.
@@ -552,6 +552,70 @@ describe('B-25: RULES_APPLIED after each rule sync', () => {
     await settle();
     expect(applied()).toHaveLength(2);
     expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+});
+
+// B-36: a blocked page opened from an allowlisted page in the same tab was not blocked.
+describe('B-36: page rules and the allowlist', () => {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 60));
+  const rule = (id) => dynamicRules.find((candidate) => candidate.id === id);
+  const PAGE_RULE_IDS = [USER_RULE_IDS.BLOCKLIST_MAIN_FRAME, CATEGORY_RULE_IDS.malware.MAIN_FRAME];
+
+  beforeEach(async () => {
+    mockLocal[LOCAL_KEYS.REMOTE_LISTS] = { version: 5, etag: '"e1"', categories: LISTS };
+    await changeStorage({
+      [STORAGE_KEYS.CATEGORIES]: { malware: true, phishing: true },
+      [STORAGE_KEYS.BLOCKLIST]: ['blocked.example'],
+      [STORAGE_KEYS.ALLOWLIST]: ['first.example'],
+    });
+    await settle();
+  });
+  afterEach(() => browser.runtime.sendMessage.mockImplementation(async () => {}));
+
+  test('B-36: an allowlist change updates user and category page rules', async () => {
+    await changeStorage({ [STORAGE_KEYS.ALLOWLIST]: ['second.example'] });
+    await settle();
+    for (const id of PAGE_RULE_IDS) {
+      expect(rule(id).priority).toBeGreaterThan(rule(USER_RULE_IDS.ALLOWLIST).priority);
+      expect(rule(id).condition.excludedRequestDomains).toEqual(['second.example']);
+    }
+  });
+
+  test('B-36: the category exception exists before the user sync reports', async () => {
+    let atMessage;
+    browser.runtime.sendMessage.mockImplementation(async ({ scope }) => {
+      if (scope !== RULE_SCOPE.USER) return;
+      atMessage = rule(CATEGORY_RULE_IDS.malware.MAIN_FRAME).condition.excludedRequestDomains;
+    });
+    await changeStorage({ [STORAGE_KEYS.ALLOWLIST]: ['mal.example'] });
+    await settle();
+    expect(atMessage).toEqual(['mal.example']);
+  });
+
+  test('B-36: a blocklist change does not rewrite the category rules', async () => {
+    browser.declarativeNetRequest.updateDynamicRules.mockClear();
+    await changeStorage({ [STORAGE_KEYS.BLOCKLIST]: ['other.example'] });
+    await settle();
+    const updated = browser.declarativeNetRequest.updateDynamicRules.mock.calls;
+    expect(updated.map(([{ removeRuleIds }]) => removeRuleIds)).toEqual([
+      Object.values(USER_RULE_IDS),
+    ]);
+  });
+
+  test('B-36: failing category rules do not stop the user rules', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    browser.declarativeNetRequest.updateDynamicRules.mockImplementation(
+      async ({ removeRuleIds, addRules }) => {
+        if (removeRuleIds.includes(CATEGORY_RULE_IDS.malware.MAIN_FRAME)) throw new Error('x');
+        dynamicRules = [...dynamicRules.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
+      }
+    );
+    await changeStorage({ [STORAGE_KEYS.ALLOWLIST]: ['third.example'] });
+    await settle();
+    expect(rule(USER_RULE_IDS.ALLOWLIST).condition.requestDomains).toEqual(['third.example']);
+    warn.mockRestore();
     error.mockRestore();
   });
 });

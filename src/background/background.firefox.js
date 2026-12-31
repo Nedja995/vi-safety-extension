@@ -77,11 +77,12 @@ const RULE_KEYS = [
 const BLOCK_PAGE_URL = browser.runtime.getURL('blockpage/blockpage.html');
 const PLAIN_BLOCK_PAGE_URL = `${BLOCK_PAGE_URL}?${BLOCK_PAGE_PLAIN_PARAM}`;
 
-/** Block page options of the redirect rules (AD-10, B-12). */
+/** Options of the block rules (AD-10, B-12); the allowlist for the page rules (B-36). */
 const ruleOptions = (settings) => ({
   showWarnings: settings[STORAGE_KEYS.SHOW_WARNINGS],
   blockPageUrl: BLOCK_PAGE_URL,
   plainBlockPageUrl: PLAIN_BLOCK_PAGE_URL,
+  pageRuleExceptions: settings[STORAGE_KEYS.ALLOWLIST],
 });
 
 // Options writes storage directly, so storage — not the message router — drives the rules.
@@ -122,9 +123,23 @@ function applyRules() {
   return enqueueRuleSync(syncUserRules);
 }
 
+/**
+ * B-36: the allowlist the category page rules skip, as text. Unknown after a browser start:
+ * the first user sync then writes the category rules once.
+ * @type {string | undefined}
+ */
+let _categoryAllowlist;
+
 /** One user-rule sync — see `applyRules`. */
 async function syncUserRules() {
   const settings = await getSettings();
+  // B-36: before the allowlist rule and the report — an open block page leaves on that report,
+  // and a category rule without the exception would bring it back.
+  if (String(settings[STORAGE_KEYS.ALLOWLIST]) !== _categoryAllowlist) {
+    await writeCategoryRules(settings).catch((err) =>
+      console.error('[ViGuard] Category sync failed:', err)
+    );
+  }
   const enabled = settings[STORAGE_KEYS.ENABLED];
   await browser.declarativeNetRequest.updateEnabledRulesets(
     enabled ? { enableRulesetIds: STATIC_RULESET_IDS } : { disableRulesetIds: STATIC_RULESET_IDS }
@@ -204,6 +219,16 @@ function applyCategoryRules() {
 /** One category sync — see `applyCategoryRules`. */
 async function syncCategoryRules() {
   const settings = await getSettings();
+  await writeCategoryRules(settings);
+  notifyRulesApplied(RULE_SCOPE.CATEGORY, settings);
+}
+
+/**
+ * Replace the category rules. Only inside a queued sync (B-23).
+ * @param {object} settings
+ * @returns {Promise<void>}
+ */
+async function writeCategoryRules(settings) {
   const lists = settings[STORAGE_KEYS.ENABLED]
     ? (await localGet(LOCAL_KEYS.REMOTE_LISTS))[LOCAL_KEYS.REMOTE_LISTS]
     : undefined;
@@ -217,7 +242,7 @@ async function syncCategoryRules() {
         )
       : [],
   });
-  notifyRulesApplied(RULE_SCOPE.CATEGORY, settings);
+  _categoryAllowlist = String(settings[STORAGE_KEYS.ALLOWLIST]);
 }
 
 // ─── Page Block Counter (AD-05, estimate) ────────────────────────────────────

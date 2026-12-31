@@ -246,3 +246,32 @@ describe('AD-14: buildCategoryRules', () => {
     expect(countBlockedRequests([{ rule: { ruleId: 12, rulesetId: '_dynamic' } }])).toBe(1);
   });
 });
+
+// B-36: Firefox applies the allowlist rule of the page being left to the next page load.
+describe('B-36: pageRuleExceptions — page rules above the allowlist rule', () => {
+  const FIREFOX = { ...WARN_ON, pageRuleExceptions: ['www.a.com', '[::1]'] };
+  const pageRules = (rules) =>
+    rules.filter(({ condition }) => condition.resourceTypes?.join() === 'main_frame');
+
+  test('B-36: page rules outrank the allowlist rule and skip allowlisted hosts', () => {
+    const user = buildUserRules(['a.com', '[::1]'], ['b.com'], FIREFOX);
+    const category = buildCategoryRules({ malware: ['m.com'] }, { malware: true }, FIREFOX);
+    const allow = user.find(({ id }) => id === USER_RULE_IDS.ALLOWLIST);
+    const pages = pageRules([...user, ...category]);
+    expect(pages.map(({ id }) => id)).toEqual([USER_RULE_IDS.BLOCKLIST_MAIN_FRAME, 11]);
+    for (const { priority, condition } of pages) {
+      expect(priority).toBeGreaterThan(allow.priority);
+      expect(condition.excludedRequestDomains).toEqual(['a.com', '[::1]']);
+    }
+  });
+  test('B-36: an empty allowlist adds no excludedRequestDomains', () => {
+    const [, page] = buildUserRules([], ['b.com'], { ...WARN_ON, pageRuleExceptions: [] });
+    expect(page.priority).toBeGreaterThan(20_000);
+    expect(page.condition).not.toHaveProperty('excludedRequestDomains');
+  });
+  test('subresource rules stay below the allowlist rule', () => {
+    const [allow, subresources] = buildUserRules(['a.com'], ['b.com'], FIREFOX);
+    expect(subresources.priority).toBeLessThan(allow.priority);
+    expect(subresources.condition).not.toHaveProperty('excludedRequestDomains');
+  });
+});
