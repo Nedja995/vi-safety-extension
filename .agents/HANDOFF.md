@@ -32,7 +32,7 @@
 ## 3. Next Queue (execute in order)
 
 1. **Now:** user reviews and commits the docs restructure (§5). Then on Windows: `npm run test:e2e:install`, `npm run test:e2e` → 13 passed (`docs/QA/TODO.md` → *QA — Browser Tests*).
-2. **Next version:** *Small Fixes* (overlay **Allow This Site**, then the `qa-capture` skill) in `docs/QA/TODO.md`; also open: B-25 fix (`src/blockpage/blockpage.js`, check QA-B10) · store-description fix (`docs/QA/TODO.md` → *Publishing*) · an unscheduled item (*Ideas*, v0.5.4, v0.5.5).
+2. **Next version:** *Small Fixes* (overlay **Allow This Site**, then the `qa-capture` automated UI test skill) in `docs/QA/TODO.md`; also open: B-25 fix (`src/blockpage/blockpage.js`, check QA-B10) · store-description fix (`docs/QA/TODO.md` → *Publishing*) · an unscheduled item (*Ideas*, v0.5.4, v0.5.5).
 3. **Publishing (not scheduled):** v0.5.3 release `[DECISION]`, store description and AMO reviewer notes before the first submission.
 
 ---
