@@ -29,7 +29,7 @@
 | QA-B8 | Remove that host in Options while its block page is open | Page goes to the site without F5 | Local |
 | QA-B9 | Warnings OFF, open a listed host | Chrome / Edge: the browser's own error page. Firefox: block page without button and hint | Local |
 | QA-B10 | Turn the Malware category, then protection, OFF while a malware block page is open (**automated only** — `qa` skill §3) | Page goes to the site in one step — no block-page reload (B-25 fix) | Local |
-| QA-B11 | Add `[::1]` to your own blocklist, open a local page on `http://[::1]:<port>/` | Overlay _Site Blocked_ with **Go Back** only; it returns to the previous page (B-29) | Auto |
+| QA-B11 | Add `[::1]` to your own blocklist, open a local page on `http://[::1]:<port>/` | Overlay _Site Blocked_ with **Go Back** (returns to the previous page) and **Allow This Site** (page reloads without the overlay after ~2 s) | Auto |
 
 ### QA-P — Popup
 

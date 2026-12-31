@@ -6,8 +6,9 @@
 
 1. Read `.agents/HANDOFF.md` (imported above): current state, blockers, the next action.
 2. Before you touch a file, read the ADRs that cover it (§2 index → `.agents/architecture.md`) — always before changing rule schemas, storage or manifest permissions. Before reversing a decision, read its history file (`docs/archive/architecture/AD-xx.md`).
-3. If a skill matches the task, read its `SKILL.md` first: `.agents/skills/qa/` (browser checks, `tests/e2e/`), `.agents/skills/session-env/` (cloud VM, macOS), `.agents/skills/README.md` (writing a skill).
-4. The repository on disk is the source of truth; copies elsewhere (Project knowledge, Gems, uploads) may be stale.
+3. Before you change anything a user sees, read `docs/product_specification.md`; never remove a listed feature, button or text without the user's explicit decision.
+4. If a skill matches the task, read its `SKILL.md` first: `.agents/skills/qa/` (browser checks, `tests/e2e/`), `.agents/skills/session-env/` (cloud VM, macOS), `.agents/skills/README.md` (writing a skill).
+5. The repository on disk is the source of truth; copies elsewhere (Project knowledge, Gems, uploads) may be stale.
 
 ## Exit — end of every task
 
@@ -62,6 +63,7 @@ vi-safety-extension/
 ├── tests/e2e/           # Playwright (*.spec.js, AD-16)
 ├── .agents/             # HANDOFF.md, architecture.md (ADRs), skills/ (qa, session-env, README.md)
 └── docs/
+    ├── product_specification.md  # every user-visible feature, screen, text and setting
     ├── QA/              # TODO.md (roadmap, open bugs), CHECKS.md (browser checks), data/, tools/
     └── archive/         # old versions of every doc — never edited (§4)
 ```
@@ -122,6 +124,7 @@ Update the owner of every affected fact **in the same change**. Other files refe
 
 | Fact | Owner | Limit |
 | :--- | :--- | :--- |
+| User-visible behaviour: features, screens, buttons, texts, settings | `docs/product_specification.md` | current behaviour only |
 | Goals, stack, commands, boundaries, rules, pitfalls | `AGENTS.md` | — |
 | Decisions, their Status and known gaps | `.agents/architecture.md` | invariants only |
 | Current focus, measured baseline, next action, blockers, do-not-raise | `.agents/HANDOFF.md` | 100 lines, overwrite |

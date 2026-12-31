@@ -68,7 +68,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 - **Rules — rulesets and rules:**
   - Static rulesets `block_rules` (`src/rules/block_rules.json`, 2 example rules), `easylist`, `easyprivacy` (AD-11); the master toggle enables or disables all three.
   - Dynamic rules: the user-list rule set (below) and the remote category rules 10–13 (AD-14).
-  - Block overlay: `content.js` at `document_start` shows it for a blocklisted host when *Show block warning page* is ON (`shouldShowOverlay`). With the DNR redirect in place it only appears where no rule matched — bracketed IPv6 entries. Its only button is **Go Back**, like the block page (AD-10).
+  - Block overlay: `content.js` at `document_start` shows it for a blocklisted host when *Show block warning page* is ON (`shouldShowOverlay`). With the DNR redirect in place it only appears where no rule matched — bracketed IPv6 entries. Buttons: **Go Back** and **Allow This Site** (`ALLOW_SITE`, then reload) — both stay, unlike the block page (user 2026-12-31).
 - **Rules — user-list rule set** (synced on install, update and every `storage.onChanged` of the toggle, a list or the warning setting; removed while the master toggle is OFF):
   1. Allowlist → `allowAllRequests` (`main_frame`, `sub_frame`), priority 20,000 — exempt from every rule.
   2. Blocklist `requestDomains` → `block`, every resource type except `main_frame`, priority 10,000.
@@ -87,7 +87,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
   - Implemented: everything above, unit-tested; checked on Chrome, Edge, Firefox and Safari (history).
   - Not implemented: the Adult, Gambling and Violence categories are saved but have no list.
   - Known gaps: Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). A `vi_block_count` value from old versions stays orphaned in existing profiles.
-- **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23, B-25, B-29 · P-08, P-09.
+- **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23, B-25, B-29, B-30, B-31, B-34 · P-08, P-09.
 
 ---
 
@@ -153,7 +153,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
   - **Actions:** **Go Back** only; **Close Tab** (`tabs.getCurrent` + `tabs.remove`, `window.close()` fallback) when the tab has no history. No way to continue from the page — the popup site toggle is the one way, and the hint says so.
   - **Leaving:** the page re-checks (`isSiteBlocked`, `shouldStayOnBlockPage`) on load, F5 and `hashchange`, and after a settings change only when the background reports `RULES_APPLIED` — sent when its rule queue is idle (AD-05), so the rules already match the settings and no redirect can bring the page back (B-25). A settings change also arms a 3 s fallback re-check in case the message never arrives. The page returns to the site when it would no longer be redirected to this mode, and stays when the settings cannot be read.
   - **Popup on the block page:** `GET_STATE` takes the host from the fragment (`tabHost`, B-16) and reports `blockedCategory` (`blockPageCategory`) → **BLOCKED · <category>**.
-- **Status:** Implemented — unit-tested, browser tests (AD-16, QA-B10 for B-25); Safari supports the `main_frame` `regexSubstitution` redirect.
+- **Status:** Implemented — unit-tested, browser tests (AD-16, QA-B10 for B-25); Safari supports the `main_frame` `regexSubstitution` redirect. Known gap: B-25 (reopened) — it can still leave too early when an earlier rule sync is running.
 - **Refs:** History `docs/archive/architecture/AD-10.md` · B-12, B-16, B-25.
 
 ---

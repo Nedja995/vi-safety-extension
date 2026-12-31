@@ -65,8 +65,9 @@ function showBlockOverlay(host) {
   const desc = createElement('p', 'vi-overlay-desc', 'This site has been blocked by ');
   desc.append(createElement('strong', '', 'ViGuard'), '.');
   const btnBack = createElement('button', 'vi-btn vi-btn-primary', 'Go Back');
+  const btnAllow = createElement('button', 'vi-btn vi-btn-secondary', 'Allow This Site');
   const actions = createElement('div', 'vi-overlay-actions');
-  actions.append(btnBack);
+  actions.append(btnBack, btnAllow);
   const card = createElement('div', 'vi-overlay-card');
   card.append(
     icon,
@@ -83,6 +84,12 @@ function showBlockOverlay(host) {
   document.documentElement.append(overlay);
 
   btnBack.addEventListener('click', () => history.back());
+  btnAllow.addEventListener('click', async () => {
+    await sendMessage({ action: MSG.ALLOW_SITE, host });
+    overlay.remove();
+    document.documentElement.style.overflow = '';
+    location.reload();
+  });
 }
 
 /**

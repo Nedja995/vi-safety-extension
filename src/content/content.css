@@ -90,3 +90,14 @@
 .vi-btn-primary:hover {
   opacity: 0.88;
 }
+
+.vi-btn-secondary {
+  background: transparent;
+  color: #6b8cae;
+  border: 1px solid #1e2d45;
+}
+
+.vi-btn-secondary:hover {
+  background: #1e2d45;
+  color: #e8edf5;
+}

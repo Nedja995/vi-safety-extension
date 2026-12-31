@@ -17,18 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Fixed
 
-- B-25: the block page reloaded several times before it left when the Malware category or protection was turned OFF. The rule queue now reports when it is idle (`createSerialQueue({ onIdle })`, `src/shared/serial-queue.js`); both backgrounds then send `MSG.RULES_APPLIED`; `src/blockpage/blockpage.js` re-checks on that message instead of on `storage.onChanged` (3 s fallback). AD-05, AD-10.
-- B-29: the block overlay (`src/content/content.js`, `src/content/content.css`) still offered **Allow This Site**; the button and its `ALLOW_SITE` call are removed, only **Go Back** stays, like the block page. AD-05.
+- B-25: the block page reloaded several times before it left when the Malware category or protection was turned OFF. The rule queue now reports when it is idle (`createSerialQueue({ onIdle })`, `src/shared/serial-queue.js`); both backgrounds then send `MSG.RULES_APPLIED`; `src/blockpage/blockpage.js` re-checks on that message instead of on `storage.onChanged` (3 s fallback). AD-05, AD-10. **Incomplete — reopened 2026-12-31** (`docs/QA/TODO.md`).
 
 #### Changed
 
+- New `docs/product_specification.md` — every feature, screen, text and setting; owner of user-visible behaviour (`AGENTS.md` §4).
+- Block overlay: **Allow This Site** removed in `e89fa57` and restored the same day (user: the button stays) — no change for users.
 - `tests/e2e/block-page.spec.js`: QA-B10 automated (Malware category OFF, protection OFF; block-page loads counted) — `docs/QA/CHECKS.md` QA-B10 → **Local**.
 - `README.md`: npm script table, setup with `npm ci` + `npm run test:e2e:install`, VS Code launch *Debug: Browser Tests (Playwright)* and task *Setup: Install All (npm ci + test browser)* (`.vscode/launch.json`, `.vscode/tasks.json`).
 - `docs/QA/quick-start.md`: the uninstall line replaced by `npm ci` + `npm run test:e2e:install`, with refs to `package.json` and `.vscode/tasks.json`.
 
 #### Verification
 
-- 2026-12-31 (cloud container, Node 22, Chromium 161 headless shell), overlay: `npm run verify` green (339 tests, all 4 targets built); `npm run test:e2e` 15 passed; one-off browser test with blocklist entry `[::1]` — before: **Go Back**, **Allow This Site**; after: **Go Back** only, returns to the previous page. QA-A not run.
+- 2026-12-31 (cloud container, Node 22, Chromium 161 headless shell), code with the restored overlay: `npm run verify` green (339 tests, all 4 targets built); `npm run test:e2e` four times: 15 passed once, 14 passed + QA-B10 failed three times (B-25). One-off browser tests measured B-30 – B-35 and that **Allow This Site** works (page reloads after ~2 s)
 - 2026-12-31 (VM, Node 22): `npm test` 12 suites, 339 passed (7 new `B-25` tests, all failing before the fix); coverage threshold met; lint 0 errors (2 known warnings); format clean.
 - 2026-12-31 (cloud container, Chromium 161 headless shell): `npm run test:e2e` 15 passed, twice. QA-B10 on the unfixed code: 8 block-page loads (category OFF), 2 (protection OFF); with the fix 0.
 
@@ -179,3 +180,4 @@ Rows moved unchanged from `docs/QA/TODO.md` → Open Bugs Register when closed.
 | B-26 | Options saved from the settings read when it was opened → changes made meanwhile in the popup or on a synced device were lost | `src/options/options.js` | v0.5.3 — fixed 2026-12-31 (reproduced with mocked storage and in Chrome), browser check QA-O1 passed | `options.test.js` `B-26: …` |
 | B-27 | Install wrote `DEFAULTS` over settings that already existed (sync from another device) | `src/background/` (both) | v0.5.3 — fixed 2026-12-31 (reproduced with mocked storage); two real synced devices not tested | `service-worker.test.js`, `background.firefox.test.js` `B-27: …` |
 | B-28 | A failed `storage.sync` read returned the defaults, and the next save wrote them over the user's lists | `src/shared/storage.js` and its writers | v0.5.3 — fixed 2026-12-31 (reproduced with mocked storage); no manual check (cannot be triggered by hand) | `storage.test.js`, `options.test.js`, `service-worker.test.js`, `background.firefox.test.js` `B-28: …` |
+| B-29 | Block overlay offers **Allow This Site**, which the block page dropped in v0.5.3 (AD-10) | `src/content/content.js` | **Not a bug** (user 2026-12-31): the button stays. Removed in `e89fa57`, restored the same day | Browser check QA-B11 |
