@@ -5,7 +5,7 @@
 > - Group work into parent milestones (`0.2.0`, `0.3.0`) and self-contained sub-versions (`0.2.2`, `0.2.3`).
 > - List versions **newest-first** (top to bottom).
 > - Once a sub-version is completed, move it to `CHANGELOG.md` and remove it from this file.
-> - Maximum **100 lines**: when it grows past that, move finished work to `CHANGELOG.md` first.
+> - Maximum **100 lines**: when it grows past that, move finished work to `CHANGELOG.md` first, then the rest that is not current to `docs/archive/todo/` (`AGENTS.md` §4).
 > - A task that only checks behaviour says **Verify**; a task for behaviour that does not exist yet says **Implement** (see the ADR **Status** lines in `.agents/architecture.md`).
 > - `[DECISION]` = the user decides before coding.
 > - Closed bugs (fixed, won't-fix, not reproducible) move to `CHANGELOG.md` → Closed Bugs Register when their sub-version is committed — only open bugs stay here.
@@ -33,7 +33,7 @@
 
 ---
 
-## v0.5.0 — Rule Updates, Advanced Blocking & Device Sync 🔄 In Progress (v0.5.2 released 2026-12-08; next: v0.5.3)
+## v0.5.0 — Rule Updates, Advanced Blocking & Device Sync 🔄 In Progress (v0.5.2 released 2026-12-08; v0.5.3 committed 2026-12-31, release: *Publishing*)
 
 ### Popup Theme Setting — Auto / Light / Dark (user decision 2026-12-08, not scheduled, no version yet)
 
@@ -67,7 +67,7 @@
 
 Only unresolved bugs. Candidates found by code reading (2026-12-04); each is confirmed by its `test.failing` test (AD-07). Closed bugs: `CHANGELOG.md` → Closed Bugs Register; won't-fix also in the handoff Do-Not-Raise list.
 
-| ID   | Description                                                                                                   | Module                | Target                                                                                                                                                          | Guarding Test |
-| :--- | :------------------------------------------------------------------------------------------------------------ | :-------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------ |
-| B-02 | `addToList` dedupes by suffix match → adding `sub.example.com` when `example.com` is listed is a silent no-op | `src/shared/rules.js` | **Known issue** — later version, not scheduled (user decision 2026-12-05). Harmless: the subdomain is already covered; only the "Saved ✓" message is misleading | —             |
-| B-25 | Block page reloads before it leaves when the Malware category (6–7 navigations, ~1.5 s) or protection (3 navigations) is turned OFF — measured 5 of 5 runs each on Chrome 159 and Edge 159; Firefox reaches the site, navigations not counted. The site toggle is not affected. Likely cause (code reading): the page leaves on `storage.onChanged` before the background has removed the DNR rules. Seen once in the same Chrome run: `Message error: Cannot access contents of url …/blockpage.html`, link to this bug not confirmed | `src/blockpage/blockpage.js` | Open, not scheduled — cosmetic, the page ends on the right site | — (needs a real browser: `docs/TODO.md` QA-B10) |
+| ID | Description | Module | Target | Guarding Test |
+| :--- | :--- | :--- | :--- | :--- |
+| B-02 | `addToList` dedupes by suffix match → adding `sub.example.com` when `example.com` is listed is a silent no-op | `src/shared/rules.js` | **Known issue** — later version, not scheduled (user decision 2026-12-05). Harmless: the subdomain is already covered; only the "Saved ✓" message is misleading | — |
+| B-25 | Block page reloads before it leaves when the Malware category (6–7 navigations, ~1.5 s) or protection (3 navigations) is turned OFF — measured 5 of 5 runs each on Chrome 159 and Edge 159; Firefox reaches the site, navigations not counted. The site toggle is not affected. Likely cause (code reading): the page leaves on `storage.onChanged` before the background has removed the DNR rules. Seen once in the same Chrome run: `Message error: Cannot access contents of url …/blockpage.html`, link to this bug not confirmed | `src/blockpage/blockpage.js` | Open, not scheduled — cosmetic, the page ends on the right site | — (needs a real browser: `docs/QA/CHECKS.md` QA-B10) |

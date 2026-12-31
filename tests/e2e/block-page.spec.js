@@ -1,5 +1,5 @@
 /**
- * @fileoverview Browser tests — block page and ad blocking (check ids: docs/TODO.md §4)
+ * @fileoverview Browser tests — block page and ad blocking (check ids: docs/QA/CHECKS.md §1)
  * Run: npm run test:e2e
  */
 
