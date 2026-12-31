@@ -10,7 +10,7 @@
 - **Targets:** Chrome, Edge, Safari (MV3) · Firefox (MV2). **Branch:** `main`.
 - **Last release:** `v0.5.2` (2026-12-08). v0.5.3 committed 2026-12-31 (`abe96ae`, `6b2d99c`), not released — `[DECISION]` in `docs/QA/TODO.md` → *Publishing*.
 - **Version:** `package.json` `0.5.2` is the single source (AD-01).
-- **Open bugs:** B-02. B-25 fixed 2026-12-31, not committed (`docs/QA/TODO.md` → Open Bugs Register).
+- **Open bugs:** B-02. B-25 fixed and committed 2026-12-31 (`558d86c`); its row moves to `CHANGELOG.md` → Closed Bugs Register with the *Small Fixes* release.
 - **Current focus:** next version *Small Fixes* (§3). Docs restructure of 2026-12-31 done and pushed (`415aa87`).
 
 ---
@@ -31,7 +31,7 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **Now:** user reviews and commits the B-25 fix + README / VS Code / quick-start changes (§5). Then on Windows: `npm ci && npm run test:e2e:install`, `npm run test:e2e` → 15 passed.
+1. **Now:** on Windows: `npm ci && npm run test:e2e:install`, `npm run test:e2e` → 15 passed (`qa-capture` depends on it).
 2. **Next version — Small Fixes** (`docs/QA/TODO.md`), remaining in order: (a) overlay **Allow This Site** removed (`src/content/`); (b) `qa-capture` — local Windows dev feature, automated UI tests that read badge / popup data and save screenshots. Plan each before code (`AGENTS.md` §3).
 3. **Then:** *Publishing* (v0.5.3 release `[DECISION]`, store description, AMO reviewer notes).
 
@@ -52,6 +52,5 @@
 
 ## 5. Mid-Task Scratchpad (clear when the task completes)
 
-- **Uncommitted (2026-12-31):** B-25 fix — `src/shared/serial-queue.js`, `src/shared/constants.js`, both backgrounds, `src/blockpage/blockpage.js`, tests (`tests/unit/{serial-queue,service-worker,background.firefox}.test.js`, `tests/e2e/block-page.spec.js` QA-B10); docs AD-05, AD-10 (+ history), `CHANGELOG.md` [Unreleased], `docs/QA/TODO.md`, `docs/QA/CHECKS.md`; `README.md`, `.vscode/launch.json`, `.vscode/tasks.json`, `docs/QA/quick-start.md`.
 - **e2e fixture note:** `cleanState` (`tests/e2e/extension-fixture.js`) waits for rule **ids** only, so right after QA-B9 the old *warnings-OFF* rule content can still be active for a moment; QA-B10 retries its first load like QA-B7 does. Not a bug in the extension.
-- **Exact next edit or command:** user — `git diff --stat`, review, commit and push; then *Small Fixes* (a).
+- **Exact next edit or command:** new session — plan *Small Fixes* (a) overlay **Allow This Site** in `docs/QA/TODO.md` (files, check by hand with a bracketed IPv6 blocklist entry), then code.
