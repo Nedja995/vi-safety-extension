@@ -1,4 +1,12 @@
+<div align="center">
+
 # ViGuard — Ad, Tracker & Malware Blocker
+
+<img src="src\assets\icons\icon.svg" alt="Description" width="400">
+
+</div>
+
+[![Browser Tests](https://github.com/Nedja995/vi-safety-extension/actions/workflows/browser-tests.yml/badge.svg?event=status)](https://github.com/Nedja995/vi-safety-extension/actions/workflows/browser-tests.yml)
 
 > Cross-platform browser content safety extension — Chrome · Firefox · Edge · Safari (MV3/MV2).
 > Generate by Claude in project conversation: [(https://claude.ai/share/f74b0e64-45c6-499e-ba10-4a37ac747d89)](https://claude.ai/share/f74b0e64-45c6-499e-ba10-4a37ac747d89)
