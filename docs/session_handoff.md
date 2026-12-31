@@ -33,7 +33,7 @@
 ## 3. Next Queue (execute in order)
 
 1. **Now:** v0.5.3 — user commits (manual check passed 2026-12-31); then choose the next milestone.
-2. **Before the first store submission:** the store description names unimplemented features (`TODO.md` v0.4.1 rename item).
+2. **Publishing (not scheduled):** `TODO.md` *Publishing — Store Release* — v0.5.3 release `[DECISION]`, store-description check before the first submission.
 3. **Later (unscheduled, `TODO.md`):** block statistics per category (v0.5.3 idea); B-22 option B (v0.5.5); optional `extensionPath` check (8 list rules, v0.4.1).
 
 ---

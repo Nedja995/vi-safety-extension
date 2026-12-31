@@ -11,6 +11,13 @@
 
 ---
 
+## Publishing — Store Release 📋 Planned (user 2026-12-31, not scheduled)
+
+- [ ] `[DECISION]` Release v0.5.3 (user: undecided 2026-12-31): now — `package.json` `0.5.2` → `0.5.3` (AD-01) and `CHANGELOG.md` `[Unreleased] — v0.5.3` → `[0.5.3] - <date>`; or together with the next milestone.
+- [ ] Before the first store submission: `extensionDescription` (`src/_locales/en/messages.json`) names fingerprinting protection (v0.5.4) and Adult / Gambling / Violence lists (AD-14: Malware and Phishing only), not implemented today — ship them or shorten the text (store policies reject descriptions of missing features). *(Moved 2026-12-31 from the v0.4.1 rename item. Reason: user — publishing tasks in one place.)*
+
+---
+
 ## v0.8.0 — White-Label Branding 📋 Planned (future — after the first store release)
 
 - [ ] `[DECISION]` AD-15 *White-Label Branding*: per-brand `brands/<id>/` (`brand.json`, icon, locale overrides, `theme.css`) merged by the build into the shared `src/` (user 2026-12-05: discuss after a good extension is published). Design notes and open questions: `docs/white-label.md`.
@@ -126,7 +133,7 @@
 - [x] Safari bugs first (user 2026-12-07; `docs/bugs_macos/macos_bugs.md`) — B-20, B-21, B-22, B-24 closed (`CHANGELOG.md` v0.4.1); B-23 has its own item (2026-12-08).
 - [x] Verify Safari APIs (AD-05, AD-10) — user, Safari 26 converted app, 2026-12-08: badge (`setExtensionActionOptions`) works (popup *Blocked on this page* 2 = badge 2); `getMatchedRules` rejects (*`activeTab` not granted*) → badge fallback (B-20); `regexSubstitution` redirect works (user blocklist host → block page; Safari's address bar does not show the `blockpage.html#<url>` address); subresource redirects do **not** work — probe 2026-12-08 (user, background console, dynamic test rules 9001–9003 on `example.org` scripts from `example.com`): `block` → blocked (*Content blocker prevented … from loading*); `extensionPath` and `regexSubstitution` → not applied, the original request loads (404 from the server); `redirect.url` to the extension page is rejected (*`redirect` specified a non-HTTP `url`*). `main_frame` `regexSubstitution` (block page) works. Effect: the 8 `extensionPath` list rules (B-17) let their requests through on Safari → `[DECISION]` below. Known limits (MDN BCD research 2026-12-05): `initiatorDomains` / `excludedInitiatorDomains` need Safari 26 (older Safari may over-block 971 / 161 list rules); the `responseHeaders` condition is unsupported (9 list rules).
 - [x] Rename to **ViGuard** + new icon (user 2026-12-08, before the Xcode conversion) — `522ee4b`; manual check **passed** (user 2026-12-08, Safari converted app). Store name `ViGuard — Ad, Tracker & Malware Blocker`, short name `ViGuard`; publisher stays ViTec; Safari bundle id `com.vitec.viguardext`. Plan:
-  - `src/_locales/en/messages.json`: `extensionName` → store name; new `extensionShortName` `ViGuard`; `popupTitle` and the block text → `ViGuard`; `extensionDescription` → the user's target text (decided 2026-12-08: not published yet). **Before the first store submission:** it names fingerprinting protection (v0.5.4) and Adult / Gambling / Violence lists (AD-14: Malware and Phishing only), not implemented today — ship them or shorten the text (store policies reject descriptions of missing features).
+  - `src/_locales/en/messages.json`: `extensionName` → store name; new `extensionShortName` `ViGuard`; `popupTitle` and the block text → `ViGuard`; `extensionDescription` → the user's target text (decided 2026-12-08: not published yet). Store-description check before the first submission: *Publishing — Store Release*.
   - `src/manifest/manifest.{chrome,edge,firefox,safari}.json`: add `"short_name": "__MSG_extensionShortName__"`; Firefox `gecko.id` → `viguardext@vitec.com` (user 2026-12-08, option A; not on AMO yet).
   - User-visible text → `ViGuard`: `src/popup/popup.html`, `src/options/options.html`, `src/blockpage/blockpage.html`, `src/content/content.js` (overlay text); `src/shared/constants.js` `EXTENSION_NAME`.
   - Log prefix `[VI Safety]` → `[ViGuard]`: `src/background/{service-worker,background.firefox}.js`, `src/popup/popup.js`, `src/options/options.js`, `src/shared/{storage,browser-polyfill}.js`; tests that assert it (`service-worker.test.js`).
