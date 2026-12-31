@@ -70,6 +70,6 @@ That is roughly **22k tokens before reading any code**. About a third can go wit
 
 ## Suggested order
 
-1. **#2 and #5** together with the planned `docs/QA/SKILL.md` / `docs/QA/TODO.md` work.
+1. **#2 and #5** together with the planned `docs/QA/SKILL.md` / `docs/TODO.md` work.
 2. **#3 and #4** — small edits that pay off on every session.
 3. **#1** — the largest saving, but it rewrites decision text; review carefully.

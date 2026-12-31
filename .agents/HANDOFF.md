@@ -27,7 +27,7 @@
 | Format | `npm run format:check` | clean — CI gate; `.githooks/pre-commit` checks staged files (CRLF, ESLint, Prettier) |
 | Build | `npm run build:all` | VM: webpack build of all 4 targets to `/tmp`; `web-ext lint` last run 2026-12-17: 0 errors (1 known AD-11 warning). User build pending |
 | Browser tests | `npm run test:e2e` | 13 passed (Linux cloud container and GitHub Actions *Browser Tests* #2, 2026-12-31); `npm run test:e2e` on Windows not recorded |
-| Browsers | `docs/QA/TODO.md` **Auto** checks (Claude session, cloud) | Chrome 159, Edge 159, Firefox 162 passed except QA-B10 (B-25); Safari not tested |
+| Browsers | `docs/TODO.md` **Auto** checks (Claude session, cloud) | Chrome 159, Edge 159, Firefox 162 passed except QA-B10 (B-25); Safari not tested |
 
 ---
 
