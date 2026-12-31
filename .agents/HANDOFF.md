@@ -24,14 +24,14 @@
 | Lint | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) |
 | Format | `npm run format:check` | clean |
 | Build | `npm run build:all` | all 4 targets built (cloud container, inside `npm run verify`, exit 0); `web-ext lint` (2026-12-17): 0 errors, 1 known AD-11 warning. Windows build of all targets not recorded |
-| Browser tests | `npm run test:e2e` | **16 passed**, five times (cloud container, Chromium 161 headless shell, B-25 second fix). Windows: not run with this fix |
+| Browser tests | `npm run test:e2e` | **16 passed**, five times (cloud container, Chromium 161 headless shell, B-25 second fix). Windows (user, 2026-12-31 19:41, at `70dcf17`): passed, no failed test (`test-results/.last-run.json`) |
 | Browser checks | `docs/QA/CHECKS.md` **Auto** checks (Claude, cloud) | Chrome 159, Edge 159, Firefox 162 passed; QA-B10 now **Local**; Safari not tested |
 
 ---
 
 ## 3. Next Queue (execute in order)
 
-1. **Now (user):** `npm run test:e2e` on Windows → 16 passed; choose which of B-30 – B-35 comes next (recommended: B-34).
+1. **Now (user):** choose which of B-30 – B-35 comes next (recommended: B-34), and whether the three appearance suggestions join *Small Fixes* (`docs/QA/TODO.md`).
 2. **Next version — Small Fixes** (`docs/QA/TODO.md`): the chosen bugs; then `qa-capture` — `[DECISION]` waiting for the user.
 3. **Then:** *Publishing* (v0.5.3 release `[DECISION]`, store description, AMO reviewer notes).
 
