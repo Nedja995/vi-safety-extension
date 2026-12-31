@@ -4,7 +4,12 @@
  */
 
 import { jest } from '@jest/globals';
-import { DEFAULTS, STORAGE_KEYS, STORAGE_WRITE_ERROR } from '../../src/shared/constants.js';
+import {
+  DEFAULTS,
+  STORAGE_KEYS,
+  STORAGE_READ_ERROR,
+  STORAGE_WRITE_ERROR,
+} from '../../src/shared/constants.js';
 
 // storage.js resolves the storage API at module evaluation, and static ESM
 // imports are hoisted above this file's body — so the mock must exist before
@@ -30,8 +35,15 @@ globalThis.chrome = {
   },
 };
 
-const { storageGet, storageSet, getSettings, updateSettings, localGet, localSet } =
-  await import('../../src/shared/storage.js');
+const {
+  storageGet,
+  storageSet,
+  getSettings,
+  getSettingsOrThrow,
+  updateSettings,
+  localGet,
+  localSet,
+} = await import('../../src/shared/storage.js');
 
 beforeEach(() => {
   Object.keys(mockStore).forEach((k) => delete mockStore[k]);
@@ -92,6 +104,26 @@ describe('getSettings', () => {
     expect(settings[STORAGE_KEYS.ENABLED]).toBe(false);
     // Other defaults still present
     expect(Array.isArray(settings[STORAGE_KEYS.ALLOWLIST])).toBe(true);
+  });
+});
+
+// B-28: for a change derived from the settings — defaults must not replace unread lists.
+describe('getSettingsOrThrow', () => {
+  test('merges stored over defaults', async () => {
+    await storageSet({ [STORAGE_KEYS.ALLOWLIST]: ['a.com'] });
+    expect(await getSettingsOrThrow()).toEqual({
+      ...DEFAULTS,
+      [STORAGE_KEYS.ALLOWLIST]: ['a.com'],
+    });
+  });
+
+  test('B-28: a failed read throws STORAGE_READ_ERROR with the cause', async () => {
+    const cause = new Error('sync unavailable');
+    chrome.storage.sync.get.mockRejectedValueOnce(cause);
+    await expect(getSettingsOrThrow()).rejects.toMatchObject({
+      message: STORAGE_READ_ERROR,
+      cause,
+    });
   });
 });
 

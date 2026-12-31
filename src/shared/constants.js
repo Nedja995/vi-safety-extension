@@ -6,6 +6,9 @@ export const EXTENSION_NAME = 'ViGuard';
 /** User-facing message when a settings write fails (B-13). */
 export const STORAGE_WRITE_ERROR = 'Not saved — browser storage limit reached';
 
+/** User-facing message when the settings cannot be read before a change (B-28). */
+export const STORAGE_READ_ERROR = 'Settings could not be read — try again';
+
 export const STORAGE_KEYS = {
   ENABLED: 'vi_enabled',
   ALLOWLIST: 'vi_allowlist',

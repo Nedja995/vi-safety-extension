@@ -2,7 +2,7 @@
 
 > Cross-platform browser content safety extension — Chrome · Firefox · Edge · Safari (MV3/MV2).
 > Generate by Claude in project conversation: [(https://claude.ai/share/f74b0e64-45c6-499e-ba10-4a37ac747d89)](https://claude.ai/share/f74b0e64-45c6-499e-ba10-4a37ac747d89)
-> **Project Docs:** AI Rules (`AGENTS.md`) · Architecture Decisions (`docs/architecture.md`) · Roadmap (`TODO.md`) · Version History (`CHANGELOG.md`) · AI Setup (`docs/dev_ai.md`)
+> **Project Docs:** AI Rules (`AGENTS.md`) · Architecture Decisions (`docs/architecture.md`) · Roadmap (`TODO.md`) · Version History (`CHANGELOG.md`) · AI Setup (`docs/dev/dev_ai.md`)
 
 ---
 
@@ -132,7 +132,7 @@ Planned: all shared modules import from `shared/browser-polyfill.js` (AD-04). To
 | Tool    | Version | Notes                |
 | ------- | ------- | -------------------- |
 | Node.js | ≥ 22.0  | CI: 22, 24           |
-| npm     | ≥ 10.5.1 | Bundled with Node   |
+| npm     | ≥ 10.5.1| Bundled with Node    |
 | VS Code | ≥ 1.85  | Recommended          |
 
 **Recommended VS Code extensions:**
@@ -279,6 +279,8 @@ Optional, only when needed — then run the build line again:
 - [ ] ViGuard *Settings*: no leftover test sites in the allowlist / blocklist (an allowlisted site blocks nothing, not even ads)
 - [ ] Baseline: open `https://adblock.turtlecute.org/` and compare *Blocked on this page* with the previous run — a large drop means a problem in the environment or the build
 
+**3. Feature checks** — which checks a change needs, and their expected results: [`docs/qa.md`](docs/qa.md).
+
 ---
 
 ## Loading in Browsers
@@ -391,9 +393,9 @@ For continuous iteration use **Watch: Chrome (webpack)** task + browser extensio
 
 ### Filter-list Tasks (`tasks.json`)
 
-| Task                                                 | Notes                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------ |
-| **Rules: Update filter lists**                       | `npm run rules:update` — regenerates `src/rules/*.json`      |
+| Task                                                 | Notes                                                           |
+| ---------------------------------------------------- | ------------------------------------------------------------    |
+| **Rules: Update filter lists**                       | `npm run rules:update` — regenerates `src/rules/*.json`         |
 | **Build: All Targets (update filter lists first)**   | Runs the update task, then `node scripts/build.js --target=all` |
 
 ---

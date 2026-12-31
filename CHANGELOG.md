@@ -13,14 +13,21 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ### [Unreleased] — v0.5.3 Threat Block Page: Name the Threat
 
+#### Fixed
+
+- B-26, B-27, B-28 — settings data loss (user 2026-12-31): Options computes every change from freshly read settings (`src/options/options.js` `save(change)`); install fills in missing settings instead of writing `DEFAULTS` over existing ones (`onInstalled` in both backgrounds); a failed `storage.sync` read before a write reports `STORAGE_READ_ERROR` and writes nothing (`getSettingsOrThrow`, `src/shared/storage.js`). Tests: new `options.test.js`; `B-27` / `B-28` cases in `service-worker.test.js`, `background.firefox.test.js`, `storage.test.js` — the 16 behaviour tests failed on the pre-fix code.
+
 #### Changed
 
 - Block page (`src/blockpage/blockpage.{html,css,js}`, scope 1A + 2 + 3 + 4, user 2026-12-17): names the reason — *Malware Site Blocked* / *Phishing Site Blocked* with one line each, *You blocked this site* for the user blocklist (`blockReason`, `src/shared/rules.js`; texts in `src/_locales/en/messages.json`); **Allow This Site** removed — only **Go Back**, or **Close Tab** when the tab has no previous page (`tabs.getCurrent` + `tabs.remove`, no new permission); a hint points to the popup site toggle; the page leaves to the site on any settings change (`storage.onChanged`), not only on load / F5.
 - `GET_STATE` (`service-worker.js`, `background.firefox.js`) adds `blockedCategory` (`blockPageCategory`, `src/shared/rules.js`); the popup shows **BLOCKED · MALWARE** / **PHISHING** on a category block page instead of PROTECTED (`src/popup/popup.js`).
 - Tests: `rules.test.js` (`blockReason`, `blockPageCategory`), `GET_STATE` `blockedCategory` in `service-worker.test.js` and `background.firefox.test.js`.
+- Docs: new `docs/qa.md` — browser test manual, owner of all browser checks (`AGENTS.md` §1–§4; AD-07 change note).
 
 #### Verification
 
+- 2026-12-31 (VM, Node 22), B-26 / B-27 / B-28: 12 suites, 332 passed, threshold met (99.48 % lines); lint 0 errors (2 known warnings); format clean; webpack build of all 4 targets.
+- 2026-12-31 (Claude, cloud container, automated), code incl. B-26 / B-27 / B-28: Chrome 159, Edge 159, Firefox 162 — **Auto** checks QA-B, QA-P2 – QA-P5, QA-O1, QA-R1 of `docs/qa.md` passed except QA-B10 (B-25). QA-A (ads) and QA-P1 passed on the v0.5.3 code before those fixes. Safari not tested.
 - 2026-12-17 (VM, Node 22): `npm run test:coverage` 11 suites, 314 passed, threshold met (99.47 % lines); `npm run lint` 0 errors (2 known warnings); `format:check` clean; webpack build of all 4 targets; `web-ext lint` 0 errors (1 known AD-11 warning).
 - 2026-12-31 (user): manual check of `TODO.md` v0.5.3 Verify **passed** — named threat, Go Back / Close Tab, popup BLOCKED · MALWARE, live leave on the site toggle (no bounce), user-blocklist text, F5 stays.
 

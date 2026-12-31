@@ -7,7 +7,6 @@
 import {
   STORAGE_KEYS,
   LOCAL_KEYS,
-  DEFAULTS,
   MSG,
   STATIC_RULESET_IDS,
   REMOTE_LISTS_ALARM,
@@ -17,7 +16,13 @@ import {
   BLOCK_PAGE_PLAIN_PARAM,
   BLOCK_PAGE_CATEGORY_PARAM,
 } from '../shared/constants.js';
-import { storageSet, getSettings, localGet, localSet } from '../shared/storage.js';
+import {
+  storageSet,
+  getSettings,
+  getSettingsOrThrow,
+  localGet,
+  localSet,
+} from '../shared/storage.js';
 import {
   normaliseHost,
   isInList,
@@ -45,17 +50,17 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   await chrome.declarativeNetRequest.setExtensionActionOptions({
     displayActionCountAsBadgeText: true,
   });
-  if (reason === 'install') {
-    await storageSet(DEFAULTS);
-    console.info('[ViGuard] Installed — defaults written.');
-  }
-  if (reason === 'update') {
-    // storageSet triggers storage.onChanged, which runs applyRules() and applyCategoryRules().
-    const settings = await getSettings();
-    await storageSet(settings);
-    await applyRules();
-    await applyCategoryRules();
-    console.info('[ViGuard] Updated — settings migrated.');
+  if (reason === 'install' || reason === 'update') {
+    try {
+      // B-27: on install, synced settings may already exist — fill in only what is missing.
+      // B-28: a failed read must not save the defaults over them.
+      await storageSet(await getSettingsOrThrow());
+      await applyRules();
+      await applyCategoryRules();
+      console.info(`[ViGuard] Settings checked on ${reason}.`);
+    } catch (err) {
+      console.warn(`[ViGuard] Settings check on ${reason} failed:`, err);
+    }
   }
   await startRemoteLists().catch((err) => console.warn('[ViGuard] Remote list check failed:', err));
 });
@@ -348,10 +353,11 @@ async function handleMessage(msg, sender) {
     case MSG.ALLOW_SITE: {
       const host = normaliseHost(msg.host);
       if (!host) return { ok: false, error: 'Invalid host' };
+      const stored = await getSettingsOrThrow(); // B-28
       const { allowlist, blocklist } = allowHost(
         host,
-        settings[STORAGE_KEYS.ALLOWLIST],
-        settings[STORAGE_KEYS.BLOCKLIST]
+        stored[STORAGE_KEYS.ALLOWLIST],
+        stored[STORAGE_KEYS.BLOCKLIST]
       );
       await storageSet({
         [STORAGE_KEYS.ALLOWLIST]: allowlist,
@@ -365,8 +371,9 @@ async function handleMessage(msg, sender) {
     case MSG.PROTECT_SITE: {
       const host = normaliseHost(msg.host);
       if (!host) return { ok: false, error: 'Invalid host' };
+      const stored = await getSettingsOrThrow(); // B-28
       await storageSet({
-        [STORAGE_KEYS.ALLOWLIST]: removeFromList(host, settings[STORAGE_KEYS.ALLOWLIST]),
+        [STORAGE_KEYS.ALLOWLIST]: removeFromList(host, stored[STORAGE_KEYS.ALLOWLIST]),
       });
       // Answer after the rules match the lists, like ALLOW_SITE.
       await applyRules();
@@ -376,10 +383,11 @@ async function handleMessage(msg, sender) {
     case MSG.BLOCK_SITE: {
       const host = normaliseHost(msg.host);
       if (!host) return { ok: false, error: 'Invalid host' };
+      const stored = await getSettingsOrThrow(); // B-28
       const { allowlist, blocklist } = blockHost(
         host,
-        settings[STORAGE_KEYS.ALLOWLIST],
-        settings[STORAGE_KEYS.BLOCKLIST]
+        stored[STORAGE_KEYS.ALLOWLIST],
+        stored[STORAGE_KEYS.BLOCKLIST]
       );
       await storageSet({
         [STORAGE_KEYS.ALLOWLIST]: allowlist,

@@ -3,7 +3,7 @@
  */
 
 import { STORAGE_KEYS, CATEGORIES, DEFAULTS, MSG } from '../shared/constants.js';
-import { getSettings, updateSettings } from '../shared/storage.js';
+import { getSettingsOrThrow, updateSettings } from '../shared/storage.js';
 import { removeFromList, normaliseHost, allowHost, blockHost } from '../shared/rules.js';
 
 const api = typeof browser !== 'undefined' ? browser : chrome;
@@ -37,7 +37,7 @@ let _settings = null;
 
 (async () => {
   try {
-    _settings = await getSettings();
+    _settings = await getSettingsOrThrow();
     render(_settings);
     bindEvents();
   } catch (err) {
@@ -131,17 +131,23 @@ function renderList(container, list, type) {
 // ─── Events ───────────────────────────────────────────────────────────────────
 
 function bindEvents() {
-  $enabled.addEventListener('change', () => save({ [STORAGE_KEYS.ENABLED]: $enabled.checked }));
-  $warnings.addEventListener('change', () =>
-    save({ [STORAGE_KEYS.SHOW_WARNINGS]: $warnings.checked })
-  );
+  $enabled.addEventListener('change', () => {
+    const enabled = $enabled.checked;
+    save(() => ({ [STORAGE_KEYS.ENABLED]: enabled }));
+  });
+  $warnings.addEventListener('change', () => {
+    const showWarnings = $warnings.checked;
+    save(() => ({ [STORAGE_KEYS.SHOW_WARNINGS]: showWarnings }));
+  });
 
   $categoriesList.addEventListener('change', (e) => {
     const input = /** @type {HTMLInputElement} */ (e.target);
+    const { checked } = input;
     const cat = input.dataset.cat;
     if (!cat) return;
-    const cats = { ..._settings[STORAGE_KEYS.CATEGORIES], [cat]: input.checked };
-    save({ [STORAGE_KEYS.CATEGORIES]: cats });
+    save((stored) => ({
+      [STORAGE_KEYS.CATEGORIES]: { ...stored[STORAGE_KEYS.CATEGORIES], [cat]: checked },
+    }));
   });
 
   $allowAdd.addEventListener('click', () => addEntry('allowlist'));
@@ -179,35 +185,42 @@ async function addEntry(type) {
     return;
   }
   const update = type === 'allowlist' ? allowHost : blockHost;
-  const { allowlist, blocklist } = update(
-    host,
-    _settings[STORAGE_KEYS.ALLOWLIST],
-    _settings[STORAGE_KEYS.BLOCKLIST]
-  );
-  if (await save({ [STORAGE_KEYS.ALLOWLIST]: allowlist, [STORAGE_KEYS.BLOCKLIST]: blocklist })) {
-    input.value = '';
-  }
+  const saved = await save((stored) => {
+    const { allowlist, blocklist } = update(
+      host,
+      stored[STORAGE_KEYS.ALLOWLIST],
+      stored[STORAGE_KEYS.BLOCKLIST]
+    );
+    return { [STORAGE_KEYS.ALLOWLIST]: allowlist, [STORAGE_KEYS.BLOCKLIST]: blocklist };
+  });
+  if (saved) input.value = '';
 }
 
 async function removeEntry(host, type) {
   const key = type === 'allowlist' ? STORAGE_KEYS.ALLOWLIST : STORAGE_KEYS.BLOCKLIST;
-  const updated = removeFromList(host, _settings[key]);
-  await save({ [key]: updated });
+  await save((stored) => ({ [key]: removeFromList(host, stored[key]) }));
 }
 
 /**
- * Persist a partial update; the page state changes only after a successful write.
+ * Persist a change; the page state changes only after a successful write. The change is
+ * computed from freshly read settings — the popup or a synced device may have changed
+ * them since this page was opened (B-26).
+ * @param {(stored: object) => object} change - stored settings → partial update
  * @returns {Promise<boolean>} `true` when saved
  */
-async function save(partial) {
+async function save(change) {
+  let updated;
   try {
+    const stored = await getSettingsOrThrow();
+    const partial = change(stored);
     await updateSettings(partial);
+    updated = { ...stored, ...partial };
   } catch (err) {
     render(_settings); // revert toggles to the stored state
     flash(err.message);
     return false;
   }
-  Object.assign(_settings, partial);
+  _settings = updated;
   render(_settings);
   flash('Saved ✓');
   return true;

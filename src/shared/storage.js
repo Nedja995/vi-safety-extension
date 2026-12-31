@@ -5,7 +5,7 @@
  * and supports the webextension-polyfill in Firefox.
  */
 
-import { DEFAULTS, STORAGE_WRITE_ERROR } from './constants.js';
+import { DEFAULTS, STORAGE_READ_ERROR, STORAGE_WRITE_ERROR } from './constants.js';
 
 const _api = (() => {
   if (typeof browser !== 'undefined' && browser.storage) return browser.storage;
@@ -77,6 +77,20 @@ export async function localSet(items) {
 export async function getSettings() {
   const stored = await storageGet(Object.keys(DEFAULTS));
   return { ...DEFAULTS, ...stored };
+}
+
+/**
+ * Like `getSettings`, but a failed read throws. Use it before writing a value
+ * derived from the settings: saving the defaults would erase the user's lists (B-28).
+ * @returns {Promise<object>}
+ * @throws {Error} `STORAGE_READ_ERROR` (original error as `cause`)
+ */
+export async function getSettingsOrThrow() {
+  try {
+    return { ...DEFAULTS, ...(await _api.sync.get(Object.keys(DEFAULTS))) };
+  } catch (err) {
+    throw new Error(STORAGE_READ_ERROR, { cause: err });
+  }
 }
 
 /**

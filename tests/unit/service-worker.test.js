@@ -9,6 +9,7 @@ import {
   STORAGE_KEYS,
   LOCAL_KEYS,
   STATIC_RULESET_IDS,
+  STORAGE_READ_ERROR,
   REMOTE_LISTS_URL,
   REMOTE_LISTS_ALARM,
   REMOTE_LISTS_PERIOD_MINUTES,
@@ -643,4 +644,46 @@ describe('PROTECT_SITE', () => {
       error: 'Invalid host',
     });
   });
+});
+
+// The stored settings may already exist on install (sync from another device).
+describe('B-27 / B-28: stored settings are never replaced by defaults', () => {
+  const stored = {
+    [STORAGE_KEYS.ENABLED]: false,
+    [STORAGE_KEYS.ALLOWLIST]: ['ok.example'],
+    [STORAGE_KEYS.BLOCKLIST]: ['bad.example'],
+  };
+  beforeEach(() => Object.assign(mockStore, stored));
+
+  test('B-27: install keeps the settings that already exist', async () => {
+    await onInstalled({ reason: 'install' });
+    expect(mockStore).toMatchObject(stored);
+    expect(chrome.declarativeNetRequest.updateEnabledRulesets).toHaveBeenCalledWith({
+      disableRulesetIds: STATIC_RULESET_IDS,
+    });
+  });
+
+  test.each(['install', 'update'])('B-28: a failed read on %s writes nothing', async (reason) => {
+    chrome.storage.sync.get.mockRejectedValueOnce(new Error('sync unavailable'));
+    await onInstalled({ reason });
+    expect(mockStore).toEqual(stored);
+    expect(chrome.alarms.create).toHaveBeenCalled();
+  });
+
+  test.each([MSG.ALLOW_SITE, MSG.PROTECT_SITE, MSG.BLOCK_SITE])(
+    'B-28: %s with a failing read reports it and writes nothing',
+    async (action) => {
+      const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const readStore = chrome.storage.sync.get.getMockImplementation();
+      chrome.storage.sync.get.mockRejectedValue(new Error('sync unavailable'));
+      try {
+        const response = await send({ action, host: 'new.example' });
+        expect(response).toEqual({ ok: false, error: STORAGE_READ_ERROR });
+        expect(mockStore).toEqual(stored);
+      } finally {
+        chrome.storage.sync.get.mockImplementation(readStore);
+        error.mockRestore();
+      }
+    }
+  );
 });

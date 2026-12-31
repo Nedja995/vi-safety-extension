@@ -21,6 +21,7 @@
   - Format: `npm run format:check` — CI gate since 2026-12-06; fix with `npm run format`
   - Build: `npm run build:all` (one target: `npm run build:chrome`)
   - Firefox run: `npm run fx:run` (`web-ext run`)
+  - Browser checks: `docs/qa.md` — §1 there says which checks a change needs
   - Update the EasyList / EasyPrivacy rulesets: `npm run rules:update` (AD-11)
   - Version: `package.json` `version` is the single source — webpack writes it into every `dist/<target>/manifest.json`; `src/manifest/*.json` have no `version` field (AD-01).
   - Git hooks: `npm install` / `npm ci` runs `prepare` → `git config core.hooksPath .githooks`; `.githooks/pre-commit` rejects staged CRLF files, ESLint errors and Prettier differences (bypass: `git commit --no-verify`).
@@ -48,7 +49,7 @@ vi-safety-extension/
 │   ├── assets/icons/        # icon.svg + generated icon-{16,32,48,128}.png
 │   └── _locales/en/         # messages.json (single i18n source, copied to dist by webpack)
 ├── tests/unit/              # Jest ESM unit tests (rules.test.js, storage.test.js)
-└── docs/                    # architecture.md, session_handoff.md, dev_ai.md, white-label.md (Planned design notes, v0.8.0)
+└── docs/                    # architecture.md, session_handoff.md, qa.md (browser test manual), dev/dev_ai.md, future/white-label.md (Planned design notes, v0.8.0)
 ```
 
 - **`src/background/`** (`service-worker.js` & `background.firefox.js`):
@@ -88,7 +89,7 @@ vi-safety-extension/
 
 - **Response Format:** always state which module (`src/shared/`, `src/background/`, `src/content/`, etc.) a file belongs to, and include single-line `cmd.exe` verification commands (`npm test`, `npm run lint`, `npm run build:all`).
 - **Docs Describe Code:** docs state only behaviour present in the code. Goals and designs are marked *Planned* or `Partial` / `Not implemented` in `docs/architecture.md`. When docs and code disagree, code is the truth — report the divergence, fix the doc, never "verify" a feature without locating its implementation and running the verification commands.
-- **Test-First Bug Gate (AD-07):** a confirmed bug gets a test with the **correct** expectation marked `test.failing(...)` (Jest ≥ 28), named after its bug ID (`B-01: ...`). It passes while the bug exists; the fix makes it fail, forcing the switch to `test(...)` in the fixing commit. Register the bug in `TODO.md` → Open Bugs Register. Decision logic lives in `src/shared/` as pure functions; code that needs a real DOM gets a manual check listed in `TODO.md`.
+- **Test-First Bug Gate (AD-07):** a confirmed bug gets a test with the **correct** expectation marked `test.failing(...)` (Jest ≥ 28), named after its bug ID (`B-01: ...`). It passes while the bug exists; the fix makes it fail, forcing the switch to `test(...)` in the fixing commit. Register the bug in `TODO.md` → Open Bugs Register. Decision logic lives in `src/shared/` as pure functions; code that needs a real DOM gets a check in `docs/qa.md`.
 - **Mock external boundaries:** mock browser APIs; never make live network calls.
 - **ESM Mocking:** static `import`s are hoisted. A module that reads a global at load time (e.g. `storage.js` → `chrome.storage`) must be loaded with `await import(...)` after the mock is set up.
 - **No speculative code:** no unused helpers or placeholder stubs — a helper arrives with the feature and test that use it.
@@ -97,7 +98,7 @@ vi-safety-extension/
 - **Decisions:** items marked `[DECISION]` get options + trade-offs + a recommendation; wait for the user before coding.
 - **Docs first:** before changing code, write the plan into the dev docs — the `TODO.md` item (what, which files, how verified) and handoff §3 / §5 *Exact next edit*; then code; then sync the results (§4) (user rule 2026-12-05).
 - **Commit commands:** whenever a commit is proposed or made, give the push in the same single-line `cmd.exe` command (`git add -A && git commit … && git push`) — never a commit without its push (user rule 2026-12-05).
-- **Definition of Done (per sub-version):** `npm test` green, `npm run lint` without errors, `npm run format:check` clean, `npm run build:all` succeeds, docs synced (§4), one commit per sub-version (the user commits).
+- **Definition of Done (per sub-version):** `npm test` green, `npm run lint` without errors, `npm run format:check` clean, `npm run build:all` succeeds, the browser checks `docs/qa.md` §1 lists for the change passed (or are named as open in `TODO.md`), docs synced (§4), one commit per sub-version (the user commits).
 
 ---
 
@@ -112,6 +113,7 @@ Every change updates the owner of each affected fact, **in the same change** (us
 | Current focus, last measured baseline, next 1–3 IDs, blockers, do-not-raise list | `docs/session_handoff.md` (≤ 120 lines, overwrite) | history, roadmap |
 | Roadmap, active tasks, **open** bugs, `[DECISION]` items | `TODO.md` | closed bugs |
 | Completed work, closed bugs (Closed Bugs Register), release history | `CHANGELOG.md` (under `[Unreleased]` until the sub-version is committed; not loaded in AI chats) | — |
+| Browser checks: which, when, how, expected results, ad-counter baseline | `docs/qa.md` | TODO, handoff, README |
 | Human setup, VS Code tasks, Safari Xcode packaging, store submission | `README.md` (not loaded in AI chats) | — |
 
 - A changed decision is written explicitly — `*(Changed YYYY-MM-DD: old → new. Reason: …)*` — never silently overwritten.
