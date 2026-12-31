@@ -55,11 +55,15 @@ async function refresh() {
 async function renderPageBlockCount(state) {
   if (!api.declarativeNetRequest?.getMatchedRules) {
     if (typeof state.pageBlockCount === 'number') {
-      // TODO: add sum of all
       console.debug('[ViGuard] Page block count (background estimate):', state.pageBlockCount);
+      const element = api.locator('xpath=/html/body/section[2]/div[3]/span[1]');
+      const text = await element.innerText();
+      console.debug('[ViGuard] Page block count (background estimate):', text);
+      element.setvalue(parseInt(state.pageBlockCount));
 
       $statBlocked.textContent = state.pageBlockCount;
-      $statBlockedLabel.textContent = 'Blocked on this page (approx.)';
+      console.debug('[ViGuard] Page block count:', $statBlocked.textContent);
+      //$statBlockedLabel.textContent = 'Blocked on this page (approx.)';
     }
     return;
   }

@@ -99,6 +99,38 @@ test('QA-B9: warnings OFF → browser error page', async ({
   expect(localServer.requestedHosts).not.toContain(listedHosts.malware);
 });
 
+test('QA-B11, B-34: IPv6 blocklist entry → block page, warnings OFF → error page, allowlist → site', async ({
+  page,
+  serviceWorker,
+  localServer,
+}) => {
+  const siteUrl = 'http://[::1]/';
+  const save = (settings) =>
+    serviceWorker.evaluate((values) => chrome.storage.sync.set(values), settings);
+
+  await save({ [STORAGE_KEYS.BLOCKLIST]: ['[::1]'] });
+  await expect(async () => {
+    await page.goto(siteUrl);
+    await expect(page).toHaveURL(BLOCK_PAGE, { timeout: 500 });
+  }).toPass({ timeout: 10_000 }); // the rules follow the saved setting a moment later
+  await expect(page.locator('#title')).toHaveText('Site Blocked');
+  await expect(page.locator('#blocked-host')).toHaveText('[::1]');
+
+  await page.goto(NORMAL_SITE);
+  await save({ [STORAGE_KEYS.SHOW_WARNINGS]: false });
+  await expect(async () => {
+    await expect(page.goto(siteUrl)).rejects.toThrow('ERR_BLOCKED_BY_CLIENT');
+  }).toPass({ timeout: 10_000 });
+
+  localServer.requestedHosts.length = 0;
+  await save({ [STORAGE_KEYS.ALLOWLIST]: ['[::1]'] }); // still on the blocklist: the allowlist wins
+  await expect(async () => {
+    await page.goto(siteUrl);
+    await expect(page).toHaveURL(siteUrl, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+  expect(localServer.requestedHosts).toContain('[::1]');
+});
+
 // B-25: the page left on the storage change while the rules were still being removed, and the
 // redirect brought it back 3–7 times. It must reach the site without another block-page load.
 for (const [what, settings] of [

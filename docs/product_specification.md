@@ -118,7 +118,7 @@ ViGuard blocks ads, trackers, malware sites and phishing sites, hides leftover a
 - Size limit: about 400 sites per list. Beyond it, saving fails with a message (§9).
 - Known gaps:
   - A subdomain of an allowlisted site cannot be protected or blocked separately (B-32, B-33).
-  - IPv6 entries on the blocklist show the overlay (§6) instead of the block page, their files are not blocked on other pages, and with *Show block warning page* OFF they are not blocked at all (B-34).
+  - Firefox: opening a blocked, malware or phishing site from an allowlisted page in the same tab is not blocked (B-36).
 
 ---
 
@@ -150,7 +150,7 @@ Shown instead of a blocked site while *Show block warning page* is ON. The block
 
 A dark cover over the page, with scrolling locked.
 
-- **When:** a site on the user's blocklist loaded because no browser rule can match it. Today that means **IPv6 addresses only**, for example `[::1]`. All other blocked sites get the block page.
+- **When:** a site on the user's blocklist loaded because the browser rules could not be applied (rare). Normally every blocked site, IPv6 addresses included, gets the block page.
 - **Needs:** protection ON, *Show block warning page* ON, site not allowlisted.
 - **The page underneath still loads and runs**, unlike with the block page.
 
@@ -227,7 +227,7 @@ Opens in its own tab, from the popup or the browser's extension list. Every chan
 | Card | Control | Default | Effect |
 | :--- | :--- | :--- | :--- |
 | General | **Enable ViGuard** | ON | Same as the popup master toggle |
-| General | **Show block warning page** | ON | ON: block page or overlay. OFF: see §5 and B-34 |
+| General | **Show block warning page** | ON | ON: block page or overlay. OFF: see §5 |
 | Filter Categories | **Malware**, **Phishing** | ON | §3.3 |
 | Filter Categories | **Adult**, **Gambling**, **Violence** | OFF | No effect yet |
 | Allowlist | Field, **Add** (or Enter), list with **✕** | Empty | §4 |

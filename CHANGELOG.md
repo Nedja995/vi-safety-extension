@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Fixed
 
+- B-34: IPv6 entries of both lists get real browser rules — block page instead of the overlay, blocked with warnings OFF too, files blocked on other pages, allowlist works. `toRequestDomains` (`src/shared/dynamic-rules.js`) no longer drops them (AD-05).
 - B-25: the block page reloaded several times before it left when the Malware category or protection was turned OFF. Each finished rule sync now sends `MSG.RULES_APPLIED` with its `scope` and the settings it applied (both backgrounds); `src/blockpage/blockpage.js` leaves only when the sync that owns its redirect has released the site (`rulesReleaseSite`, `src/shared/rules.js`), instead of on `storage.onChanged`; 10 s fallback. First version (`558d86c`, queue `onIdle`, stored settings) was incomplete. AD-05, AD-10, P-10.
 
 #### Changed
@@ -24,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Popup colours (`src/popup/popup.css`), contrast at least 4.5 (WCAG AA) for every text: light theme `--on-text` `#1d4ed8` (2.35 → 6.19), `--off-text` `#b91c1c` (2.55 → 5.97), `--text-secondary` `#3d5576` (was 4.42; the block page's value); version number without `opacity` in both themes (was 2.70 dark, 2.23 light).
 - Browser test screenshots: every one in dark and light (`…-dark.png`, `…-light.png`; `screenshotThemes` in `tests/e2e/extension-fixture.js` and `popup-driver.js`); the run ends with a list of all saved files (`tests/e2e/list-screenshots.js`, `globalTeardown`).
 - Chrome manifest: `declarativeNetRequestFeedback` removed (`src/manifest/manifest.chrome.json`; added in `9ecec3d`, never released) — the counter needs only `activeTab` (AD-05, AD-13).
+- Popup: the page block count is logged with `console.debug` (`src/popup/popup.js`) — visible in the console at level *Verbose* (Chrome, Edge) / *Debug* (Firefox).
 - Popup: *Page block count unavailable* is logged with `console.debug` instead of `console.warn` (`src/popup/popup.js`) — expected when the popup opens without a toolbar click.
 - Browser test screenshots: all directly in `test-results/`, named by check id (`QA-B1-block-page-malware.png`), instead of one folder per test (`picturePath`, `tests/e2e/extension-fixture.js`). Added: Settings page (`QA-O1-settings.png`), popup unprotected (`QA-P3-popup-unprotected.png`) and inactive (`QA-P5-popup-inactive.png`).
 - New `docs/product_specification.md` — every feature, screen, text and setting; owner of user-visible behaviour (`AGENTS.md` §4).
@@ -34,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Verification
 
+- 2026-12-31 (cloud container, Node 22), B-34: both unit tests and the new QA-B11 browser test fail on the old code; with the fix `npm run verify` green (350 tests, all 4 targets built), `npm run test:e2e` 17 passed (Chromium 161), QA-B11 repeated 8 times. Firefox 162 (temporary add-on, automated): `[::1]` and `example.org` in one list → block page, plain page with warnings OFF, allowlist wins. Found there: B-36. Safari not tested.
+- 2026-12-31 (user, Windows, 20:42): `npm run test:e2e` passed, 14 screenshots (popup colours and theme screenshots, `c2433b0`).
 - 2026-12-31 (cloud container, Node 22, Chromium 161 headless shell), popup colours and theme screenshots: `npm run verify` green (349 tests, all 4 targets built); `npm run test:e2e` 16 passed, 14 screenshots listed, all looked at. Not run: Windows, Firefox, Safari.
 - 2026-12-31 (Node 22), `declarativeNetRequestFeedback` removed: `npm run verify` green (349 tests, all 4 targets built, permission in no built manifest); `npm run test:e2e` 16 passed (cloud container, Chromium 161 headless shell). Not run: the counter after a real toolbar click.
 - 2026-12-31 (cloud container, Node 22, Chromium 161 headless shell), B-25 second fix: `npm run verify` green (349 tests, all 4 targets built); `npm run test:e2e` 16 passed, five times; QA-B9 + QA-B10 repeated 12 times: 48 passed. The new QA-B10 test *a late report of an older rule sync* failed 4 of 4 on the first fix (4–10 block-page loads). Not run: Edge, Firefox, Safari, Windows.
@@ -190,3 +194,4 @@ Rows moved unchanged from `docs/QA/TODO.md` → Open Bugs Register when closed.
 | B-27 | Install wrote `DEFAULTS` over settings that already existed (sync from another device) | `src/background/` (both) | v0.5.3 — fixed 2026-12-31 (reproduced with mocked storage); two real synced devices not tested | `service-worker.test.js`, `background.firefox.test.js` `B-27: …` |
 | B-28 | A failed `storage.sync` read returned the defaults, and the next save wrote them over the user's lists | `src/shared/storage.js` and its writers | v0.5.3 — fixed 2026-12-31 (reproduced with mocked storage); no manual check (cannot be triggered by hand) | `storage.test.js`, `options.test.js`, `service-worker.test.js`, `background.firefox.test.js` `B-28: …` |
 | B-29 | Block overlay offers **Allow This Site**, which the block page dropped in v0.5.3 (AD-10) | `src/content/content.js` | **Not a bug** (user 2026-12-31): the button stays. Removed in `e89fa57`, restored the same day | Browser check QA-B11 |
+| B-34 | An IPv6 blocklist entry is not blocked at all when *Show block warning page* is OFF (no DNR rule, no overlay) — measured with `[::1]` | `src/shared/dynamic-rules.js`, `src/shared/rules.js` | Small Fixes — fixed 2026-12-31; Safari check open: `docs/QA/TODO.md` | `dynamic-rules.test.js` `B-34: …`; e2e QA-B11 |

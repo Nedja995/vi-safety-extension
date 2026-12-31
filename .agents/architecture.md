@@ -68,7 +68,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 - **Rules — rulesets and rules:**
   - Static rulesets `block_rules` (`src/rules/block_rules.json`, 2 example rules), `easylist`, `easyprivacy` (AD-11); the master toggle enables or disables all three.
   - Dynamic rules: the user-list rule set (below) and the remote category rules 10–13 (AD-14).
-  - Block overlay: `content.js` at `document_start` shows it for a blocklisted host when *Show block warning page* is ON (`shouldShowOverlay`). With the DNR redirect in place it only appears where no rule matched — bracketed IPv6 entries. Buttons: **Go Back** and **Allow This Site** (`ALLOW_SITE`, then reload) — both stay, unlike the block page (user 2026-12-31).
+  - Block overlay: `content.js` at `document_start` shows it for a blocklisted host when *Show block warning page* is ON (`shouldShowOverlay`). With the DNR redirect in place it only appears when no rule was applied (a failed rule sync). Buttons: **Go Back** and **Allow This Site** (`ALLOW_SITE`, then reload) — both stay, unlike the block page (user 2026-12-31).
 - **Rules — user-list rule set** (synced on install, update and every `storage.onChanged` of the toggle, a list or the warning setting; removed while the master toggle is OFF):
   1. Allowlist → `allowAllRequests` (`main_frame`, `sub_frame`), priority 20,000 — exempt from every rule.
   2. Blocklist `requestDomains` → `block`, every resource type except `main_frame`, priority 10,000.
@@ -78,7 +78,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
   - Each sync removes the fixed rule ids and adds the new rules in one `updateDynamicRules` call.
   - Every DNR call — user and category syncs, `updateEnabledRulesets` — goes through the one queue `enqueueRuleSync = createSerialQueue()` (`src/shared/serial-queue.js`), in both backgrounds (P-08). Each finished sync sends `{ action: MSG.RULES_APPLIED, scope, settings }` with `runtime.sendMessage` to the extension pages: `scope` (`RULE_SCOPE`) is the user or the category sync, `settings` are the ones it applied (block page, AD-10; B-25). A failed sync sends nothing; the rejection when no page listens is ignored.
   - `ALLOW_SITE` / `BLOCK_SITE` / `PROTECT_SITE` answer only after the rules are applied, so the block page can navigate at once.
-  - Never pass invalid legacy entries or bracketed IPv6 literals to `requestDomains`.
+  - Never pass invalid legacy entries to `requestDomains`. IPv6 hosts go in canonical form with brackets (`[2001:db8::1]`, as `normaliseHost` returns them) — any other form is rejected or never matches (B-34).
 - **Rules — block counter** (ads / trackers per page; no lifetime total):
   - MV3: toolbar badge via `setExtensionActionOptions({ displayActionCountAsBadgeText: true })`; the popup counts `getMatchedRules({ tabId })` with `countBlockedRequests` (skips allowlist matches), granted by `activeTab` on the toolbar click — no `declarativeNetRequestFeedback`.
   - Safari rejects `getMatchedRules` (`activeTab` not granted) → the popup reads the badge text (`parseBadgeCount`, B-20).
@@ -86,8 +86,8 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 - **Status:** Partial.
   - Implemented: everything above, unit-tested; checked on Chrome, Edge, Firefox and Safari (history).
   - Not implemented: the Adult, Gambling and Violence categories are saved but have no list.
-  - Known gaps: Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). A `vi_block_count` value from old versions stays orphaned in existing profiles.
-- **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23, B-25, B-29, B-30, B-31, B-34 · P-08, P-09.
+  - Known gaps: on Firefox the allowlist rule of the page being left also applies to the next page opened in the same tab, so a blocked site or a category site is not blocked there (B-36). Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). A `vi_block_count` value from old versions stays orphaned in existing profiles.
+- **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23, B-25, B-29, B-30, B-31, B-34, B-36 · P-08, P-09.
 
 ---
 

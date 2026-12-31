@@ -29,8 +29,11 @@ describe('toRequestDomains', () => {
   test('drops invalid legacy entries (B-03)', () => {
     expect(toRequestDomains(['exa mple.com', 'http://', 'a.com'])).toEqual(['a.com']);
   });
-  test('drops bracketed IPv6 literals, keeps IPv4', () => {
-    expect(toRequestDomains(['[::1]', '192.168.0.1'])).toEqual(['192.168.0.1']);
+  test('B-34: keeps IPv4 and bracketed IPv6 literals in canonical form', () => {
+    expect(toRequestDomains(['192.168.0.1', '[2001:DB8:0::1]'])).toEqual([
+      '192.168.0.1',
+      '[2001:db8::1]',
+    ]);
   });
   test('removes duplicates after normalisation', () => {
     expect(toRequestDomains(['a.com', 'www.a.com', 'A.COM'])).toEqual(['a.com']);
@@ -47,6 +50,14 @@ describe('buildUserRules', () => {
   });
   test('no rules when every entry is invalid', () => {
     expect(buildUserRules(['http://'], ['exa mple.com'], WARN_ON)).toEqual([]);
+  });
+  test('B-34: IPv6-only lists get the same rules as names', () => {
+    const rules = buildUserRules(['[::1]'], ['[::2]'], WARN_OFF);
+    expect(rules.map(({ id, condition }) => [id, condition.requestDomains])).toEqual([
+      [USER_RULE_IDS.ALLOWLIST, ['[::1]']],
+      [USER_RULE_IDS.BLOCKLIST_SUBRESOURCES, ['[::2]']],
+      [USER_RULE_IDS.BLOCKLIST_MAIN_FRAME, ['[::2]']],
+    ]);
   });
   test('allowlist → allowAllRequests above every rule', () => {
     expect(buildUserRules(['a.com'], [], WARN_ON)).toEqual([

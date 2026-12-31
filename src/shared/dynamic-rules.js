@@ -42,12 +42,12 @@ const ALLOW_PRIORITY = BLOCK_PRIORITY * 2;
 
 /**
  * Convert a stored list to `requestDomains` (matches subdomains on a label boundary, AD-09).
- * Drops invalid legacy entries (B-03) and bracketed IPv6 literals, which are not domain names.
+ * Drops invalid legacy entries (B-03); IPv6 literals stay in brackets, the form DNR matches (B-34).
  * @param {string[]} list
  * @returns {string[]} unique, normalised hosts
  */
 export function toRequestDomains(list) {
-  const hosts = list.map(normaliseHost).filter((h) => h !== '' && !h.startsWith('['));
+  const hosts = list.map(normaliseHost).filter((h) => h !== '');
   return [...new Set(hosts)];
 }
 

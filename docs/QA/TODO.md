@@ -34,19 +34,17 @@
 Planned 2026-12-31. One commit per step, in this order; after each step: `npm run verify`, then docs (`AGENTS.md` §4).
 
 - [ ] **Step 1 — `declarativeNetRequestFeedback` removed, popup warning quiet**: code done 2026-12-31, results in `CHANGELOG.md`. Open, by hand in Chrome (after `npm run build:all` and *Reload*; clear the old entries under *Errors* first): toolbar click on `https://adblock.turtlecute.org` → counter > 0, no new *Page block count unavailable* entry.
-- [ ] **Step 2 — B-34: IPv6 entries get real browser rules**, blocklist and allowlist.
-  - Cause: `toRequestDomains` (`src/shared/dynamic-rules.js`) drops bracketed IPv6. Not needed: Chromium 161 accepts and matches `[2001:db8::1]` in `requestDomains` — block page redirect with port and query, subresources, allowlist wins (measured 2026-12-31); Firefox accepts the same form (source read, `main` and `esr128`; not run). Safari unknown.
-  - Test first: `tests/unit/dynamic-rules.test.js` `B-34: …` (`test.failing`) — both lists keep `[::1]`; replaces *drops bracketed IPv6 literals*. New e2e test in `tests/e2e/block-page.spec.js`: `[::1]` → block page; warnings OFF → browser error page.
-  - Fix: remove the `[` filter and its comment. No new rule ids. Effect: IPv6 sites show the block page. The overlay stays in the code and appears only when no rule was applied (a failed rule sync).
-  - Docs: AD-05 (overlay, `requestDomains` rule; old text to its history file), `docs/product_specification.md` §4 and §6, `docs/QA/CHECKS.md` QA-B11 (expects the block page).
-  - Verify: `npm run test:e2e`; Firefox and Safari by hand: QA-B11 **and** an `example.org` entry still blocked — one rejected entry would fail the whole rule update (as in B-18).
+- [x] **Step 2 — B-34: IPv6 entries get real browser rules**: done 2026-12-31 (`CHANGELOG.md`). Safari: QA-B11 with the browser checks below — one rejected entry would fail the whole rule update (as in B-18).
+- [ ] **Step 4 — `[DECISION]` B-36: Firefox does not block after an allowlisted page.** Recommended before the release.
+  - A (recommended): `main_frame` block rules get a priority above the allowlist rule and exclude allowlisted hosts with `excludedRequestDomains`; same result on every browser, no new permission. Changes AD-05 priorities. Measure first: allowlisted subdomains, list size.
+  - B: Firefox only, `background.firefox.js` checks each page load itself. More code, a second blocking path.
 - [x] **Step 3 — readable popup colours**, dark and light screenshots, screenshot list in the test log: done 2026-12-31 (`CHANGELOG.md`). Firefox and Safari: with the browser checks below.
 - [ ] **Before the release — browser checks** (`qa` skill §1): QA-A, QA-B, QA-P, QA-R on Chrome, Edge, Firefox, Safari; includes the open B-25 checks on Edge, Firefox, Safari.
   - Safari, extra: with `example.org` on the blocklist, another site must still open normally. Current WebKit source seems to ignore `requestDomains` in a rule with `regexSubstitution` (our block page redirect); not confirmed on a released Safari.
 
 Not in this version:
 
-- [ ] B-35 — recommended next: small, pure function (`tabHost`).
+- [ ] B-35 — small, pure function (`tabHost`).
 - [ ] `[DECISION]` B-32, B-33 — expected behaviour for a subdomain of an allowlisted site; decide both together.
 - [ ] B-30, B-31 — low priority: overlay only, hardly reachable after step 2.
 - [ ] Clean-up: 11 unused texts in `src/_locales/en/messages.json` (`status*`, `btnAllow`, `btnBlock`, `btnSettings`, `overlay*`); messages `BLOCK_SITE`, `UPDATE_CATEGORIES` have no sender, `SITE_BLOCKED` no use; setting `vi_theme` is stored but unused. Suggestions, not approved: *No entries yet.* and the input hints in Settings are faint in both themes (`src/options/options.css`); long site names are cut off in the popup; overlay always dark, shield emoji instead of the logo (little value after step 2).
@@ -92,5 +90,5 @@ Only unresolved bugs. Candidates found by code reading (2026-12-04); each is con
 | B-31 | Overlay stays after the popup site toggle OFF, until F5 (the block page leaves by itself) — measured | `src/content/content.js` | Open | — (needs a real DOM) |
 | B-32 | Popup site toggle ON does nothing on a subdomain of an allowlisted site (`sub.example.org`, list has `example.org`): stays UNPROTECTED, no message — measured. Expected behaviour is the user's decision | `src/popup/popup.js`, `PROTECT_SITE` | Open | — |
 | B-33 | Settings: adding a subdomain of an allowlisted site to the blocklist says *Saved ✓*, but the site still opens (the allowlist wins, AD-09) — measured. Expected behaviour is the user's decision | `src/options/options.js`, `src/shared/rules.js` | Open | — |
-| B-34 | An IPv6 blocklist entry is not blocked at all when *Show block warning page* is OFF (no DNR rule, no overlay) — measured with `[::1]` | `src/shared/dynamic-rules.js`, `src/shared/rules.js` | Open | — |
 | B-35 | Popup on a browser page (`chrome://version`) shows host *version*, PROTECTED and an active toggle; QA-P6 expects `—` and a locked toggle — measured | `src/shared/rules.js` (`tabHost`) | Open | — |
+| B-36 | Firefox: from an allowlisted page, a blocked site opened in the same tab (link or address bar) is **not blocked** — user blocklist and malware / phishing categories. Firefox applies the `allowAllRequests` rule of the page being left to the next page load. Measured on Firefox 162; Chromium 161 blocks correctly; Safari unknown. Not new: the same with any allowlisted name | `src/shared/dynamic-rules.js` (rules 1, 3, 11, 13) | Open — **security**, recommended next | — |
