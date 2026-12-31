@@ -58,7 +58,8 @@ Not in this version:
   - Reuse `tests/e2e/extension-fixture.js` and `popup-driver.js` (real popup, local server — AD-16 safety). `.agents/skills/qa-capture/` holds only an empty `SKILLS.md`.
   - Counter: not readable in the shipped build (`openPopup()` grants no `activeTab`; the badge returns `<<declarativeNetRequestActionCount>>`). With `declarativeNetRequestFeedback` in a **test-only copy** of `dist/chrome` both return the real number (measured 2026-12-31, Chromium 161).
 - [ ] GitHub → *Actions* → *Browser Tests* → *Run workflow* → green, screenshots attached.
-- [ ] Not scheduled: remaining **Hand** checks (QA-O3, QA-P6, QA-R3), live ad sites (QA-A) as their own command, Firefox smoke tests.
+- [ ] Firefox smoke tests as their own command, `npm run test:e2e:firefox` (user 2026-12-31) — separate from `npm run test:e2e` and not in `npm run verify`. `selenium-webdriver` with `dist/firefox` as a temporary add-on: popup count = badge, *Total blocked* grows (B-37), block page after an allowlisted page (B-36). First: AD-16 change (it rejects a second tool today).
+- [ ] Not scheduled: remaining **✋ Hand** checks (QA-O3, QA-P6, QA-R3), live ad sites (QA-A) as their own command.
 
 ### v0.5.5 — Large Lists & Device Sync (not scheduled)
 

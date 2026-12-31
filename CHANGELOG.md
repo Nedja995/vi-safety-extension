@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Changed
 
+- QA rules (user 2026-12-31): automated and by-hand checks are reported separately; by-hand checks are marked ✋ and handed over only when they cannot be automated (`.agents/skills/qa/SKILL.md` §2, `docs/QA/CHECKS.md`). *(Changed: the Firefox toolbar click after every popup change → before a release only. Reason: the Firefox counter does not depend on it.)*
 - Popup colours (`src/popup/popup.css`), contrast at least 4.5 (WCAG AA) for every text: light theme `--on-text` `#1d4ed8` (2.35 → 6.19), `--off-text` `#b91c1c` (2.55 → 5.97), `--text-secondary` `#3d5576` (was 4.42; the block page's value); version number without `opacity` in both themes (was 2.70 dark, 2.23 light).
 - Browser test screenshots: every one in dark and light (`…-dark.png`, `…-light.png`; `screenshotThemes` in `tests/e2e/extension-fixture.js` and `popup-driver.js`); the run ends with a list of all saved files (`tests/e2e/list-screenshots.js`, `globalTeardown`).
 - Chrome manifest: `declarativeNetRequestFeedback` removed (`src/manifest/manifest.chrome.json`; added in `9ecec3d`, never released) — the counter needs only `activeTab` (AD-05, AD-13).

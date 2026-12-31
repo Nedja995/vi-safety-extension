@@ -11,7 +11,7 @@
 - **Last release:** `v0.5.2` (2026-12-08). v0.5.3 committed 2026-12-31 (`abe96ae`, `6b2d99c`), not released — `[DECISION]` in `docs/QA/TODO.md` → *Publishing*.
 - **Version:** `package.json` `0.5.2` is the single source (AD-01).
 - **Open bugs:** B-02, B-30 – B-33, B-35, B-38 — `docs/QA/TODO.md`. B-25 fixed 2026-12-31 (second fix, `9ecec3d`).
-- **Current focus:** next version *Small Fixes* — (`docs/QA/TODO.md`); steps 1 – 3 committed (`c2433b0`, `7322f6a`), step 4 (B-36) committed (`ab4212c`); step 1 checked by hand; step 5 (total of blocked requests) committed as `1978bab` (its subject repeats the plan commit); B-37 fixed, waiting for the user's commit.
+- **Current focus:** next version *Small Fixes* — (`docs/QA/TODO.md`); steps 1 – 3 committed (`c2433b0`, `7322f6a`), step 4 (B-36) committed (`ab4212c`); step 1 checked by hand; step 5 (total of blocked requests) committed as `1978bab` (its subject repeats the plan commit); B-37 fixed, committed (`59fe4d2`).
 
 ---
 

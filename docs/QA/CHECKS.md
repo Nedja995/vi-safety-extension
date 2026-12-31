@@ -4,7 +4,7 @@
 
 ## 1. Checks
 
-**Local** = covered by `npm run test:e2e` in Chromium; other browsers as **Auto** or by hand. **Auto** = has run automated in a Claude session (`qa` skill §2, 2026-12-31). **Hand** = not automated yet.
+**Local** = covered by `npm run test:e2e` in Chromium; other browsers as **Auto** or ✋ by hand. **Auto** = has run automated in a Claude session (`qa` skill §2, 2026-12-31). **✋ Hand** = by hand, not automated yet.
 
 ### QA-A — Ads and trackers
 
@@ -13,7 +13,7 @@
 | QA-A1 | Open `https://adblock.turtlecute.org` | Counter and score near the baseline (§2) | Auto |
 | QA-A2 | Open `https://adblock-tester.com`, wait 20 s | 100 points out of 100 | Auto |
 | QA-A3 | Open a news site and `https://www.speedtest.net` | No ad banners, page works, counter > 0 | Auto |
-| QA-A4 | Site toggle OFF on QA-A1, reload | Counter 0; toggle ON + reload → baseline again | Hand |
+| QA-A4 | Site toggle OFF on QA-A1, reload | Counter 0; toggle ON + reload → baseline again | ✋ Hand |
 
 ### QA-B — Block page
 
@@ -41,7 +41,7 @@
 | QA-P3 | Site toggle OFF on a block page (own blocklist host by hand — `qa` skill §3) | Page goes to the site without F5; **UNPROTECTED**; _Allowed_ +1 | Local |
 | QA-P4 | Site toggle ON, reload (listed host in an automated run) | Block page again. By hand: OFF removed the host from your blocklist, so the site stays open and shows **PROTECTED** | Local |
 | QA-P5 | Master toggle OFF, then ON | **INACTIVE**, **UNPROTECTED**, site toggle locked; ON → blocks again | Local |
-| QA-P6 | `chrome://extensions` / `about:` page | Host `—`, grey locked toggle | Hand |
+| QA-P6 | `chrome://extensions` / `about:` page | Host `—`, grey locked toggle | ✋ Hand |
 | QA-P7 | Note _Total blocked_, open a page with ads, open the popup again, restart the browser | Total grows and is still there after the restart. Safari: no _Total blocked_ row | Local (without the restart) |
 
 ### QA-O — Options
@@ -50,16 +50,16 @@
 | :--- | :--- | :--- | :--- |
 | QA-O1 | Open Options, turn the popup site toggle OFF on another tab, then add `example.org` to the blocklist without F5 | Both entries are kept (B-26) | Local |
 | QA-O2 | Add and remove hosts in both lists, reload Options | Lists as entered | Local |
-| QA-O3 | Switch every toggle, reload Options | Toggles as set | Hand |
+| QA-O3 | Switch every toggle, reload Options | Toggles as set | ✋ Hand |
 
 ### QA-R — Remote lists (AD-14)
 
 | ID | Do | Expect | Mode |
 | :--- | :--- | :--- | :--- |
 | QA-R1 | Fresh install, wait 10 s, open a malware and a phishing host | Both blocked; dynamic rules 10–13 exist | Local |
-| QA-R2 | Background console after QA-R1 | No `Rule sync failed`, no `Category sync failed`; no fallback warning in Chrome / Edge / Firefox | Auto (Chrome, Edge; Firefox by hand) |
-| QA-R3 | Phishing category OFF, then ON | Rules 12 / 13 go, then return | Hand |
-| QA-R4 | Safari: open a listed host after ≥ 1 min idle | Block page after ~1–2 s (B-22, B-24) | Hand |
+| QA-R2 | Background console after QA-R1 | No `Rule sync failed`, no `Category sync failed`; no fallback warning in Chrome / Edge / Firefox | Auto (Chrome, Edge; Firefox ✋) |
+| QA-R3 | Phishing category OFF, then ON | Rules 12 / 13 go, then return | ✋ Hand |
+| QA-R4 | Safari: open a listed host after ≥ 1 min idle | Block page after ~1–2 s (B-22, B-24) | ✋ Hand |
 
 ## 2. Baseline (2026-12-31)
 
