@@ -26,7 +26,7 @@ ViGuard blocks ads, trackers, malware sites and phishing sites, hides leftover a
 
 | Part | What it is | Code |
 | :--- | :--- | :--- |
-| Popup | Small window behind the toolbar icon: state, two toggles, two counters | `src/popup/` |
+| Popup | Small window behind the toolbar icon: state, two toggles, two counters, total | `src/popup/` |
 | Toolbar badge | Number on the icon: requests blocked on the page | both backgrounds |
 | Block page | Full page shown instead of a blocked site | `src/blockpage/` |
 | Block overlay | Cover drawn over a loaded page, for the rare case the block page cannot handle | `src/content/` |
@@ -53,7 +53,7 @@ ViGuard blocks ads, trackers, malware sites and phishing sites, hides leftover a
 | F-10 | Block page | Works | §5 |
 | F-11 | Block overlay with **Go Back** and **Allow This Site** | Partial | §6 — B-30, B-31 |
 | F-12 | Popup | Partial | §7 — B-32, B-35 |
-| F-13 | Blocked-request counter and badge | Works | §8 — an estimate on Firefox |
+| F-13 | Blocked-request counter, badge and total | Partial | §8 — an estimate on Firefox, page counter in the Firefox popup B-37; no total on Safari |
 | F-14 | Settings page | Partial | §9 — B-33 |
 | F-15 | Settings sync between devices | Works | §10 — through the browser's own sync |
 | F-16 | Light and dark appearance | Works | §11 — follows the system, no setting |
@@ -177,6 +177,7 @@ A dark cover over the page, with scrolling locked.
 | Header | Icon, *ViGuard*, master state, **master toggle** |
 | Location | Current host, site state, **site toggle** |
 | Counters | *Blocked on this page* · *Allowed* (number of sites on the allowlist) |
+| Total | *Total blocked* (§8); not on Safari |
 | Footer | **⚙ Settings** · version |
 
 ### Master toggle — all protection
@@ -208,14 +209,17 @@ A dark cover over the page, with scrolling locked.
 
 ## 8. Counter and badge (F-13)
 
-- The badge and *Blocked on this page* count requests blocked on the current page. They start again with each new page. There is no total over time and no history.
-- Allowed requests do not count.
+- The badge and *Blocked on this page* count requests blocked on the current page. They start again with each new page.
+- *Total blocked* in the popup is the sum over all pages since the installation. It survives reloads and browser restarts, is written about a second after a request was blocked, and is refreshed each time the popup opens. On Chrome, Edge and Firefox another blocker's work can be included.
+- The total is one number on this device: no sites, no dates, nothing sent. *Reset to Defaults* does not clear it.
+- There is no history. Allowed requests do not count.
+- Known gap: on Firefox the popup shows 0 for the page; the badge is right (B-37).
 
-| Browser | Source | Popup label |
-| :--- | :--- | :--- |
-| Chrome, Edge | The browser's exact count | Blocked on this page |
-| Safari | Read from the badge | Blocked on this page |
-| Firefox | ViGuard's estimate; another blocker's work can be included | Blocked on this page (approx.) |
+| Browser | Source for the page | Popup label | Total |
+| :--- | :--- | :--- | :--- |
+| Chrome, Edge | The browser's exact count | Blocked on this page | Yes |
+| Safari | Read from the badge | Blocked on this page | No |
+| Firefox | ViGuard's estimate; another blocker's work can be included | Blocked on this page (approx.) | Yes, from the estimate |
 
 ---
 
@@ -253,7 +257,7 @@ Opens in its own tab, from the popup or the browser's extension list. Every chan
 | Data | Where | Synced |
 | :--- | :--- | :--- |
 | Master toggle, warning setting, categories, allowlist, blocklist | `storage.sync` | Yes, when the user has browser sync turned on |
-| Malware and phishing lists, last check time, Safari fallback marker | `storage.local` | No |
+| Malware and phishing lists, last check time, Safari fallback marker, total of blocked requests | `storage.local` | No |
 
 - Installing or updating keeps existing settings and fills in only missing ones.
 - A stored `vi_theme` value exists, but nothing uses it.
@@ -284,12 +288,13 @@ Opens in its own tab, from the popup or the browser's extension list. Every chan
 | Malware / phishing pages | Blocked before loading | Blocked before loading | Checked while loading |
 | Files from malware / phishing domains | Blocked | Blocked | Not blocked |
 | Warning page OFF | Browser error page | Plain block page | User blocklist: browser block; categories: plain block page |
-| Counter | Exact | Estimate | From the badge |
+| Page counter | Exact | Estimate | From the badge |
+| Total blocked | Yes | Yes, estimate | No |
 
 ---
 
 ## 14. Not built
 
-Fingerprinting protection, Adult / Gambling / Violence lists, ads inside video streams, wildcard blocklist entries, statistics over time, theme setting, list import / export, languages other than English, parental control, free and paid versions. Plans, where they exist: `docs/QA/TODO.md`.
+Fingerprinting protection, Adult / Gambling / Violence lists, ads inside video streams, wildcard blocklist entries, statistics beyond the one total, theme setting, list import / export, languages other than English, parental control, free and paid versions. Plans, where they exist: `docs/QA/TODO.md`.
 
 The store description already names fingerprinting, adult, gambling and violence. It must be corrected, or the features built, before publishing (`docs/QA/TODO.md` → *Publishing*).

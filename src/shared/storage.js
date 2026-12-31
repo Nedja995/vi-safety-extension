@@ -57,6 +57,21 @@ export async function localGet(keys) {
 }
 
 /**
+ * Like `localGet`, but a failed read throws. Use it before writing a value derived from
+ * the stored one.
+ * @param {string|string[]} keys
+ * @returns {Promise<object>}
+ * @throws {Error} `STORAGE_READ_ERROR` (original error as `cause`)
+ */
+export async function localGetOrThrow(keys) {
+  try {
+    return await _api.local.get(keys);
+  } catch (err) {
+    throw new Error(STORAGE_READ_ERROR, { cause: err });
+  }
+}
+
+/**
  * Set values in local storage.
  * @param {object} items
  * @returns {Promise<void>}

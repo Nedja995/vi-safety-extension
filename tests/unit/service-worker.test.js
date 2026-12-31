@@ -25,6 +25,7 @@ let onMessage;
 let onInstalled;
 let onStartup;
 let onAlarm;
+let onErrorOccurred;
 const onChangedListeners = [];
 let dynamicRules = [];
 
@@ -47,6 +48,9 @@ globalThis.chrome = {
       dynamicRules = [...dynamicRules.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
     }),
     getDynamicRules: jest.fn(async () => dynamicRules),
+  },
+  webRequest: {
+    onErrorOccurred: { addListener: jest.fn((listener) => (onErrorOccurred = listener)) },
   },
   scripting: { insertCSS: jest.fn(async () => {}) },
   tabs: { query: jest.fn(async () => [{ url: 'https://active.example/' }]) },
@@ -316,6 +320,34 @@ describe('B-09: toolbar badge shows the per-page block count', () => {
     expect(chrome.declarativeNetRequest.setExtensionActionOptions).toHaveBeenCalledWith({
       displayActionCountAsBadgeText: true,
     });
+  });
+});
+
+describe('total of blocked requests (AD-05)', () => {
+  const blocked = (overrides) => ({
+    type: 'image',
+    error: 'net::ERR_BLOCKED_BY_CLIENT',
+    ...overrides,
+  });
+
+  test('adds blocked requests, but no pages or other errors, to the stored total', async () => {
+    mockLocal[LOCAL_KEYS.BLOCKED_TOTAL] = 40;
+    onErrorOccurred(blocked());
+    onErrorOccurred(blocked({ type: 'main_frame' }));
+    onErrorOccurred(blocked({ error: 'net::ERR_ABORTED' }));
+    onErrorOccurred(blocked({ type: 'script' }));
+    expect((await send({ action: MSG.GET_BLOCKED_TOTAL })).blockedTotal).toBe(42);
+    expect(mockLocal[LOCAL_KEYS.BLOCKED_TOTAL]).toBe(42);
+  });
+
+  test('an unreadable total is answered with an error, not a number', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    chrome.storage.local.get.mockRejectedValueOnce(new Error('broken'));
+    expect(await send({ action: MSG.GET_BLOCKED_TOTAL })).toEqual({
+      ok: false,
+      error: STORAGE_READ_ERROR,
+    });
+    error.mockRestore();
   });
 });
 
@@ -758,5 +790,17 @@ describe('B-25: RULES_APPLIED after each rule sync', () => {
     expect(applied()).toHaveLength(2);
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
+  });
+});
+
+// Last in this file: it starts a second worker, whose listeners replace the first one's.
+describe('Safari: no webRequest', () => {
+  test('the worker starts and reports no total', async () => {
+    const firstRouter = onMessage;
+    delete chrome.webRequest;
+    jest.resetModules();
+    await import('../../src/background/service-worker.js');
+    expect(onMessage).not.toBe(firstRouter);
+    expect(await send({ action: MSG.GET_BLOCKED_TOTAL })).toEqual({});
   });
 });

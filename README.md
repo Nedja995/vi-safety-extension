@@ -409,6 +409,8 @@ cd dist/chrome && zip -r ../../viguard-chrome.zip .
 
 Upload `viguard-chrome.zip` at [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole/).
 
+*Privacy practices* → reason for the `webRequest` permission: "Counts blocked requests on the device. The listener only observes; it does not block, change or send anything." (AD-05, AD-13). The same text fits Edge.
+
 ### Firefox Add-ons (AMO)
 
 ```bash

@@ -4,6 +4,7 @@
  * Run: npm run test:e2e
  */
 
+import { LOCAL_KEYS } from '../../src/shared/constants.js';
 import { test, expect, picturePath } from './extension-fixture.js';
 
 // The checkboxes are visually hidden; a user clicks the track.
@@ -18,6 +19,48 @@ test('QA-P1: normal site → Active, Protected', async ({ page, openPopupFor }, 
   await popup.expectText('#site-label', 'Protected');
   await popup.screenshotThemes((theme) =>
     picturePath(testInfo, `QA-P1-popup-normal-site-${theme}.png`)
+  );
+});
+
+test('QA-P7: total blocked grows and survives a reload', async ({
+  page,
+  openPopupFor,
+  serviceWorker,
+  listedHosts,
+}, testInfo) => {
+  const storedTotal = () =>
+    serviceWorker.evaluate(
+      async (key) => (await chrome.storage.local.get(key))[key] ?? 0,
+      LOCAL_KEYS.BLOCKED_TOTAL
+    );
+  const loadBlockedImages = (count) =>
+    page.evaluate(
+      ([host, images]) =>
+        Promise.all(
+          Array.from(
+            { length: images },
+            (_, index) =>
+              new Promise((resolve) => {
+                const image = document.createElement('img');
+                image.onerror = resolve;
+                image.src = `http://${host}/${index}.png`;
+              })
+          )
+        ).then(() => {}),
+      [listedHosts.malware, count]
+    );
+
+  await page.goto('http://example.org/');
+  const before = await storedTotal();
+  await loadBlockedImages(3);
+  await expect.poll(storedTotal).toBe(before + 3); // written without opening the popup
+
+  await page.reload();
+  await loadBlockedImages(2);
+  const popup = await openPopupFor(page);
+  await popup.expectText('#stat-total', String(before + 5));
+  await popup.screenshotThemes((theme) =>
+    picturePath(testInfo, `QA-P7-popup-total-blocked-${theme}.png`)
   );
 });
 

@@ -19,6 +19,8 @@ const $siteHost = document.getElementById('site-host');
 const $statBlocked = document.getElementById('stat-blocked');
 const $statBlockedLabel = document.getElementById('stat-blocked-label');
 const $statAllowed = document.getElementById('stat-allowed');
+const $totalRow = document.getElementById('total-row');
+const $statTotal = document.getElementById('stat-total');
 const $btnOptions = document.getElementById('btn-options');
 const $footerVer = document.getElementById('footer-version');
 
@@ -40,7 +42,17 @@ async function refresh() {
   }
   const stats = await sendMsg({ action: MSG.GET_STATS });
   renderState(state, stats);
-  await renderPageBlockCount(state);
+  await Promise.all([renderBlockedTotal(), renderPageBlockCount(state)]);
+}
+
+/**
+ * Total of blocked requests (AD-05). Asked for after the first render, so a slow storage
+ * read never delays the toggles. No answer (Safari, unreadable) → the row stays hidden.
+ */
+async function renderBlockedTotal() {
+  const { blockedTotal } = await sendMsg({ action: MSG.GET_BLOCKED_TOTAL });
+  $totalRow.hidden = blockedTotal === undefined;
+  $statTotal.textContent = blockedTotal?.toLocaleString('en') ?? '';
 }
 
 /**

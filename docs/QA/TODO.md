@@ -37,20 +37,16 @@ Planned 2026-12-31. One commit per step, in this order; after each step: `npm ru
 - [x] **Step 2 — B-34: IPv6 entries get real browser rules**: done 2026-12-31 (`CHANGELOG.md`). Safari: QA-B11 with the browser checks below — one rejected entry would fail the whole rule update (as in B-18).
 - [x] **Step 3 — readable popup colours**, dark and light screenshots, screenshot list in the test log: done 2026-12-31 (`CHANGELOG.md`). Firefox and Safari: with the browser checks below.
 - [x] **Step 4 — B-36: Firefox blocks after an allowlisted page** (option A, Firefox only): done 2026-12-31 (`CHANGELOG.md`).
-- [ ] **Step 5 — total of blocked requests** (user 2026-12-31; reverses "no lifetime total", AD-05). Planned, code not started.
-  - Decided 2026-12-31 (user left the choice to Claude): permission `webRequest` on Chrome and Edge, only to observe — before the first store release, so no store user meets a permission change later. Ghostery (MV3) and Privacy Badger declare it, uBlock Origin Lite does not (manifests read 2026-12-31). Rejected: summing the popup's number — counts only pages where the popup was opened.
-  - Count: `webRequest.onErrorOccurred` with `net::ERR_BLOCKED_BY_CLIENT`, no `main_frame` (measured on Chromium 161: 5 of 5, same as `getMatchedRules` and the badge; other blockers count too). Firefox: the existing `TabBlockCounter`. Safari: no total until checked on the Mac.
-  - Store one number in `storage.local`, written in batches; no hosts, nothing sent (AD-06). The MV3 worker can stop at any time (AD-03): a batch may wait about a second, not longer.
-  - Show *Total blocked* in the popup; log it in the background console (`console.debug`).
-  - Files: `src/shared/request-counter.js`, `src/shared/constants.js`, both backgrounds, `src/popup/popup.{html,css,js}`, `manifest.{chrome,edge}.json`. Tests first: `request-counter.test.js`, both background tests; e2e: total grows, survives a reload.
-  - Docs with the code: AD-05, AD-13 row, `docs/product_specification.md` §7, `README.md` store submission (reason for `webRequest`: counts blocked requests on the device).
+- [x] **Step 5 — total of blocked requests** (AD-05): done 2026-12-31 (`CHANGELOG.md`). By hand: QA-P7 on Edge; on Safari the row must be hidden.
   - After the first store release (user): a small database for more statistics — IndexedDB (built in); SQLite would add a WASM file.
 - [ ] **Before the release — browser checks** (`qa` skill §1): QA-A, QA-B, QA-P, QA-R on Chrome, Edge, Firefox, Safari; includes the open B-25 checks on Edge, Firefox, Safari.
   - Safari, extra: with `example.org` on the blocklist, another site must still open normally. Current WebKit source seems to ignore `requestDomains` in a rule with `regexSubstitution` (our block page redirect); not confirmed on a released Safari.
 
+- [ ] `[DECISION]` B-37 (Firefox popup shows 0 blocked) — recommended: fix before the release; delete the leftover lines in `renderPageBlockCount`.
+
 Not in this version:
 
-- [ ] B-35 — small, pure function (`tabHost`).
+- [ ] B-35 — small, pure function (`tabHost`). B-38 — lock both toggles until the first render.
 - [ ] `[DECISION]` B-32, B-33 — expected behaviour for a subdomain of an allowlisted site; decide both together.
 - [ ] B-30, B-31 — low priority: overlay only, hardly reachable after step 2.
 - [ ] Clean-up: 11 unused texts in `src/_locales/en/messages.json` (`status*`, `btnAllow`, `btnBlock`, `btnSettings`, `overlay*`); messages `BLOCK_SITE`, `UPDATE_CATEGORIES` have no sender, `SITE_BLOCKED` no use; setting `vi_theme` is stored but unused. Suggestions, not approved: *No entries yet.* and the input hints in Settings are faint in both themes (`src/options/options.css`); long site names are cut off in the popup; overlay always dark, shield emoji instead of the logo (little value after step 2).
@@ -97,3 +93,5 @@ Only unresolved bugs. Candidates found by code reading (2026-12-04); each is con
 | B-32 | Popup site toggle ON does nothing on a subdomain of an allowlisted site (`sub.example.org`, list has `example.org`): stays UNPROTECTED, no message — measured. Expected behaviour is the user's decision | `src/popup/popup.js`, `PROTECT_SITE` | Open | — |
 | B-33 | Settings: adding a subdomain of an allowlisted site to the blocklist says *Saved ✓*, but the site still opens (the allowlist wins, AD-09) — measured. Expected behaviour is the user's decision | `src/options/options.js`, `src/shared/rules.js` | Open | — |
 | B-35 | Popup on a browser page (`chrome://version`) shows host *version*, PROTECTED and an active toggle; QA-P6 expects `—` and a locked toggle — measured | `src/shared/rules.js` (`tabHost`) | Open | — |
+| B-37 | Firefox popup: *Blocked on this page* stays 0 and the label without *(approx.)* — `renderPageBlockCount` calls `api.locator(…)`, a Playwright function (`TypeError`), since `7322f6a`. Badge and total are right — measured (built Firefox popup, stubbed API) | `src/popup/popup.js` | Open | — (needs a real DOM) |
+| B-38 | Popup: a click on the master toggle before the first render sends the wrong value (the checkbox starts unchecked) — nothing changes. Makes QA-P5 fail sometimes (4 of 60) — measured | `src/popup/popup.js` | Open | QA-P5 (sometimes) |

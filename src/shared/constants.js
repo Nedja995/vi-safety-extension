@@ -52,7 +52,7 @@ export const CATEGORIES = {
  */
 export const BLOCK_PAGE_CATEGORY_PARAM = 'category';
 
-/** `storage.local` keys (AD-04: large datasets) — the remote lists (AD-14). */
+/** `storage.local` keys (AD-04): the remote lists (AD-14) and the total of blocked requests (AD-05). */
 export const LOCAL_KEYS = {
   /** Accepted list: `{ version, etag, categories: { <category id>: string[] } }`. */
   REMOTE_LISTS: 'vi_remote_lists',
@@ -60,7 +60,12 @@ export const LOCAL_KEYS = {
   REMOTE_LISTS_CHECKED_AT: 'vi_remote_lists_checked_at',
   /** `true` while the browser rejects the category rules (B-22: Safari caps dynamic rules at ~40k domains) — pages are checked on load instead. */
   CATEGORY_FALLBACK: 'vi_category_fallback',
+  /** Number of requests blocked since the installation — no hosts, never sent (AD-06). */
+  BLOCKED_TOTAL: 'vi_blocked_total',
 };
+
+/** Blocked requests are collected this long before the total is written (AD-05). */
+export const BLOCKED_TOTAL_DELAY_MS = 1000;
 
 /** Signed remote lists (AD-14), built and published by the `vi-safety-lists` repository. */
 export const REMOTE_LISTS_URL = 'https://nedja995.github.io/vi-safety-lists/lists.json';
@@ -110,6 +115,8 @@ export const MSG = {
   UPDATE_CATEGORIES: 'UPDATE_CATEGORIES',
   SITE_BLOCKED: 'SITE_BLOCKED',
   GET_STATS: 'GET_STATS',
+  /** Popup → background: `{ blockedTotal }`, missing on Safari (AD-05). */
+  GET_BLOCKED_TOTAL: 'GET_BLOCKED_TOTAL',
   INJECT_COSMETIC: 'INJECT_COSMETIC',
   /** Background → extension pages: a rule sync has finished — `{ scope, settings }` (B-25). */
   RULES_APPLIED: 'RULES_APPLIED',

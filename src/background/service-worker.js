@@ -7,6 +7,7 @@
 import {
   STORAGE_KEYS,
   LOCAL_KEYS,
+  BLOCKED_TOTAL_DELAY_MS,
   MSG,
   RULE_SCOPE,
   STATIC_RULESET_IDS,
@@ -22,6 +23,7 @@ import {
   getSettings,
   getSettingsOrThrow,
   localGet,
+  localGetOrThrow,
   localSet,
 } from '../shared/storage.js';
 import {
@@ -42,6 +44,7 @@ import {
 } from '../shared/dynamic-rules.js';
 import { refreshRemoteLists, isStale } from '../shared/remote-lists.js';
 import { createSerialQueue } from '../shared/serial-queue.js';
+import { BlockedTotal, isBlockedSubresource } from '../shared/request-counter.js';
 import { buildCosmeticCss } from '../shared/cosmetic.js';
 
 // ─── Install / Update ────────────────────────────────────────────────────────
@@ -275,6 +278,23 @@ async function categoryRedirect(pageUrl, settings) {
   return `${target.href}#${pageUrl}`;
 }
 
+// ─── Total of Blocked Requests (AD-05) ───────────────────────────────────────
+
+const blockedTotal = new BlockedTotal({
+  read: async () =>
+    (await localGetOrThrow(LOCAL_KEYS.BLOCKED_TOTAL))[LOCAL_KEYS.BLOCKED_TOTAL] ?? 0,
+  write: (total) => localSet({ [LOCAL_KEYS.BLOCKED_TOTAL]: total }),
+  delayMs: BLOCKED_TOTAL_DELAY_MS,
+});
+
+// Only observes. Safari has no `webRequest` permission: no total there.
+chrome.webRequest?.onErrorOccurred.addListener(
+  (details) => {
+    if (isBlockedSubresource(details)) blockedTotal.add();
+  },
+  { urls: ['<all_urls>'] }
+);
+
 // ─── Element Hiding (AD-12) ──────────────────────────────────────────────────
 
 /** Packaged selector data — static, so caching it is safe; re-read after the worker restarts. */
@@ -425,6 +445,9 @@ async function handleMessage(msg, sender) {
         allowlist: settings[STORAGE_KEYS.ALLOWLIST],
         blocklist: settings[STORAGE_KEYS.BLOCKLIST],
       };
+
+    case MSG.GET_BLOCKED_TOTAL:
+      return chrome.webRequest ? { blockedTotal: await blockedTotal.current() } : {};
 
     default:
       return { error: `Unknown action: ${msg.action}` };

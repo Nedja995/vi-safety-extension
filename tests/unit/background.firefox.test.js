@@ -245,6 +245,7 @@ describe('DNR rule sync (AD-05)', () => {
 
 describe('page block counter (estimate)', () => {
   beforeEach(() => webRequest.onBeforeRequest({ tabId: 7, type: 'main_frame' }));
+  afterEach(() => onMessage({ action: MSG.GET_BLOCKED_TOTAL }, {})); // no waiting total write left
 
   test('GET_STATE reports requests aborted before sending on the tab', async () => {
     webRequest.onErrorOccurred(blockedRequest('1'));
@@ -282,6 +283,25 @@ describe('page block counter (estimate)', () => {
     webRequest.onSendHeaders({ requestId: '1' });
     webRequest.onErrorOccurred(blockedRequest('1'));
     expect((await onMessage({ action: MSG.GET_STATE }, {})).pageBlockCount).toBe(0);
+  });
+});
+
+describe('total of blocked requests (AD-05)', () => {
+  const blockedTotal = async () =>
+    (await onMessage({ action: MSG.GET_BLOCKED_TOTAL }, {})).blockedTotal;
+
+  test('adds the counted requests to the stored total; a new page does not reset it', async () => {
+    mockLocal[LOCAL_KEYS.BLOCKED_TOTAL] = 40;
+    webRequest.onErrorOccurred(blockedRequest('1'));
+    webRequest.onErrorOccurred({ ...blockedRequest('2'), error: 'NS_ERROR_NET_RESET' });
+    webRequest.onBeforeRequest({ tabId: 7, type: 'main_frame' });
+    webRequest.onErrorOccurred(blockedRequest('3'));
+    expect(await blockedTotal()).toBe(42);
+    expect(mockLocal[LOCAL_KEYS.BLOCKED_TOTAL]).toBe(42);
+  });
+
+  test('starts at 0', async () => {
+    expect(await blockedTotal()).toBe(0);
   });
 });
 

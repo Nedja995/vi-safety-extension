@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ### [Unreleased] — next version: Small Fixes
 
+#### Added
+
+- *Total blocked* in the popup (Chrome, Edge, Firefox; user 2026-12-31): running total of blocked requests, one number in `storage.local` (`vi_blocked_total`), written in 1-second batches and logged with `console.debug` — `BlockedTotal`, `isBlockedSubresource` (`src/shared/request-counter.js`), `localGetOrThrow` (`src/shared/storage.js`), message `GET_BLOCKED_TOTAL` (both backgrounds), `src/popup/popup.{html,css,js}`. New permission `webRequest` on Chrome and Edge, only to observe (AD-05, AD-13). Safari: no total, row hidden.
+
 #### Fixed
 
 - B-36 (Firefox, security): a blocked, malware or phishing site opened from an allowlisted page in the same tab is now blocked — page rules above the allowlist rule, with the allowlist excluded (`src/shared/dynamic-rules.js` `pageRuleExceptions`, `src/background/background.firefox.js`; AD-05). Chrome, Edge and Safari rules unchanged. Allowing a site on Firefox now takes about 2 s.
@@ -37,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Verification
 
+- 2026-12-31 (cloud container, Node 22), total of blocked requests: new unit tests and the new browser test QA-P7 fail on the old code; with the change `npm run verify` green (373 tests, all 4 targets built), `npm run test:e2e` 18 passed (Chromium 161), QA-P7 repeated 8 times. One-off: total kept over a browser restart (Chromium 161); Firefox 162 (temporary add-on, automated): 5 blocked scripts, popup and storage 5. QA-P5 fails sometimes with and without the change (1 of 20, 4 of 60): B-38. Found there: B-37. Not run: Windows, Edge, Safari.
 - 2026-12-31 (user, Chrome): check of step 1 passed — toolbar click on `adblock.turtlecute.org`, counter and *Errors* page.
 - 2026-12-31 (cloud container, Node 22), B-36: 4 unit tests fail on the old code; with the fix `npm run verify` green (357 tests, all 4 targets built), `npm run test:e2e` 17 passed (Chromium 161). Firefox 162 (temporary add-on, automated, 300,000 domains), old and new build compared: own blocklist and malware, link and address bar, warnings ON and OFF, subdomain and files of an allowlisted page, allow from the open block page, protection OFF — all as expected. Safari not affected by the change, not tested.
 - 2026-12-31 (cloud container, Node 22), B-34: both unit tests and the new QA-B11 browser test fail on the old code; with the fix `npm run verify` green (350 tests, all 4 targets built), `npm run test:e2e` 17 passed (Chromium 161), QA-B11 repeated 8 times. Firefox 162 (temporary add-on, automated): `[::1]` and `example.org` in one list → block page, plain page with warnings OFF, allowlist wins. Found there: B-36. Safari not tested.

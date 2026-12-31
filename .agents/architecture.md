@@ -53,10 +53,10 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 - **Rules:**
   - `storage.sync` only for settings — never fall back to `storage.local` (B-13).
   - A failed write throws `STORAGE_WRITE_ERROR`; the UI shows it.
-  - A failed read: code that only reads gets the defaults (fail-open); code that writes a value derived from the settings uses `getSettingsOrThrow` (`STORAGE_READ_ERROR`) and writes nothing (B-28).
+  - A failed read: code that only reads gets the defaults (fail-open); code that writes a value derived from the settings uses `getSettingsOrThrow`, for `storage.local` `localGetOrThrow` (`STORAGE_READ_ERROR`), and writes nothing (B-28).
 - **Status:** Partial.
   - Not implemented: nothing imports `browser-polyfill.js` — `storage.js`, `popup.js`, `options.js` detect `browser` / `chrome` themselves.
-  - Implemented: the rules above; the remote lists (AD-14) in `storage.local` via `localGet` / `localSet` (~7 MB, inside the default 10 MB quota — no `unlimitedStorage`).
+  - Implemented: the rules above; the remote lists (AD-14) and the total of blocked requests (AD-05) in `storage.local` via `localGet` / `localSet` (~7 MB, inside the default 10 MB quota — no `unlimitedStorage`).
   - Known limit: lists are capped by `QUOTA_BYTES_PER_ITEM` (8 KB, ~400 domains per list) — `docs/QA/TODO.md` v0.5.5 `[DECISION]`.
 - **Refs:** History `docs/archive/architecture/AD-04.md` · B-13, B-28.
 
@@ -80,15 +80,20 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
   - Every DNR call — user and category syncs, `updateEnabledRulesets` — goes through the one queue `enqueueRuleSync = createSerialQueue()` (`src/shared/serial-queue.js`), in both backgrounds (P-08). Each finished sync sends `{ action: MSG.RULES_APPLIED, scope, settings }` with `runtime.sendMessage` to the extension pages: `scope` (`RULE_SCOPE`) is the user or the category sync, `settings` are the ones it applied (block page, AD-10; B-25). A failed sync sends nothing; the rejection when no page listens is ignored.
   - `ALLOW_SITE` / `BLOCK_SITE` / `PROTECT_SITE` answer only after the rules are applied, so the block page can navigate at once.
   - Never pass invalid legacy entries to `requestDomains`. IPv6 hosts go in canonical form with brackets (`[2001:db8::1]`, as `normaliseHost` returns them) — any other form is rejected or never matches (B-34).
-- **Rules — block counter** (ads / trackers per page; no lifetime total):
+- **Rules — block counter** (ads / trackers per page):
   - MV3: toolbar badge via `setExtensionActionOptions({ displayActionCountAsBadgeText: true })`; the popup counts `getMatchedRules({ tabId })` with `countBlockedRequests` (skips allowlist matches), granted by `activeTab` on the toolbar click — no `declarativeNetRequestFeedback`.
   - Safari rejects `getMatchedRules` (`activeTab` not granted) → the popup reads the badge text (`parseBadgeCount`, B-20).
   - Firefox has no `getMatchedRules` / `setExtensionActionOptions`: an estimate — non-blocking `webRequest` listeners feed `TabBlockCounter` (`src/shared/request-counter.js`): a subresource that fails with `NS_ERROR_ABORT` before `onSendHeaders` counts; a new top-level page or a closed tab resets it; cancels by another blocker count too. `GET_STATE` → `pageBlockCount`; badge via `browserAction.setBadgeText`; the popup says *(approx.)*.
+- **Rules — total of blocked requests** (all pages, since the installation):
+  - Source: non-blocking `webRequest.onErrorOccurred`. Chrome, Edge: `net::ERR_BLOCKED_BY_CLIENT`, not `main_frame` (`isBlockedSubresource`). Firefox: every request `TabBlockCounter` counts. Another blocker's cancels count too; the list rules that redirect to an empty file do not.
+  - Safari: no `webRequest` permission, so no total; the popup row stays hidden.
+  - `BlockedTotal` (`src/shared/request-counter.js`) collects requests for `BLOCKED_TOTAL_DELAY_MS` (1 s) and writes one number, `storage.local` `vi_blocked_total` — no hosts, never sent (AD-06). A worker stopped inside that second loses at most that batch (AD-03). A failed read or write keeps the batch for the next write and never overwrites the total.
+  - The popup asks with its own message `GET_BLOCKED_TOTAL` after its first render, never as part of `GET_STATE` / `GET_STATS` (P-11).
 - **Status:** Partial.
   - Implemented: everything above, unit-tested; checked on Chrome, Edge, Firefox and Safari (history).
   - Not implemented: the Adult, Gambling and Violence categories are saved but have no list.
-  - Known gaps: on Firefox the few filter-list rules for whole pages (5 in EasyList / EasyPrivacy) do not apply to a page opened from an allowlisted page in the same tab — same cause as B-36, ads only. Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). A `vi_block_count` value from old versions stays orphaned in existing profiles.
-- **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23, B-25, B-29, B-30, B-31, B-34, B-36 · P-08, P-09.
+  - Known gaps: the Firefox popup shows 0 blocked on the page (B-37; badge and total are right). On Firefox the few filter-list rules for whole pages (5 in EasyList / EasyPrivacy) do not apply to a page opened from an allowlisted page in the same tab — same cause as B-36, ads only. Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). A `vi_block_count` value from old versions stays orphaned in existing profiles.
+- **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23, B-25, B-29, B-30, B-31, B-34, B-36, B-37 · P-08, P-09, P-11.
 
 ---
 
@@ -199,9 +204,9 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 | `declarativeNetRequest` | chrome, edge, safari | static and dynamic rules (AD-05, AD-11) |
 | `declarativeNetRequestWithHostAccess` | firefox | the same DNR rules on Firefox MV2 (AD-05) |
 | `scripting` | chrome, edge, safari | `scripting.insertCSS` (AD-12) |
-| `webRequest` | firefox | non-blocking listeners for the page counter (AD-05) |
+| `webRequest` | chrome, edge, firefox | non-blocking listeners: total of blocked requests; on Firefox also the page counter (AD-05) |
 | `alarms` | all | the 12-hour remote list check (AD-14) |
-| `<all_urls>` (`host_permissions` on MV3) | all | DNR redirects to the block page (AD-10), CSS on every site (AD-12), Firefox `webRequest` |
+| `<all_urls>` (`host_permissions` on MV3) | all | DNR redirects to the block page (AD-10), CSS on every site (AD-12), `webRequest` |
 
 - **Status:** Implemented — every listed permission has a caller in `src/`. Removed as unused: `notifications` (all), `declarativeNetRequestWithHostAccess` (MV3), `activeTab` (Firefox) — never re-add without a caller.
 - **Refs:** History `docs/archive/architecture/AD-13.md`.

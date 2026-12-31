@@ -42,6 +42,7 @@ const {
   getSettingsOrThrow,
   updateSettings,
   localGet,
+  localGetOrThrow,
   localSet,
 } = await import('../../src/shared/storage.js');
 
@@ -157,6 +158,17 @@ describe('localGet / localSet', () => {
     chrome.storage.local.get.mockRejectedValueOnce(new Error('broken'));
     expect(await localGet('vi_remote_lists')).toEqual({});
     warn.mockRestore();
+  });
+
+  test('localGetOrThrow reads the value and reports a failed read', async () => {
+    await localSet({ vi_blocked_total: 5 });
+    expect(await localGetOrThrow('vi_blocked_total')).toEqual({ vi_blocked_total: 5 });
+    const cause = new Error('broken');
+    chrome.storage.local.get.mockRejectedValueOnce(cause);
+    await expect(localGetOrThrow('vi_blocked_total')).rejects.toMatchObject({
+      message: STORAGE_READ_ERROR,
+      cause,
+    });
   });
 
   test('a failed write throws STORAGE_WRITE_ERROR with the cause', async () => {

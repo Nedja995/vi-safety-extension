@@ -42,6 +42,7 @@
 | QA-P4 | Site toggle ON, reload (listed host in an automated run) | Block page again. By hand: OFF removed the host from your blocklist, so the site stays open and shows **PROTECTED** | Local |
 | QA-P5 | Master toggle OFF, then ON | **INACTIVE**, **UNPROTECTED**, site toggle locked; ON → blocks again | Local |
 | QA-P6 | `chrome://extensions` / `about:` page | Host `—`, grey locked toggle | Hand |
+| QA-P7 | Note _Total blocked_, open a page with ads, open the popup again, restart the browser | Total grows and is still there after the restart. Safari: no _Total blocked_ row | Local (without the restart) |
 
 ### QA-O — Options
 
@@ -98,7 +99,7 @@ All checks (§1) in every browser. Tick per browser; write the results to `CHANG
 | 1. Lists loaded first (`qa` skill §4) | QA-R1, QA-R2 | [ ] | [ ] | [ ] | [ ] |
 | 2. Ads and trackers, compare with §2 | QA-A1 – QA-A4 | [ ] | [ ] | [ ] | [ ] |
 | 3. Block page (QA-B10 automated only) | QA-B1 – QA-B9, QA-B11, QA-B12 | [ ] | [ ] | [ ] | [ ] |
-| 4. Popup (QA-P3 / QA-P4 with your own blocklist host) | QA-P1 – QA-P6 | [ ] | [ ] | [ ] | [ ] |
+| 4. Popup (QA-P3 / QA-P4 with your own blocklist host) | QA-P1 – QA-P7 | [ ] | [ ] | [ ] | [ ] |
 | 5. Options | QA-O1 – QA-O3 | [ ] | [ ] | [ ] | [ ] |
 | 6. Remote lists | QA-R3; Safari also QA-R4 | [ ] | [ ] | [ ] | [ ] |
 

@@ -239,6 +239,26 @@ body {
   margin: 0 16px;
 }
 
+/* ── Total Row ───────────────────────────────────────────────────────────────── */
+
+.total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.total-row[hidden] {
+  display: none;
+}
+
+.total-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
 /* ── Footer ──────────────────────────────────────────────────────────────────── */
 
 .footer {

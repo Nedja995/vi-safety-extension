@@ -10,6 +10,7 @@
 import {
   STORAGE_KEYS,
   LOCAL_KEYS,
+  BLOCKED_TOTAL_DELAY_MS,
   MSG,
   RULE_SCOPE,
   STATIC_RULESET_IDS,
@@ -24,6 +25,7 @@ import {
   getSettings,
   getSettingsOrThrow,
   localGet,
+  localGetOrThrow,
   localSet,
 } from '../shared/storage.js';
 import {
@@ -43,7 +45,7 @@ import {
 } from '../shared/dynamic-rules.js';
 import { refreshRemoteLists, isStale } from '../shared/remote-lists.js';
 import { createSerialQueue } from '../shared/serial-queue.js';
-import { TabBlockCounter } from '../shared/request-counter.js';
+import { BlockedTotal, TabBlockCounter } from '../shared/request-counter.js';
 import { buildCosmeticCss } from '../shared/cosmetic.js';
 
 // ─── Install ──────────────────────────────────────────────────────────────────
@@ -248,6 +250,14 @@ async function writeCategoryRules(settings) {
 // ─── Page Block Counter (AD-05, estimate) ────────────────────────────────────
 
 const blockCounter = new TabBlockCounter();
+
+/** Running total over all pages, from the same estimate. */
+const blockedTotal = new BlockedTotal({
+  read: async () =>
+    (await localGetOrThrow(LOCAL_KEYS.BLOCKED_TOTAL))[LOCAL_KEYS.BLOCKED_TOTAL] ?? 0,
+  write: (total) => localSet({ [LOCAL_KEYS.BLOCKED_TOTAL]: total }),
+  delayMs: BLOCKED_TOTAL_DELAY_MS,
+});
 const ALL_URLS = { urls: ['<all_urls>'] };
 
 /**
@@ -269,7 +279,9 @@ browser.webRequest.onCompleted.addListener(
   ALL_URLS
 );
 browser.webRequest.onErrorOccurred.addListener((details) => {
-  if (blockCounter.recordError(details)) showBadge(details.tabId);
+  if (!blockCounter.recordError(details)) return;
+  showBadge(details.tabId);
+  blockedTotal.add();
 }, ALL_URLS);
 browser.webRequest.onBeforeRequest.addListener(
   ({ tabId }) => {
@@ -415,6 +427,8 @@ async function handleMessage(msg, sender) {
         allowlist: settings[STORAGE_KEYS.ALLOWLIST],
         blocklist: settings[STORAGE_KEYS.BLOCKLIST],
       };
+    case MSG.GET_BLOCKED_TOTAL:
+      return { blockedTotal: await blockedTotal.current() };
     default:
       return { error: `Unknown action: ${msg.action}` };
   }
