@@ -3,15 +3,20 @@
  * Run: npm run test:e2e
  */
 
-import { test, expect } from './extension-fixture.js';
+import { test, expect, picturePath } from './extension-fixture.js';
 
 test('QA-O1: Options keeps a site allowed in the popup meanwhile (B-26)', async ({
   page,
   openPopupFor,
   openExtensionPage,
-}) => {
+}, testInfo) => {
   const options = await openExtensionPage('options/options.html');
   await expect(options.locator('#allowlist-items')).toHaveText('No entries yet.');
+  await options.screenshot({
+    path: picturePath(testInfo, 'QA-O1-settings.png'),
+    fullPage: true,
+    animations: 'disabled',
+  });
 
   await page.goto('http://example.net/');
   const popup = await openPopupFor(page);
