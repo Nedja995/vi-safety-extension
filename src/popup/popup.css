@@ -126,12 +126,12 @@ body {
   background: var(--off);
 }
 
-/* On the user blocklist (set in Options): red label, protection itself is ON. */
+/* Blocked site (user blocklist or threat category): red label, amber toggle — protection is ON. */
 .switch-row.is-blocked .state-label {
   color: var(--off-text);
 }
 .switch-row.is-blocked .toggle-track {
-  background: var(--on);
+  background: var(--warning);
 }
 
 .toggle-thumb {

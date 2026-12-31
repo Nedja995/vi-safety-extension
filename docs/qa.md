@@ -74,7 +74,7 @@ Safari has no automated way here: every Safari check is by hand on the Mac.
 | ID | Do | Expect | Mode |
 | :--- | :--- | :--- | :--- |
 | QA-P1 | Normal site | **ACTIVE**, **PROTECTED** (blue), counter | Local |
-| QA-P2 | On a malware / phishing block page | **BLOCKED · MALWARE** / **BLOCKED · PHISHING** (red) | Local |
+| QA-P2 | On a malware / phishing block page | **BLOCKED · MALWARE** / **BLOCKED · PHISHING** (red), site toggle ON in amber | Local |
 | QA-P3 | Site toggle OFF on a block page (own blocklist host by hand, §3) | Page goes to the site without F5; **UNPROTECTED**; *Allowed* +1 | Local |
 | QA-P4 | Site toggle ON, reload (listed host in an automated run) | Block page again. By hand: OFF removed the host from your blocklist, so the site stays open and shows **PROTECTED** | Local |
 | QA-P5 | Master toggle OFF, then ON | **INACTIVE**, **UNPROTECTED**, site toggle locked; ON → blocks again | Local |

@@ -82,7 +82,7 @@ async function renderPageBlockCount(state) {
 // ─── Render ───────────────────────────────────────────────────────────────────
 
 /**
- * Colour a switch row: `on` blue, `off` red, `blocked` red label with the toggle ON,
+ * Colour a switch row: `on` blue, `off` red, `blocked` red label, amber toggle (ON),
  * `neutral` grey (no web page, background unavailable).
  * @param {HTMLInputElement} input - the row's checkbox
  * @param {'on' | 'off' | 'blocked' | 'neutral'} tone
