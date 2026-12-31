@@ -28,7 +28,7 @@
 - **Stack:** Node.js ≥ 22, npm ≥ 10.5.1, JavaScript (ES2022+ ESM), webpack (`webpack.config.js`) with Babel 8 (`babel-loader` 10), Jest (`--experimental-vm-modules`), ESLint (`eslint.config.js`), Prettier (`.prettierrc.json`), `web-ext` (`web-ext-config.mjs`).
 - **Shell:** Windows `cmd.exe` — always give single-line commands.
 - **Verification commands:**
-  - Test: `npm test`
+  - Test: `npm test` — prints summary and failures only; full output: `npm test -- --verbose --silent=false`
   - Coverage: `npm run test:coverage`
   - Lint: `npm run lint` (`src/`, `scripts/`, `tests/`)
   - Format: `npm run format:check` — CI gate since 2026-12-06; fix with `npm run format`
@@ -110,6 +110,7 @@ vi-safety-extension/
 - **Test-First Bug Gate (AD-07):** a confirmed bug gets a test with the **correct** expectation marked `test.failing(...)` (Jest ≥ 28), named after its bug ID (`B-01: ...`). It passes while the bug exists; the fix makes it fail, forcing the switch to `test(...)` in the fixing commit. Register the bug in `TODO.md` → Open Bugs Register. Decision logic lives in `src/shared/` as pure functions; code that needs a real DOM gets a check in `docs/qa.md`.
 - **Mock external boundaries:** mock browser APIs; never make live network calls.
 - **ESM Mocking:** static `import`s are hoisted. A module that reads a global at load time (e.g. `storage.js` → `chrome.storage`) must be loaded with `await import(...)` after the mock is set up.
+- **Search:** never print matches from generated files (`src/rules/easylist.json`, `easyprivacy.json`, `cosmetic.json`, `package-lock.json`) — about 1 MB per line. `.ignore` hides them from ripgrep; with `git grep` or `grep` exclude them yourself.
 - **No speculative code:** no unused helpers or placeholder stubs — a helper arrives with the feature and test that use it.
 - **No secrets** in the repo or in git remote URLs (existing exception: see handoff §4 Do-Not-Raise).
 - **Scope:** work only on the active sub-version (`TODO.md`, queue in `.agents/HANDOFF.md` §3). Findings outside it are reported and registered in `TODO.md`, not fixed.
@@ -128,17 +129,18 @@ Every change updates the owner of each affected fact, **in the same change** (us
 | :--- | :--- | :--- |
 | Goals, stack, commands, module boundaries, rules, Pitfalls | `AGENTS.md` | handoff, workflow.md |
 | Decisions, their **Status** (incl. known gaps), changes (`old → new, date, reason`) | `.agents/architecture.md` | handoff, TODO |
-| Current focus, last measured baseline, next 1–3 IDs, blockers, do-not-raise list | `.agents/HANDOFF.md` (≤ 120 lines, overwrite) | history, roadmap |
-| Roadmap, active tasks, **open** bugs, `[DECISION]` items | `TODO.md` | closed bugs |
+| Current focus, last measured baseline, next 1–3 IDs, blockers, do-not-raise list | `.agents/HANDOFF.md` (≤ 100 lines, overwrite) | history, roadmap |
+| Roadmap, active tasks, **open** bugs, `[DECISION]` items | `TODO.md` (≤ 100 lines; finished work → `CHANGELOG.md`) | closed bugs |
 | Completed work, closed bugs (Closed Bugs Register), release history | `CHANGELOG.md` (under `[Unreleased]` until the sub-version is committed; not loaded in AI chats) | — |
 | Browser checks: which, when, how, expected results, ad-counter baseline | `docs/qa.md` | TODO, handoff, README |
 | Human setup, VS Code tasks, Safari Xcode packaging, store submission | `README.md` (not loaded in AI chats) | — |
 
 - A changed decision is written explicitly — `*(Changed YYYY-MM-DD: old → new. Reason: …)*` — never silently overwritten.
 - Won't-fix bugs move to `CHANGELOG.md` **and** get a line in the handoff's Do-Not-Raise list.
-- **Handoff size:** every line must be true today; overwrite, never append history or keep superseded briefs; soft cap 120 lines.
+- **Handoff size:** every line must be true today; overwrite, never append history or keep superseded briefs; maximum 100 lines. Past 100 lines, move the oldest part to `docs/archive/todos/todo_<YYYYMMDDTHHMMSS>.md` (local time, never edited afterwards).
   - *(Changed 2026-12-04: max 150 lines → soft 300 lines, every line true today. Reason: user — new sessions need full current context; the real risk is stale/historical content.)*
   - *(Changed 2026-12-05: soft 300 lines → soft 120 lines. Reason: blueprint migration — decisions, known gaps, bug plan and closed bugs now live in their owner files, so the handoff is only a pointer; user decision.)*
+  - *(Changed 2026-12-31: soft 120 lines → maximum 100 lines, overflow archived. Reason: user — fewer tokens per new chat.)*
 
 ---
 

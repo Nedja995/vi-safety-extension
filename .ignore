@@ -1,0 +1,8 @@
+# Read by ripgrep-based search tools; git, builds and tests are not affected.
+# Generated or bulky files: one match in a rule file can return about 1 MB on a single line.
+src/rules/easylist.json
+src/rules/easyprivacy.json
+src/rules/cosmetic.json
+package-lock.json
+docs/market/
+docs/archive/

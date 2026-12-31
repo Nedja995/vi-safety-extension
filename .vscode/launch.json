@@ -48,7 +48,8 @@
         "--experimental-vm-modules",
         "${workspaceFolder}/node_modules/jest/bin/jest.js",
         "--runInBand",
-        "--no-coverage"
+        "--no-coverage",
+        "--silent=false"
       ],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",

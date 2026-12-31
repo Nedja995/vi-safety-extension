@@ -34,5 +34,7 @@ export default {
     },
   },
 
-  verbose: true,
+  // Quiet by default: summary and failures only. Full output: `npm test -- --verbose --silent=false`
+  verbose: false,
+  silent: true,
 };

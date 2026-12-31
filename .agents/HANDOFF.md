@@ -1,6 +1,6 @@
 # Session Handoff — Vi-Safety Extension
 
-> **Rule:** every line must be true right now. **Overwrite, never append.** Soft cap **120 lines**.
+> **Rule:** every line must be true right now. **Overwrite, never append.** Maximum **100 lines**; overflow → `docs/archive/todos/` (`AGENTS.md` §4).
 > Reference decisions and bugs by ID (`AD-xx`, `B-xx`) — never copy their descriptions here. History → `CHANGELOG.md`, decisions → `.agents/architecture.md`, open bugs → `TODO.md`.
 > **Source of truth:** the repository on disk; copies of this file elsewhere (Claude Project knowledge, Gemini Gems) may be stale.
 
@@ -33,9 +33,9 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **Now:** user commits the AI-docs move to `.agents/` (`CHANGELOG.md` [Unreleased] v0.5.3); browser tests on Windows — `TODO.md` *QA — Browser Tests* *Verify*; then the next milestone.
+1. **Now:** docs / token clean-up (user 2026-12-31): quiet tests, `.ignore`, `TODO.md` done; next `AGENTS.md` §2, then `architecture.md` — both wait for the user. Then browser tests on Windows — `TODO.md` *QA — Browser Tests* *Verify*; then the next milestone.
 2. **Publishing (not scheduled):** `TODO.md` *Publishing — Store Release* — v0.5.3 release `[DECISION]`, store-description check before the first submission.
-3. **Later (unscheduled, `TODO.md`):** block statistics per category (v0.5.3 idea); B-22 option B (v0.5.5); optional `extensionPath` check (8 list rules, v0.4.1).
+3. **Later (unscheduled, `TODO.md`):** block statistics per category (*Ideas*); B-22 option B (v0.5.5).
 
 ---
 
@@ -56,5 +56,5 @@
 
 - **Verified (2026-12-08):** B-19 parity — VM (Node 22) 304 tests, coverage threshold met, lint 0 errors (2 old warnings), format clean, 4 webpack builds, `web-ext lint` 0 errors (1 known AD-11 warning); both `B-19` tests failed on the pre-fix code (2 DNR calls in flight). Firefox stress test passed (user 2026-12-08).
 - **Not possible here (VM):** `npm run build:all` (`dist/` cannot be deleted → webpack `clean` EPERM; build one target to `/tmp` with `node node_modules/webpack-cli/bin/cli.js --config webpack.config.js --env target=<t> --output-path /tmp/<t>`); `npx prettier` misbehaves — use `node node_modules/prettier/bin/prettier.cjs --check …`; run Jest from a copy outside `mnt/` (`node_modules` symlinked); no CA bundle (HTTPS fetches run in the cloud container); `gh` has no repo access.
-- **macOS sessions:** commands are **zsh**, not `cmd.exe` (AGENTS.md §1); repo `/Users/macbook_air/__PROJECTS/proj_vi_safety/vi-safety-extension`. Safari: Settings → Developer → *Add Temporary Extension…* → `dist/safari`; after `npm run build:safari` press *Reload*. Background console: Develop → Web Extension Background Content → VI Safety. `phishing-test.vi-safety.example` cannot test the Safari fallback (no DNS → no page → no content script); add a resolving host to the stored list from the background console instead (`TODO.md` v0.4.1 B-22).
-- **Exact next edit or command:** commit the `.agents/` move, then `npm run test:e2e` on Windows (once before: `npm run test:e2e:install`); next session moves B-26 / B-27 / B-28 to `CHANGELOG.md` → Closed Bugs Register and picks the next milestone from §3 (store-description item or an unscheduled `TODO.md` item).
+- **macOS sessions:** commands are **zsh**, not `cmd.exe` (AGENTS.md §1); repo `/Users/macbook_air/__PROJECTS/proj_vi_safety/vi-safety-extension`. Safari: Settings → Developer → *Add Temporary Extension…* → `dist/safari`; after `npm run build:safari` press *Reload*. Background console: Develop → Web Extension Background Content → VI Safety. `phishing-test.vi-safety.example` cannot test the Safari fallback (no DNS → no page → no content script); add a resolving host to the stored list from the background console instead (`CHANGELOG.md` v0.4.1 B-22).
+- **Exact next edit or command:** user answers on `AGENTS.md` §2 and `architecture.md`; then `npm run test:e2e` on Windows (once before: `npm run test:e2e:install`); then pick the next milestone from §3 (store-description item or an unscheduled `TODO.md` item).
