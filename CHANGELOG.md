@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 #### Fixed
 
 - B-25: the block page reloaded several times before it left when the Malware category or protection was turned OFF. The rule queue now reports when it is idle (`createSerialQueue({ onIdle })`, `src/shared/serial-queue.js`); both backgrounds then send `MSG.RULES_APPLIED`; `src/blockpage/blockpage.js` re-checks on that message instead of on `storage.onChanged` (3 s fallback). AD-05, AD-10.
+- B-29: the block overlay (`src/content/content.js`, `src/content/content.css`) still offered **Allow This Site**; the button and its `ALLOW_SITE` call are removed, only **Go Back** stays, like the block page. AD-05.
 
 #### Changed
 
@@ -27,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Verification
 
+- 2026-12-31 (cloud container, Node 22, Chromium 161 headless shell), overlay: `npm run verify` green (339 tests, all 4 targets built); `npm run test:e2e` 15 passed; one-off browser test with blocklist entry `[::1]` — before: **Go Back**, **Allow This Site**; after: **Go Back** only, returns to the previous page. QA-A not run.
 - 2026-12-31 (VM, Node 22): `npm test` 12 suites, 339 passed (7 new `B-25` tests, all failing before the fix); coverage threshold met; lint 0 errors (2 known warnings); format clean.
 - 2026-12-31 (cloud container, Chromium 161 headless shell): `npm run test:e2e` 15 passed, twice. QA-B10 on the unfixed code: 8 block-page loads (category OFF), 2 (protection OFF); with the fix 0.
 

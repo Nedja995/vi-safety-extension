@@ -29,6 +29,7 @@
 | QA-B8 | Remove that host in Options while its block page is open | Page goes to the site without F5 | Local |
 | QA-B9 | Warnings OFF, open a listed host | Chrome / Edge: the browser's own error page. Firefox: block page without button and hint | Local |
 | QA-B10 | Turn the Malware category, then protection, OFF while a malware block page is open (**automated only** — `qa` skill §3) | Page goes to the site in one step — no block-page reload (B-25 fix) | Local |
+| QA-B11 | Add `[::1]` to your own blocklist, open a local page on `http://[::1]:<port>/` | Overlay _Site Blocked_ with **Go Back** only; it returns to the previous page (B-29) | Auto |
 
 ### QA-P — Popup
 
@@ -95,7 +96,7 @@ All checks (§1) in every browser. Tick per browser; write the results to `CHANG
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | 1. Lists loaded first (`qa` skill §4) | QA-R1, QA-R2 | [ ] | [ ] | [ ] | [ ] |
 | 2. Ads and trackers, compare with §2 | QA-A1 – QA-A4 | [ ] | [ ] | [ ] | [ ] |
-| 3. Block page (QA-B10 automated only) | QA-B1 – QA-B9 | [ ] | [ ] | [ ] | [ ] |
+| 3. Block page (QA-B10 automated only) | QA-B1 – QA-B9, QA-B11 | [ ] | [ ] | [ ] | [ ] |
 | 4. Popup (QA-P3 / QA-P4 with your own blocklist host) | QA-P1 – QA-P6 | [ ] | [ ] | [ ] | [ ] |
 | 5. Options | QA-O1 – QA-O3 | [ ] | [ ] | [ ] | [ ] |
 | 6. Remote lists | QA-R3; Safari also QA-R4 | [ ] | [ ] | [ ] | [ ] |

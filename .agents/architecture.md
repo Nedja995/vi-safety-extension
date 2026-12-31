@@ -68,7 +68,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 - **Rules — rulesets and rules:**
   - Static rulesets `block_rules` (`src/rules/block_rules.json`, 2 example rules), `easylist`, `easyprivacy` (AD-11); the master toggle enables or disables all three.
   - Dynamic rules: the user-list rule set (below) and the remote category rules 10–13 (AD-14).
-  - Block overlay: `content.js` at `document_start` shows it for a blocklisted host when *Show block warning page* is ON (`shouldShowOverlay`). With the DNR redirect in place it only appears where no rule matched — bracketed IPv6 entries.
+  - Block overlay: `content.js` at `document_start` shows it for a blocklisted host when *Show block warning page* is ON (`shouldShowOverlay`). With the DNR redirect in place it only appears where no rule matched — bracketed IPv6 entries. Its only button is **Go Back**, like the block page (AD-10).
 - **Rules — user-list rule set** (synced on install, update and every `storage.onChanged` of the toggle, a list or the warning setting; removed while the master toggle is OFF):
   1. Allowlist → `allowAllRequests` (`main_frame`, `sub_frame`), priority 20,000 — exempt from every rule.
   2. Blocklist `requestDomains` → `block`, every resource type except `main_frame`, priority 10,000.
@@ -86,8 +86,8 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 - **Status:** Partial.
   - Implemented: everything above, unit-tested; checked on Chrome, Edge, Firefox and Safari (history).
   - Not implemented: the Adult, Gambling and Violence categories are saved but have no list.
-  - Known gaps: Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). The overlay still offers **Allow This Site**, which the block page dropped in v0.5.3 (AD-10) — fix planned: `docs/QA/TODO.md` → *Next version — Small Fixes*. A `vi_block_count` value from old versions stays orphaned in existing profiles.
-- **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23, B-25 · P-08, P-09.
+  - Known gaps: Safari ignores subresource redirects — the 8 `extensionPath` list rules (B-17) let their requests through there (accepted, user 2026-12-08). A `vi_block_count` value from old versions stays orphaned in existing profiles.
+- **Refs:** History `docs/archive/architecture/AD-05.md` · B-01, B-07, B-08, B-09, B-12, B-17, B-19, B-20, B-23, B-25, B-29 · P-08, P-09.
 
 ---
 
