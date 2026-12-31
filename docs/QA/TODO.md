@@ -37,17 +37,16 @@
 
 ### Next version — Small Fixes (user 2026-12-31; version number set at release)
 
-- [ ] Open bugs B-25 (reopened) and B-30 – B-35 (register below): the user picks which to fix in this version.
+- [ ] Open bugs B-30 – B-35 (register below): the user picks which to fix in this version.
 - [ ] Clean-up, not a bug: 11 unused texts in `src/_locales/en/messages.json` (`status*`, `btnAllow`, `btnBlock`, `btnSettings`, `overlay*`); messages `BLOCK_SITE`, `UPDATE_CATEGORIES` have no sender, `SITE_BLOCKED` no use; setting `vi_theme` is stored but unused.
 - [ ] `[DECISION]` `qa-capture` skill (user 2026-12-31): **dev feature, local on Windows** (`cmd.exe`, one `npm run` command; not in CI, not part of `npm run verify`, nothing shipped) — automated UI test system — drives the extension UI (popup, block page, Options) and its interactions, **reads the data it shows** (badge text, popup *Blocked on this page* / *Allowed* counters, state labels) and checks it against the expected values, and saves a screenshot of every popup state as evidence. `.agents/skills/qa-capture/SKILL.md` and `scripts/capture_issue.mjs` are empty today. Plan first: reuse `tests/e2e/extension-fixture.js` and `popup-driver.js` (real popup; hosts mapped to a local server — AD-16 safety); the counter cannot be read from the shipped build — `openPopup()` grants no `activeTab`, so `getMatchedRules` fails and `action.getBadgeText` returns the placeholder `<<declarativeNetRequestActionCount>>`; with `declarativeNetRequestFeedback` added to the manifest of a test-only copy of `dist/chrome` both return the real number (measured 2026-12-31, Chromium 161); which states, which checks (`docs/QA/CHECKS.md` ids), which command, git-ignored output folder. Depends on the *Verify on Windows* item below (Windows run of 2026-12-31 passed, test count to be confirmed).
 
-- [ ] B-25 fix, **reopened 2026-12-31** (incomplete, see the register): the block page leaves only after the background has applied the rules — code done 2026-12-31 (339 unit tests; 15 browser tests in Chromium, twice; the new QA-B10 test failed on the unfixed code with 8 / 2 block-page loads). Committed `558d86c`.
-  - `src/shared/serial-queue.js`: `createSerialQueue({ onIdle })` — `onIdle()` runs when the last pending task has settled (also after a rejection).
-  - `src/shared/constants.js`: `MSG.RULES_APPLIED`.
-  - `src/background/{service-worker,background.firefox}.js`: the rule queue's `onIdle` sends `{ action: MSG.RULES_APPLIED }` with `runtime.sendMessage`; the rejection when no extension page listens is ignored.
-  - `src/blockpage/blockpage.js`: re-check on `RULES_APPLIED` instead of on `storage.onChanged`; a settings change only arms a 3 s fallback check, in case the message never arrives.
-  - Tests: `serial-queue.test.js` (`onIdle`); `service-worker.test.js`, `background.firefox.test.js` `B-25: …` (message after the last queued sync, not before) — written first, checked to fail before the fix; `tests/e2e/block-page.spec.js` QA-B10 (block-page loads counted after the category / protection goes OFF).
-  - Verify: `npm run verify`, `npm run test:e2e`; AD-10 Status, `docs/QA/CHECKS.md` QA-B10 → **Local**.
+- [x] B-25 second fix (user 2026-12-31; first fix `558d86c`: `CHANGELOG.md`) — code done 2026-12-31, results: `CHANGELOG.md` → *Verification*. Open: checks on Edge, Firefox, Safari (`qa` skill §1: QA-B, QA-P, QA-R). What changed: the block page decides from the settings a finished sync **applied**, not from the stored ones.
+  - `src/background/{service-worker,background.firefox}.js`: `syncUserRules` / `syncCategoryRules` each send `{ action: RULES_APPLIED, scope: 'user' | 'category', settings }` when done, with the settings they read; replaces the queue's `onIdle`.
+  - `src/shared/rules.js`: pure `rulesReleaseSite` — a user-blocklist page listens to the user sync; a category page to the category sync, or to the user sync once the site is allowlisted.
+  - `src/shared/serial-queue.js`: `onIdle` removed (no user left). `src/shared/constants.js`: `RULE_SCOPE`.
+  - `src/blockpage/blockpage.js`: uses `rulesReleaseSite`; fallback check 3 s → 10 s, so it cannot fire while two queued syncs run.
+  - Tests first: `rules.test.js`, both background tests, e2e QA-B10 with a category switched right before. Verify: `npm run verify`; `npm run test:e2e` repeated.
 
 ### Popup Theme Setting — Auto / Light / Dark (user decision 2026-12-08, not scheduled, no version yet)
 
@@ -72,8 +71,8 @@
 
 ### QA — Browser Tests (user 2026-12-31: no more checking every browser by hand for every change)
 
-- [ ] Verify on Windows: `npm install`, `npm run test:e2e:install`, `npm run test:e2e` → 15 passed; then GitHub → *Actions* → *Browser Tests* → *Run workflow* → green, screenshots attached.
-- [ ] Not scheduled: remaining **Hand** checks (QA-O3, QA-P6, QA-R3), QA-B10 with the B-25 fix, live ad sites (QA-A) as their own command, Firefox smoke tests.
+- [ ] Verify on Windows: `npm install`, `npm run test:e2e:install`, `npm run test:e2e` → 16 passed; then GitHub → *Actions* → *Browser Tests* → *Run workflow* → green, screenshots attached.
+- [ ] Not scheduled: remaining **Hand** checks (QA-O3, QA-P6, QA-R3), live ad sites (QA-A) as their own command, Firefox smoke tests.
 
 ---
 
@@ -84,7 +83,7 @@ Only unresolved bugs. Candidates found by code reading (2026-12-04); each is con
 | ID | Description | Module | Target | Guarding Test |
 | :--- | :--- | :--- | :--- | :--- |
 | B-02 | `addToList` dedupes by suffix match → adding `sub.example.com` when `example.com` is listed is a silent no-op | `src/shared/rules.js` | **Known issue** — later version, not scheduled (user decision 2026-12-05). Harmless: the subdomain is already covered; only the "Saved ✓" message is misleading | — |
-| B-25 | **Reopened 2026-12-31.** Block page reloads 6–11 times before it leaves when the Malware category is turned OFF while an earlier rule sync is still running: QA-B10 failed in 3 of 4 full runs; 7 of 8 when switched at once, 0 of 8 after a 6 s wait. The fix `558d86c` covers only the quiet case. Likely cause: `RULES_APPLIED` of the earlier sync arrives after the new setting is stored but before its own rules are applied, and the page leaves too early | `src/blockpage/blockpage.js`, both backgrounds | Open | e2e QA-B10 (fails intermittently) |
+| B-25 | Block page reloads 4–11 times before it leaves when the Malware category (or protection) is turned OFF. First fix `558d86c` incomplete: a report of an older, still running rule sync released the page before the new setting's own sync ran (after a change that rewrites the full lists: 7 of 8 runs failed) | `src/blockpage/blockpage.js`, `src/shared/rules.js`, both backgrounds | **Fixed 2026-12-31** (*Small Fixes*, second fix) — moves to `CHANGELOG.md` → Closed Bugs Register with the version | `rules.test.js`, `service-worker.test.js`, `background.firefox.test.js` `B-25: …`; e2e QA-B10 |
 | B-30 | Overlay **Go Back** does nothing in a tab without a previous page (the block page offers **Close Tab**) — measured | `src/content/content.js` | Open | — (needs a real DOM) |
 | B-31 | Overlay stays after the popup site toggle OFF, until F5 (the block page leaves by itself) — measured | `src/content/content.js` | Open | — (needs a real DOM) |
 | B-32 | Popup site toggle ON does nothing on a subdomain of an allowlisted site (`sub.example.org`, list has `example.org`): stays UNPROTECTED, no message — measured. Expected behaviour is the user's decision | `src/popup/popup.js`, `PROTECT_SITE` | Open | — |

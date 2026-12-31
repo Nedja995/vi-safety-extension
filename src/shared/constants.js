@@ -96,6 +96,9 @@ export const DEFAULTS = {
   [STORAGE_KEYS.THEME]: 'system',
 };
 
+/** Which rule sync a `RULES_APPLIED` message reports (B-25): the user lists or the remote categories. */
+export const RULE_SCOPE = Object.freeze({ USER: 'user', CATEGORY: 'category' });
+
 /** Message action types passed between contexts. */
 export const MSG = {
   GET_STATE: 'GET_STATE',
@@ -108,6 +111,6 @@ export const MSG = {
   SITE_BLOCKED: 'SITE_BLOCKED',
   GET_STATS: 'GET_STATS',
   INJECT_COSMETIC: 'INJECT_COSMETIC',
-  /** Background → extension pages: every queued rule sync has finished (B-25). */
+  /** Background → extension pages: a rule sync has finished — `{ scope, settings }` (B-25). */
   RULES_APPLIED: 'RULES_APPLIED',
 };

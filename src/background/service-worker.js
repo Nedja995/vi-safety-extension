@@ -8,6 +8,7 @@ import {
   STORAGE_KEYS,
   LOCAL_KEYS,
   MSG,
+  RULE_SCOPE,
   STATIC_RULESET_IDS,
   REMOTE_LISTS_ALARM,
   REMOTE_LISTS_PERIOD_MINUTES,
@@ -103,14 +104,17 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 /** Every rule update runs through one queue — Safari fails overlapping DNR calls (B-19, B-23). */
-const enqueueRuleSync = createSerialQueue({ onIdle: notifyRulesApplied });
+const enqueueRuleSync = createSerialQueue();
 
 /**
- * B-25: tell an open block page that the rules match the settings now — it leaves only then,
- * so the redirect rule cannot bring it back. Rejects when no extension page listens: ignored.
+ * B-25: tell an open block page which settings the rules now match. It decides from these, not
+ * from storage: a newer change may be stored already while its own sync has not run yet.
+ * Rejects when no extension page listens: ignored.
+ * @param {'user' | 'category'} scope - `RULE_SCOPE` of the finished sync
+ * @param {object} settings - the settings that sync applied
  */
-function notifyRulesApplied() {
-  chrome.runtime.sendMessage({ action: MSG.RULES_APPLIED }).catch(() => {});
+function notifyRulesApplied(scope, settings) {
+  chrome.runtime.sendMessage({ action: MSG.RULES_APPLIED, scope, settings }).catch(() => {});
 }
 
 /**
@@ -141,6 +145,7 @@ async function syncUserRules() {
         )
       : [],
   });
+  notifyRulesApplied(RULE_SCOPE.USER, settings);
 }
 
 // ─── Remote Lists (AD-14) ────────────────────────────────────────────────────
@@ -235,9 +240,11 @@ async function syncCategoryRules() {
       addRules: [],
     });
     await localSet({ [LOCAL_KEYS.CATEGORY_FALLBACK]: true });
+    notifyRulesApplied(RULE_SCOPE.CATEGORY, settings);
     return;
   }
   await localSet({ [LOCAL_KEYS.CATEGORY_FALLBACK]: false });
+  notifyRulesApplied(RULE_SCOPE.CATEGORY, settings);
 }
 
 /** @returns {Promise<Record<string, Set<string>>>} */

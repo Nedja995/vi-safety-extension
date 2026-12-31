@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Fixed
 
-- B-25: the block page reloaded several times before it left when the Malware category or protection was turned OFF. The rule queue now reports when it is idle (`createSerialQueue({ onIdle })`, `src/shared/serial-queue.js`); both backgrounds then send `MSG.RULES_APPLIED`; `src/blockpage/blockpage.js` re-checks on that message instead of on `storage.onChanged` (3 s fallback). AD-05, AD-10. **Incomplete — reopened 2026-12-31** (`docs/QA/TODO.md`).
+- B-25: the block page reloaded several times before it left when the Malware category or protection was turned OFF. Each finished rule sync now sends `MSG.RULES_APPLIED` with its `scope` and the settings it applied (both backgrounds); `src/blockpage/blockpage.js` leaves only when the sync that owns its redirect has released the site (`rulesReleaseSite`, `src/shared/rules.js`), instead of on `storage.onChanged`; 10 s fallback. First version (`558d86c`, queue `onIdle`, stored settings) was incomplete. AD-05, AD-10, P-10.
 
 #### Changed
 
@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Verification
 
+- 2026-12-31 (cloud container, Node 22, Chromium 161 headless shell), B-25 second fix: `npm run verify` green (349 tests, all 4 targets built); `npm run test:e2e` 16 passed, five times; QA-B9 + QA-B10 repeated 12 times: 48 passed. The new QA-B10 test *a late report of an older rule sync* failed 4 of 4 on the first fix (4–10 block-page loads). Not run: Edge, Firefox, Safari, Windows.
 - 2026-12-31 (cloud container, Node 22, Chromium 161 headless shell), code with the restored overlay: `npm run verify` green (339 tests, all 4 targets built); `npm run test:e2e` four times: 15 passed once, 14 passed + QA-B10 failed three times (B-25). One-off browser tests measured B-30 – B-35 and that **Allow This Site** works (page reloads after ~2 s)
 - 2026-12-31 (VM, Node 22): `npm test` 12 suites, 339 passed (7 new `B-25` tests, all failing before the fix); coverage threshold met; lint 0 errors (2 known warnings); format clean.
 - 2026-12-31 (cloud container, Chromium 161 headless shell): `npm run test:e2e` 15 passed, twice. QA-B10 on the unfixed code: 8 block-page loads (category OFF), 2 (protection OFF); with the fix 0.

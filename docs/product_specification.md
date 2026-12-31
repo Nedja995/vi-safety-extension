@@ -50,7 +50,7 @@ ViGuard blocks ads, trackers, malware sites and phishing sites, hides leftover a
 | F-07 | Automatic list updates, signed | Works | §3.4 |
 | F-08 | Allowlist | Works | §4 |
 | F-09 | Blocklist | Partial | §4 — B-33, B-34 |
-| F-10 | Block page | Partial | §5 — B-25 |
+| F-10 | Block page | Works | §5 |
 | F-11 | Block overlay with **Go Back** and **Allow This Site** | Partial | §6 — B-30, B-31 |
 | F-12 | Popup | Partial | §7 — B-32, B-35 |
 | F-13 | Blocked-request counter and badge | Works | §8 — an estimate on Firefox |
@@ -139,7 +139,7 @@ Shown instead of a blocked site while *Show block warning page* is ON. The block
 - **Hint:** "To open it anyway, turn off protection for this site in the ViGuard toolbar menu."
 - **No "Allow" button here** (user decision 2026-12-17). The way through is the popup site toggle.
 - **F5** keeps the block page while the site is still blocked.
-- **Leaves by itself** to the site when the user allows it, removes it from the blocklist, turns the category off or turns protection off. It can reload several times first (B-25).
+- **Leaves by itself** to the site when the user allows it, removes it from the blocklist, turns the category off or turns protection off. This takes up to a few seconds, until the browser has applied the change.
 - When the address cannot be read, the host shows *Unknown site*.
 
 **With *Show block warning page* OFF:** Chrome, Edge and Safari block without the ViGuard page and show the browser's own error page. Firefox has no such error page, so it shows the same block page without button and hint.

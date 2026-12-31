@@ -4,7 +4,7 @@
  * The original URL arrives in the fragment (`#<url>`); `?plain` (Firefox, warnings OFF) hides
  * the actions and the hint; `?category=<id>` marks a page blocked by a remote-list category.
  * No way to continue from here (v0.5.3): the popup's site toggle OFF allows the site, and
- * this page then leaves on its own (`storage.onChanged`).
+ * this page then leaves on its own (`RULES_APPLIED`).
  */
 
 import {
@@ -19,6 +19,7 @@ import {
   isSiteBlocked,
   shouldStayOnBlockPage,
   blockReason,
+  rulesReleaseSite,
 } from '../shared/rules.js';
 import { storageGet } from '../shared/storage.js';
 
@@ -70,7 +71,7 @@ function render() {
 /**
  * Go back to the site when it would no longer be redirected to this page mode (allowed,
  * unblocked, category OFF, protection OFF, or the warning setting switched) — on load,
- * F5 (which reloads this page, not the site) and every settings change. Stay when the
+ * F5 (which reloads this page, not the site) and as the fallback below. Stay when the
  * settings cannot be read — the redirect rule may still exist, and leaving would loop.
  * @param {{ url: string, host: string }} target
  */
@@ -104,17 +105,21 @@ async function closeTab() {
 render();
 window.addEventListener('hashchange', render);
 
-/** Fallback check after a settings change when `RULES_APPLIED` never arrives (B-25). */
-const RULES_APPLIED_FALLBACK_MS = 3000;
+/**
+ * Fallback check after a settings change when `RULES_APPLIED` never arrives (B-25). Longer than
+ * two queued category syncs (up to ~4 s measured): an earlier check would race the rule removal.
+ */
+const RULES_APPLIED_FALLBACK_MS = 10_000;
 let fallbackTimer;
 
-// Popup site toggle OFF, master toggle OFF, Options list / category changes → leave live,
-// but only once the background has applied the rules (B-25): leaving on the storage change
-// itself raced the rule removal, and the redirect brought the page back several times.
+// Popup site toggle OFF, master toggle OFF, Options list / category changes → leave live, but
+// only once the rules that redirect this site are gone (B-25): leaving earlier let the redirect
+// bring the page back several times.
 api.runtime.onMessage.addListener((msg) => {
   if (msg?.action !== MSG.RULES_APPLIED || !blocked) return;
-  clearTimeout(fallbackTimer);
-  leaveIfNoLongerBlocked(blocked);
+  if (rulesReleaseSite({ host: blocked.host, category, plain: isPlain }, msg)) {
+    location.replace(blocked.url);
+  }
 });
 api.storage.onChanged.addListener((changes) => {
   if (!blocked || !Object.values(STORAGE_KEYS).some((key) => key in changes)) return;

@@ -11,6 +11,7 @@ import {
   STORAGE_KEYS,
   LOCAL_KEYS,
   MSG,
+  RULE_SCOPE,
   STATIC_RULESET_IDS,
   BLOCK_PAGE_PLAIN_PARAM,
   REMOTE_LISTS_ALARM,
@@ -98,14 +99,17 @@ browser.storage.onChanged.addListener((changes, area) => {
 });
 
 /** Every rule update runs through one queue, like `service-worker.js` (B-19 parity, B-23). */
-const enqueueRuleSync = createSerialQueue({ onIdle: notifyRulesApplied });
+const enqueueRuleSync = createSerialQueue();
 
 /**
- * B-25: tell an open block page that the rules match the settings now — it leaves only then,
- * so the redirect rule cannot bring it back. Rejects when no extension page listens: ignored.
+ * B-25: tell an open block page which settings the rules now match. It decides from these, not
+ * from storage: a newer change may be stored already while its own sync has not run yet.
+ * Rejects when no extension page listens: ignored.
+ * @param {'user' | 'category'} scope - `RULE_SCOPE` of the finished sync
+ * @param {object} settings - the settings that sync applied
  */
-function notifyRulesApplied() {
-  browser.runtime.sendMessage({ action: MSG.RULES_APPLIED }).catch(() => {});
+function notifyRulesApplied(scope, settings) {
+  browser.runtime.sendMessage({ action: MSG.RULES_APPLIED, scope, settings }).catch(() => {});
 }
 
 /**
@@ -135,6 +139,7 @@ async function syncUserRules() {
         )
       : [],
   });
+  notifyRulesApplied(RULE_SCOPE.USER, settings);
 }
 
 // ─── Remote Lists (AD-14) ────────────────────────────────────────────────────
@@ -212,6 +217,7 @@ async function syncCategoryRules() {
         )
       : [],
   });
+  notifyRulesApplied(RULE_SCOPE.CATEGORY, settings);
 }
 
 // ─── Page Block Counter (AD-05, estimate) ────────────────────────────────────

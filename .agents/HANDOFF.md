@@ -10,7 +10,7 @@
 - **Targets:** Chrome, Edge, Safari (MV3) · Firefox (MV2). **Branch:** `main`.
 - **Last release:** `v0.5.2` (2026-12-08). v0.5.3 committed 2026-12-31 (`abe96ae`, `6b2d99c`), not released — `[DECISION]` in `docs/QA/TODO.md` → *Publishing*.
 - **Version:** `package.json` `0.5.2` is the single source (AD-01).
-- **Open bugs:** B-02, B-25 (reopened — fix `558d86c` incomplete), B-30 – B-35 (`docs/QA/TODO.md`).
+- **Open bugs:** B-02, B-30 – B-35 (`docs/QA/TODO.md`). B-25 fixed 2026-12-31 (second fix), not committed.
 - **Current focus:** next version *Small Fixes* (§3). Docs restructure of 2026-12-31 done and pushed (`415aa87`).
 
 ---
@@ -19,19 +19,19 @@
 
 | Check | Command (`cmd.exe`) | Measured result |
 | :--- | :--- | :--- |
-| Tests | `npm test` | 12 suites, **339 passed**, no `test.failing` left (cloud container) |
-| Coverage | `npm run test:coverage` | threshold met: 99.49 % lines, 98.05 % branches, 100 % functions (`src/shared/` only, AD-07) |
+| Tests | `npm test` | 12 suites, **349 passed**, no `test.failing` left (cloud container) |
+| Coverage | `npm run test:coverage` | threshold met: 99.51 % lines, 98.11 % branches, 100 % functions (`src/shared/` only, AD-07) |
 | Lint | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) |
 | Format | `npm run format:check` | clean |
 | Build | `npm run build:all` | all 4 targets built (cloud container, inside `npm run verify`, exit 0); `web-ext lint` (2026-12-17): 0 errors, 1 known AD-11 warning. Windows build of all targets not recorded |
-| Browser tests | `npm run test:e2e` | **QA-B10 fails intermittently (B-25)**: 4 runs → 15 passed once, 14 passed + 1 failed three times (cloud container, Chromium 161 headless shell). Windows: one run *passed* 2026-12-31 17:13; number of tests not recorded |
-| Browser checks | `docs/QA/CHECKS.md` **Auto** checks (Claude, cloud) | Chrome 159, Edge 159, Firefox 162 passed; QA-B10 now **Local**, intermittent (B-25); Safari not tested |
+| Browser tests | `npm run test:e2e` | **16 passed**, five times (cloud container, Chromium 161 headless shell, B-25 second fix). Windows: not run with this fix |
+| Browser checks | `docs/QA/CHECKS.md` **Auto** checks (Claude, cloud) | Chrome 159, Edge 159, Firefox 162 passed; QA-B10 now **Local**; Safari not tested |
 
 ---
 
 ## 3. Next Queue (execute in order)
 
-1. **Now (user):** choose which of B-25, B-30 – B-35 to fix, and in which order (recommended first: B-25).
+1. **Now (user):** commit the B-25 fix; `npm run test:e2e` on Windows → 16 passed; choose which of B-30 – B-35 comes next (recommended: B-34).
 2. **Next version — Small Fixes** (`docs/QA/TODO.md`): the chosen bugs; then `qa-capture` — `[DECISION]` waiting for the user.
 3. **Then:** *Publishing* (v0.5.3 release `[DECISION]`, store description, AMO reviewer notes).
 

@@ -3,7 +3,7 @@
  * Run: npm run test:e2e
  */
 
-import { DEFAULTS, STORAGE_KEYS } from '../../src/shared/constants.js';
+import { DEFAULTS, MSG, RULE_SCOPE, STORAGE_KEYS } from '../../src/shared/constants.js';
 import { test, expect } from './extension-fixture.js';
 
 const NORMAL_SITE = 'http://example.org/';
@@ -130,3 +130,38 @@ for (const [what, settings] of [
     expect(blockPageLoads).toBe(0);
   });
 }
+
+// B-25: a sync that was already running reports after the new setting is stored, but the rules
+// still match the old one. The page must wait for the sync that applies the new setting.
+test('QA-B10, B-25: a late report of an older rule sync does not release the page', async ({
+  page,
+  serviceWorker,
+  listedHosts,
+}) => {
+  const siteUrl = `http://${listedHosts.malware}/`;
+  await expect(async () => {
+    await page.goto(siteUrl).catch(() => {}); // an earlier test's rules may still be in place
+    await expect(page).toHaveURL(BLOCK_PAGE, { timeout: 500 });
+  }).toPass();
+
+  let blockPageLoads = 0;
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame() && BLOCK_PAGE.test(frame.url())) blockPageLoads += 1;
+  });
+  await serviceWorker.evaluate(
+    async ({ key, defaults, action, scope }) => {
+      await chrome.storage.sync.set({ [key]: { ...defaults[key], malware: false } });
+      await chrome.runtime.sendMessage({ action, scope, settings: defaults }).catch(() => {});
+    },
+    {
+      key: STORAGE_KEYS.CATEGORIES,
+      defaults: DEFAULTS,
+      action: MSG.RULES_APPLIED,
+      scope: RULE_SCOPE.CATEGORY,
+    }
+  );
+  await expect(page).toHaveURL(siteUrl);
+  await page.waitForTimeout(1500); // a late redirect would show up here
+  await expect(page).toHaveURL(siteUrl);
+  expect(blockPageLoads).toBe(0);
+});

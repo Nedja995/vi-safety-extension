@@ -160,3 +160,4 @@ Format: `- P-xx: <imperative rule> — <root cause> (date)`. Add one whenever a 
 - P-07: No speculative helpers — write a helper together with the feature and test that use it; the scaffold's `dom-utils.js` held 4 unused functions and alone failed the coverage gate (2026-12-04).
 - P-08: Run every DNR call (`updateDynamicRules`, `updateEnabledRulesets`) through the one rule-sync queue — Safari executes overlapping calls out of order or fails them (B-19 2026-12-07, B-23 2026-12-08).
 - P-09: Give the user's DNR rules a priority above every list rule — EasyList uses priorities 1000–2010, so an allowlist at priority 2 would lose to list rules (2026-12-05).
+- P-10: Decide from the settings a finished rule sync applied, not from storage — a newer change can be stored while an older sync is still reporting; the first B-25 fix failed this way, and a green test run twice did not show it: repeat timing tests (`--repeat-each`) (2026-12-31).

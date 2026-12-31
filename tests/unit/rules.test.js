@@ -18,7 +18,9 @@ import {
   listedCategory,
   blockReason,
   blockPageCategory,
+  rulesReleaseSite,
 } from '../../src/shared/rules.js';
+import { DEFAULTS, RULE_SCOPE, STORAGE_KEYS } from '../../src/shared/constants.js';
 
 describe('normaliseHost', () => {
   test('strips www prefix', () => {
@@ -356,5 +358,62 @@ describe('v0.5.3: blockPageCategory', () => {
 
   test('null for any other page', () => {
     expect(blockPageCategory('https://site.example/?category=malware', PAGE, ON)).toBeNull();
+  });
+});
+
+describe('B-25: rulesReleaseSite', () => {
+  const settings = (changes = {}) => ({ ...DEFAULTS, ...changes });
+  const release = (page, scope, changes) =>
+    rulesReleaseSite(
+      { host: 'site.example', category: null, plain: false, ...page },
+      {
+        scope,
+        settings: settings(changes),
+      }
+    );
+  const malwareOff = { [STORAGE_KEYS.CATEGORIES]: { malware: false, phishing: true } };
+  const listed = { [STORAGE_KEYS.BLOCKLIST]: ['site.example'] };
+  const allowed = { [STORAGE_KEYS.ALLOWLIST]: ['site.example'] };
+  const off = { [STORAGE_KEYS.ENABLED]: false };
+  const noWarnings = { [STORAGE_KEYS.SHOW_WARNINGS]: false };
+  const MALWARE = { category: 'malware' };
+
+  describe('category page', () => {
+    test('stays after a category sync that still had the category ON', () => {
+      expect(release(MALWARE, RULE_SCOPE.CATEGORY)).toBe(false);
+    });
+    test('leaves after the category sync without the category', () => {
+      expect(release(MALWARE, RULE_SCOPE.CATEGORY, malwareOff)).toBe(true);
+    });
+    test('protection OFF: waits for the category sync', () => {
+      expect(release(MALWARE, RULE_SCOPE.USER, off)).toBe(false);
+      expect(release(MALWARE, RULE_SCOPE.CATEGORY, off)).toBe(true);
+    });
+    test('category OFF: a user sync removes no category rule', () => {
+      expect(release(MALWARE, RULE_SCOPE.USER, malwareOff)).toBe(false);
+    });
+    test('allowlisted: leaves after the user sync, not the category sync', () => {
+      expect(release(MALWARE, RULE_SCOPE.USER, allowed)).toBe(true);
+      expect(release(MALWARE, RULE_SCOPE.CATEGORY, allowed)).toBe(false);
+    });
+    test('warnings switched: leaves for the other page mode after the category sync', () => {
+      expect(release(MALWARE, RULE_SCOPE.CATEGORY, noWarnings)).toBe(true);
+      expect(release({ ...MALWARE, plain: true }, RULE_SCOPE.CATEGORY, noWarnings)).toBe(false);
+    });
+  });
+
+  describe('user-blocklist page', () => {
+    test('stays while the user sync still had the site on the blocklist', () => {
+      expect(release({}, RULE_SCOPE.USER, listed)).toBe(false);
+    });
+    test('leaves after a user sync without the site, with it allowed, or with protection OFF', () => {
+      expect(release({}, RULE_SCOPE.USER)).toBe(true);
+      expect(release({}, RULE_SCOPE.USER, { ...listed, ...allowed })).toBe(true);
+      expect(release({}, RULE_SCOPE.USER, { ...listed, ...off })).toBe(true);
+    });
+    test('a category sync removes no user rule', () => {
+      expect(release({}, RULE_SCOPE.CATEGORY)).toBe(false);
+      expect(release({}, RULE_SCOPE.CATEGORY, off)).toBe(false);
+    });
   });
 });

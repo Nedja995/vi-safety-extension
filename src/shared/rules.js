@@ -3,7 +3,12 @@
  * Pure functions — no storage side-effects. Call from any context.
  */
 
-import { BLOCK_PAGE_CATEGORY_PARAM, REMOTE_LIST_CATEGORIES } from './constants.js';
+import {
+  BLOCK_PAGE_CATEGORY_PARAM,
+  REMOTE_LIST_CATEGORIES,
+  RULE_SCOPE,
+  STORAGE_KEYS,
+} from './constants.js';
 
 /** Dot-separated labels (letters, digits, `-`, `_`; IDN already punycode) or a bracketed IPv6 literal. */
 const VALID_HOST_PATTERN = /^(?:[a-z0-9_-]+(?:\.[a-z0-9_-]+)*|\[[0-9a-f:.]+\])$/;
@@ -217,4 +222,27 @@ export function shouldShowOverlay(state) {
 export function shouldStayOnBlockPage(state, plain) {
   if (!plain) return shouldShowOverlay(state);
   return Boolean(state?.enabled && state.isBlocked && !state.isAllowed && !state.showWarnings);
+}
+
+/**
+ * Whether a finished rule sync lets the block page return to its site (B-25). User rules and
+ * category rules are synced one after the other, so only the sync that owns the redirect
+ * counts: the user sync for a user-blocklist page, the category sync for a category page —
+ * or the user sync once the site is allowlisted, because that rule overrides the category.
+ * @param {{ host: string, category: string | null, plain: boolean }} page - the open block page
+ * @param {{ scope: 'user' | 'category', settings: object }} applied - `RULES_APPLIED` message
+ * @returns {boolean}
+ */
+export function rulesReleaseSite({ host, category, plain }, { scope, settings }) {
+  const enabled = settings[STORAGE_KEYS.ENABLED];
+  const showWarnings = settings[STORAGE_KEYS.SHOW_WARNINGS];
+  if (scope === RULE_SCOPE.CATEGORY) {
+    if (!category) return false;
+    const isBlocked = Boolean(settings[STORAGE_KEYS.CATEGORIES]?.[category]);
+    return !shouldStayOnBlockPage({ enabled, isBlocked, isAllowed: false, showWarnings }, plain);
+  }
+  const isAllowed = isInList(host, settings[STORAGE_KEYS.ALLOWLIST]);
+  if (category) return enabled && isAllowed;
+  const isBlocked = isInList(host, settings[STORAGE_KEYS.BLOCKLIST]);
+  return !shouldStayOnBlockPage({ enabled, isBlocked, isAllowed, showWarnings }, plain);
 }

@@ -8,6 +8,7 @@ import {
   MSG,
   STORAGE_KEYS,
   LOCAL_KEYS,
+  RULE_SCOPE,
   STATIC_RULESET_IDS,
   STORAGE_READ_ERROR,
   REMOTE_LISTS_URL,
@@ -691,7 +692,7 @@ describe('B-27 / B-28: stored settings are never replaced by defaults', () => {
 
 // B-25: the block page left on storage.onChanged while the rules were still being removed,
 // so the browser redirected it back several times. It now waits for RULES_APPLIED.
-describe('B-25: RULES_APPLIED once the rule queue is idle', () => {
+describe('B-25: RULES_APPLIED after each rule sync', () => {
   const LISTS = { malware: ['mal.example'], phishing: ['phish.example'] };
   const applied = () =>
     chrome.runtime.sendMessage.mock.calls.filter(([msg]) => msg?.action === MSG.RULES_APPLIED);
@@ -699,7 +700,7 @@ describe('B-25: RULES_APPLIED once the rule queue is idle', () => {
 
   afterEach(() => chrome.runtime.sendMessage.mockImplementation(async () => {}));
 
-  test('B-25: protection OFF → one message, after the user and the category rules are gone', async () => {
+  test('B-25: protection OFF → each sync reports once, after its own rules are gone', async () => {
     mockLocal[LOCAL_KEYS.REMOTE_LISTS] = { version: 5, etag: '"e1"', categories: LISTS };
     await chrome.storage.sync.set({
       [STORAGE_KEYS.CATEGORIES]: { malware: true, phishing: true },
@@ -708,15 +709,43 @@ describe('B-25: RULES_APPLIED once the rule queue is idle', () => {
     await settle();
     expect(dynamicRules.length).toBeGreaterThan(4);
 
-    let rulesAtMessage;
+    const rulesAtMessage = {};
     chrome.runtime.sendMessage.mockClear();
-    chrome.runtime.sendMessage.mockImplementation(async () => {
-      rulesAtMessage = dynamicRules.map((rule) => rule.id);
+    chrome.runtime.sendMessage.mockImplementation(async ({ scope }) => {
+      rulesAtMessage[scope] = dynamicRules.map((rule) => rule.id);
     });
     await chrome.storage.sync.set({ [STORAGE_KEYS.ENABLED]: false });
     await settle();
+    expect(applied().map(([msg]) => msg.scope)).toEqual([RULE_SCOPE.USER, RULE_SCOPE.CATEGORY]);
+    expect(applied().every(([msg]) => msg.settings[STORAGE_KEYS.ENABLED] === false)).toBe(true);
+    expect(rulesAtMessage[RULE_SCOPE.USER]).not.toContain(USER_RULE_IDS.BLOCKLIST_MAIN_FRAME);
+    expect(rulesAtMessage[RULE_SCOPE.CATEGORY]).toEqual([]);
+  });
+
+  test('B-25: a sync reports the settings it applied, not newer stored ones', async () => {
+    mockLocal[LOCAL_KEYS.REMOTE_LISTS] = { version: 5, etag: '"e1"', categories: LISTS };
+    mockStore[STORAGE_KEYS.ENABLED] = true;
+    await chrome.storage.sync.set({ [STORAGE_KEYS.CATEGORIES]: { malware: true, phishing: true } });
+    await settle();
+    chrome.runtime.sendMessage.mockClear();
+    chrome.declarativeNetRequest.updateDynamicRules.mockImplementationOnce(async () => {
+      // The user switches Malware OFF while this sync is still writing its rules.
+      mockStore[STORAGE_KEYS.CATEGORIES] = { malware: false, phishing: true };
+    });
+    await chrome.storage.sync.set({ [STORAGE_KEYS.CATEGORIES]: { malware: true, phishing: true } });
+    await settle();
     expect(applied()).toHaveLength(1);
-    expect(rulesAtMessage).toEqual([]);
+    expect(applied()[0][0].settings[STORAGE_KEYS.CATEGORIES].malware).toBe(true);
+  });
+
+  test('B-25: a failed sync reports nothing', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    chrome.runtime.sendMessage.mockClear();
+    chrome.declarativeNetRequest.updateEnabledRulesets.mockRejectedValueOnce(new Error('x'));
+    await chrome.storage.sync.set({ [STORAGE_KEYS.BLOCKLIST]: ['other.example'] });
+    await settle();
+    expect(applied()).toHaveLength(0);
+    error.mockRestore();
   });
 
   test('B-25: no block page open (sendMessage rejects) is ignored', async () => {
@@ -726,7 +755,7 @@ describe('B-25: RULES_APPLIED once the rule queue is idle', () => {
     );
     await chrome.storage.sync.set({ [STORAGE_KEYS.ENABLED]: false });
     await settle();
-    expect(applied()).toHaveLength(1);
+    expect(applied()).toHaveLength(2);
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
   });
