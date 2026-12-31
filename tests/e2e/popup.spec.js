@@ -1,5 +1,5 @@
 /**
- * @fileoverview Browser tests — popup (check ids: docs/qa.md §4)
+ * @fileoverview Browser tests — popup (check ids: docs/QA/TODO.md §4)
  * `action.openPopup()` does not grant `activeTab`: the blocked counter stays a manual check.
  * Run: npm run test:e2e
  */

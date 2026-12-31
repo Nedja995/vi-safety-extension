@@ -1,5 +1,5 @@
 /**
- * @fileoverview Browser tests — Options (check ids: docs/qa.md §4)
+ * @fileoverview Browser tests — Options (check ids: docs/QA/TODO.md §4)
  * Run: npm run test:e2e
  */
 

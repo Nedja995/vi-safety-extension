@@ -10,7 +10,7 @@
 
 > Cross-platform browser content safety extension — Chrome · Firefox · Edge · Safari (MV3/MV2).
 > Generate by Claude in project conversation: [(https://claude.ai/share/f74b0e64-45c6-499e-ba10-4a37ac747d89)](https://claude.ai/share/f74b0e64-45c6-499e-ba10-4a37ac747d89)
-> **Project Docs:** AI Rules (`AGENTS.md`) · Architecture Decisions (`.agents/architecture.md`) · Roadmap (`TODO.md`) · Version History (`CHANGELOG.md`) · AI Setup (`docs/dev/workflow.md`)
+> **Project Docs:** AI Rules (`AGENTS.md`) · Architecture Decisions (`.agents/architecture.md`) · Roadmap (`TODO.md`) · Version History (`CHANGELOG.md`)
 
 ---
 
@@ -181,7 +181,7 @@ npm run icons
 2. Edit `src/`, then `npm test` — logic, a few seconds.
 3. Changed the popup, block page, Options, content script, background or rules? Also `npm run test:e2e` — the real extension in a browser, about a minute, needs network for the remote lists.
 4. Before a commit: `npm run verify` — lint, format check, unit tests and all four builds. It does not include the browser tests.
-5. Before a release: *Actions → Browser Tests → Run workflow* on GitHub, then the checks by hand in [`docs/qa.md`](docs/qa.md) §7 (Firefox and Safari have no local browser tests).
+5. Before a release: *Actions → Browser Tests → Run workflow* on GitHub, then the checks by hand in [`docs/QA/TODO.md`](docs/QA/TODO.md) §7 (Firefox and Safari have no local browser tests).
 
 ### Build per target
 
@@ -273,7 +273,7 @@ npm run test:e2e:install   # once per Playwright version
 npm run test:e2e
 ```
 
-Browser tests live in `tests/e2e/` (Playwright, AD-16); screenshots go to `test-results/`. On GitHub: *Actions → Browser Tests → Run workflow*. What they cover: [`docs/qa.md`](docs/qa.md) §4.
+Browser tests live in `tests/e2e/` (Playwright, AD-16); screenshots go to `test-results/`. On GitHub: *Actions → Browser Tests → Run workflow*. What they cover: [`docs/QA/TODO.md`](docs/QA/TODO.md) §4.
 
 Unit tests live in `tests/unit/` and use Jest with native ESM (`--experimental-vm-modules`).
 
@@ -314,7 +314,7 @@ Optional, only when needed — then run the build line again:
 - [ ] ViGuard *Settings*: no leftover test sites in the allowlist / blocklist (an allowlisted site blocks nothing, not even ads)
 - [ ] Baseline: open `https://adblock.turtlecute.org/` and compare *Blocked on this page* with the previous run — a large drop means a problem in the environment or the build
 
-**3. Feature checks** — which checks a change needs, and their expected results: [`docs/qa.md`](docs/qa.md).
+**3. Feature checks** — which checks a change needs, and their expected results: [`docs/QA/TODO.md`](docs/QA/TODO.md).
 
 ---
 
