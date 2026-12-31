@@ -4,7 +4,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 
 - **Status legend:** `Implemented` | `Partial (<what is missing>)` | `Not implemented`. Status lines are the single record of known gaps (documented or intended, not implemented — never "verify" these).
 - **Change format:** `*(Changed YYYY-MM-DD: old → new. Reason: …)*` — never silently overwrite a past decision.
-- Keep each ADR short: invariants, not tutorials. Measured numbers (tests, coverage) live only in `docs/session_handoff.md` §2. Add new ADRs at the end and to the index in `AGENTS.md` §2.
+- Keep each ADR short: invariants, not tutorials. Measured numbers (tests, coverage) live only in `.agents/session_handoff.md` §2. Add new ADRs at the end and to the index in `AGENTS.md` §2.
 
 ---
 

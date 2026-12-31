@@ -1,1 +1,1 @@
-@./aiagent/HANDOFF.com
+@.agents/HANDOFF.com
