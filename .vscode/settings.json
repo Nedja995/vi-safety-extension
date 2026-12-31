@@ -41,6 +41,11 @@
     "*.js": "${capture}.test.js"
   },
   // ── Extension-specific ───────────────────────────────────────────────────────
+  "[csv]": {
+    "editor.formatOnSave": false,
+    "editor.defaultFormatter": null,
+    "files.trimTrailingWhitespace": false
+  },
   "[json]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
@@ -49,7 +54,7 @@
   },
   "[markdown]": {
     "files.trimTrailingWhitespace": false,
-    "editor.defaultFormatter": "yzhang.markdown-all-in-one",
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.codeActionsOnSave": {
       "source.fixAll.markdownlint": "explicit"
     }

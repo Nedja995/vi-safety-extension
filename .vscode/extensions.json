@@ -13,6 +13,7 @@
     "mariomatheu.syntax-project-pbxproj",
     "editorconfig.editorconfig",
     "dbaeumer.vscode-eslint",
-    "esbenp.prettier-vscode"
+    "esbenp.prettier-vscode",
+    "mechatroner.rainbow-csv"
   ]
 }
