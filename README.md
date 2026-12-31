@@ -1,4 +1,4 @@
-<div align="center"> MD041
+<div align="center">
 
 # ViGuard — Ad, Tracker & Malware Blocker
 
@@ -10,7 +10,7 @@
 
 > Cross-platform browser content safety extension — Chrome · Firefox · Edge · Safari (MV3/MV2).
 > Generate by Claude in project conversation: [(https://claude.ai/share/f74b0e64-45c6-499e-ba10-4a37ac747d89)](https://claude.ai/share/f74b0e64-45c6-499e-ba10-4a37ac747d89)
-> **Project Docs:** AI Rules (`AGENTS.md`) · Architecture Decisions (`architecture.md`) · Roadmap (`TODO.md`) · Version History (`CHANGELOG.md`) · AI Setup (`.agents/workflow.md`)
+> **Project Docs:** AI Rules (`AGENTS.md`) · Architecture Decisions (`.agents/architecture.md`) · Roadmap (`TODO.md`) · Version History (`CHANGELOG.md`) · AI Setup (`docs/dev/workflow.md`)
 
 ---
 

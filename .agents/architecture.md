@@ -4,7 +4,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 
 - **Status legend:** `Implemented` | `Partial (<what is missing>)` | `Not implemented`. Status lines are the single record of known gaps (documented or intended, not implemented — never "verify" these).
 - **Change format:** `*(Changed YYYY-MM-DD: old → new. Reason: …)*` — never silently overwrite a past decision.
-- Keep each ADR short: invariants, not tutorials. Measured numbers (tests, coverage) live only in `.agents/session_handoff.md` §2. Add new ADRs at the end and to the index in `AGENTS.md` §2.
+- Keep each ADR short: invariants, not tutorials. Measured numbers (tests, coverage) live only in `.agents/HANDOFF.md` §2. Add new ADRs at the end and to the index in `AGENTS.md` §2.
 
 ---
 
@@ -106,7 +106,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   - Browser APIs must be mocked in tests—no live network requests.
   - Logic that decides something (list updates, overlay yes/no) lives in `src/shared/` as pure functions so it can be tested; content/background scripts only call it. Code that needs a real DOM or a real browser is verified by a check in `docs/qa.md` — Jest runs in Node without a DOM. *(Changed 2026-12-31: check listed in `TODO.md` → `docs/qa.md`. Reason: one owner for all browser checks, user.)*
   - A module that reads a global at load time (`storage.js` → `chrome.storage`) is loaded with `await import(...)` after the mock is set up — static ESM imports are hoisted above the test body.
-- **Status:** Implemented for `src/shared/`: `rules.js` and `storage.js` tested, no `test.failing` left. The background message routers (`service-worker.js`, `background.firefox.js`) are tested with mocked browser APIs (2026-12-05); they are not in `collectCoverageFrom`; coverage threshold met (measured numbers: `docs/session_handoff.md` §2). `jest.config.js` still lists `src/utils/` for coverage — new `dom-utils.js` code must arrive with tests.
+- **Status:** Implemented for `src/shared/`: `rules.js` and `storage.js` tested, no `test.failing` left. The background message routers (`service-worker.js`, `background.firefox.js`) are tested with mocked browser APIs (2026-12-05); they are not in `collectCoverageFrom`; coverage threshold met (measured numbers: `.agents/HANDOFF.md` §2). `jest.config.js` still lists `src/utils/` for coverage — new `dom-utils.js` code must arrive with tests.
 - *(Changed 2026-12-04: "a failing Jest test before the fix" → `test.failing()` with a bug ID and register entry. Reason: a plain failing test turns the suite red until the fix; `test.failing` keeps it green and still forces marker removal.)*
 
 ---
@@ -167,7 +167,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   - **Licensing:** own code MIT (`LICENSE`, © 2026 ViTec); the list files are adaptations of EasyList / EasyPrivacy under CC BY-SA 3.0 with attribution (`THIRD_PARTY_NOTICES.md`, `README.md` → License). Not legal advice — confirm before a commercial release.
 - **Packaged redirect targets (2026-12-05, user — B-17 option A):** list `$redirect` filters convert to `data:` URL redirects, which Firefox refuses; `build-rules.js` (`packageDataRedirects`) writes each target to `src/rules/redirect/<sha256-12>.<ext>` (`video/mp4`, `application/javascript`; another type fails the update) and the rule uses `redirect.extensionPath`. `rules/redirect/*` is in `web_accessible_resources` of all four manifests; webpack copies it with `src/rules`. Old files are not deleted by the script.
 - **Chrome-only resource types (2026-12-05, B-15):** `build-rules.js` removes `webbundle` and `webtransport` from `resourceTypes` / `excludedResourceTypes` (`removeChromeOnlyResourceTypes`) — Firefox rejects a whole rule naming them; a rule left with no types is dropped. The same files ship to every target.
-- **Status:** Implemented (2026-12-05); lists updated 2026-12-06 (`aabc96c`): 3,775 + 9,354 rules, 13,131 static rules in total (the lists version is only printed by `npm run rules:update`, not stored); used by Firefox MV2 too (AD-05); verified in headless Chrome. The devDependency must be installed before `npm run rules:update` (`docs/session_handoff.md` §4).
+- **Status:** Implemented (2026-12-05); lists updated 2026-12-06 (`aabc96c`): 3,775 + 9,354 rules, 13,131 static rules in total (the lists version is only printed by `npm run rules:update`, not stored); used by Firefox MV2 too (AD-05); verified in headless Chrome. The devDependency must be installed before `npm run rules:update` (`.agents/HANDOFF.md` §4).
   - Known false positive (2026-12-05, user — option A: keep): `web-ext lint` / AMO validation warn `COINMINER_USAGE_DETECTED` on `rules/easyprivacy.json`. addons-linter matches `/coinhive(\.min)?\.js/` in any file's text; the only match is an EasyPrivacy rule whose `urlFilter` `/coinhive.min.js` **blocks** that miner. A warning, not an error — the upload is not blocked; the rule text is not altered (no obfuscation, AGENTS.md §5).
 
 ---
