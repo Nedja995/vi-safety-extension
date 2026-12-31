@@ -1,12 +1,13 @@
 /**
- * @fileoverview Block page (AD-10) — redirect target for a blocklisted page:
- * MV3 `declarativeNetRequest`, Firefox MV2 `webRequest` (B-12). The original URL
- * arrives in the fragment (`#<url>`); `?plain` (Firefox, warnings OFF) hides the actions;
- * `?category=<id>` marks a page blocked by a remote-list category (AD-14).
+ * @fileoverview Block page (AD-10) — redirect target for a blocked page:
+ * DNR rule 3 (user blocklist), the category rules (AD-14) and the Safari fallback (B-22).
+ * The original URL arrives in the fragment (`#<url>`); `?plain` (Firefox, warnings OFF) hides
+ * the actions and the hint; `?category=<id>` marks a page blocked by a remote-list category.
+ * No way to continue from here (v0.5.3): the popup's site toggle OFF allows the site, and
+ * this page then leaves on its own (`storage.onChanged`).
  */
 
 import {
-  MSG,
   STORAGE_KEYS,
   BLOCK_PAGE_PLAIN_PARAM,
   BLOCK_PAGE_CATEGORY_PARAM,
@@ -16,21 +17,44 @@ import {
   isInList,
   isSiteBlocked,
   shouldStayOnBlockPage,
+  blockReason,
 } from '../shared/rules.js';
 import { storageGet } from '../shared/storage.js';
 
 const api = typeof browser !== 'undefined' ? browser : chrome;
 
+const $title = document.getElementById('title');
 const $host = document.getElementById('blocked-host');
+const $desc = document.getElementById('desc');
+const $hint = document.getElementById('hint');
 const $btnBack = /** @type {HTMLButtonElement} */ (document.getElementById('btn-back'));
-const $btnAllow = /** @type {HTMLButtonElement} */ (document.getElementById('btn-allow'));
-const $error = document.getElementById('error');
 const $actions = document.getElementById('actions');
 
 const query = new URLSearchParams(location.search);
 const isPlain = query.has(BLOCK_PAGE_PLAIN_PARAM);
 const category = query.get(BLOCK_PAGE_CATEGORY_PARAM);
+const reason = blockReason(category);
+
+/**
+ * Localised text (`_locales/en/messages.json`); keeps the HTML text when the key is missing.
+ * @param {string} key
+ * @param {string} fallback
+ * @returns {string}
+ */
+const t = (key, fallback) => api.i18n?.getMessage(key) || fallback;
+
+$title.textContent = t(`blockTitle_${reason}`, $title.textContent);
+document.title = `${$title.textContent} — ViGuard`;
+$desc.textContent = t(`blockDesc_${reason}`, $desc.textContent);
+$hint.textContent = t('blockHint', '');
 $actions.hidden = isPlain;
+$hint.hidden = isPlain;
+
+// No previous page (link opened in a new tab): Back would do nothing — close the tab instead.
+const canGoBack = history.length > 1;
+$btnBack.textContent = canGoBack
+  ? t('blockBtnBack', $btnBack.textContent)
+  : t('blockBtnClose', 'Close Tab');
 
 /** @type {{ url: string, host: string } | null} */
 let blocked = null;
@@ -39,16 +63,14 @@ let blocked = null;
 function render() {
   blocked = parseBlockedUrl(location.hash);
   $host.textContent = blocked?.host ?? 'Unknown site';
-  $btnAllow.disabled = !blocked;
-  $error.textContent = '';
   if (blocked) leaveIfNoLongerBlocked(blocked);
 }
 
 /**
- * F5 on this page reloads the page itself, not the site. Go back to the site
- * when it would no longer be redirected to this page mode (allowed, unblocked,
- * category OFF, protection OFF, or the warning setting switched). Stay when the settings cannot be read — the redirect rule
- * may still exist, and leaving would loop.
+ * Go back to the site when it would no longer be redirected to this page mode (allowed,
+ * unblocked, category OFF, protection OFF, or the warning setting switched) — on load,
+ * F5 (which reloads this page, not the site) and every settings change. Stay when the
+ * settings cannot be read — the redirect rule may still exist, and leaving would loop.
  * @param {{ url: string, host: string }} target
  */
 async function leaveIfNoLongerBlocked(target) {
@@ -68,24 +90,24 @@ async function leaveIfNoLongerBlocked(target) {
   if (!shouldStayOnBlockPage(state, isPlain)) location.replace(target.url);
 }
 
+/** Close this tab; `window.close()` when the tabs API cannot (AD-06: never throw). */
+async function closeTab() {
+  try {
+    const tab = await api.tabs.getCurrent();
+    await api.tabs.remove(tab.id);
+  } catch {
+    window.close();
+  }
+}
+
 render();
 window.addEventListener('hashchange', render);
 
-$btnBack.addEventListener('click', () => history.back());
-
-$btnAllow.addEventListener('click', async () => {
-  $btnAllow.disabled = true;
-  $error.textContent = '';
-  let response;
-  try {
-    response = await api.runtime.sendMessage({ action: MSG.ALLOW_SITE, host: blocked.host });
-  } catch (err) {
-    response = { ok: false, error: err.message };
+// Popup site toggle OFF, master toggle OFF, Options list / category changes → leave live.
+api.storage.onChanged.addListener((changes) => {
+  if (blocked && Object.values(STORAGE_KEYS).some((key) => key in changes)) {
+    leaveIfNoLongerBlocked(blocked);
   }
-  if (!response?.ok) {
-    $error.textContent = response?.error ?? 'Not saved';
-    $btnAllow.disabled = false;
-    return;
-  }
-  location.replace(blocked.url);
 });
+
+$btnBack.addEventListener('click', () => (canGoBack ? history.back() : closeTab()));

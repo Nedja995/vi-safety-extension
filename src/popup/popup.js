@@ -97,7 +97,7 @@ function setTone(input, tone) {
 let currentHost = '';
 
 function renderState(state, stats) {
-  const { enabled, host, isBlocked, isAllowed } = state;
+  const { enabled, host, isBlocked, isAllowed, blockedCategory } = state;
   currentHost = host || '';
 
   $toggleEnabled.checked = enabled;
@@ -121,9 +121,24 @@ function renderState(state, stats) {
     setTone($toggleSite, 'off');
   } else {
     $toggleSite.checked = true;
-    $siteLabel.textContent = isBlocked ? 'Blocked' : 'Protected';
-    setTone($toggleSite, isBlocked ? 'blocked' : 'on');
+    $siteLabel.textContent = blockedLabel(isBlocked, blockedCategory) ?? 'Protected';
+    setTone($toggleSite, isBlocked || blockedCategory ? 'blocked' : 'on');
   }
+}
+
+/**
+ * Site label while the tab shows the block page: the user blocklist → `Blocked`;
+ * a remote-list category (v0.5.3, `GET_STATE` → `blockedCategory`) → `Blocked · Malware`.
+ * @param {boolean} isBlocked
+ * @param {string | null | undefined} blockedCategory
+ * @returns {string | null} `null` when the site is not blocked
+ */
+function blockedLabel(isBlocked, blockedCategory) {
+  if (blockedCategory) {
+    const name = api.i18n?.getMessage(`categoryName_${blockedCategory}`) || blockedCategory;
+    return `Blocked · ${name}`;
+  }
+  return isBlocked ? 'Blocked' : null;
 }
 
 /** Fail-open view when the background cannot answer (AD-06). */

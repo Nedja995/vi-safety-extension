@@ -58,5 +58,57 @@
   "overlayBtnAllow": {
     "message": "Allow This Site",
     "description": "Overlay button to add site to allowlist."
+  },
+  "blockTitle_malware": {
+    "message": "Malware Site Blocked",
+    "description": "Block page heading: the site is on the malware list."
+  },
+  "blockDesc_malware": {
+    "message": "This site is on a malware list. It may try to install harmful software on your device.",
+    "description": "Block page text: the site is on the malware list."
+  },
+  "blockTitle_phishing": {
+    "message": "Phishing Site Blocked",
+    "description": "Block page heading: the site is on the phishing list."
+  },
+  "blockDesc_phishing": {
+    "message": "This site is on a phishing list. It may try to steal your passwords or payment details.",
+    "description": "Block page text: the site is on the phishing list."
+  },
+  "blockTitle_blocklist": {
+    "message": "Site Blocked",
+    "description": "Block page heading: the site is on the user's blocklist."
+  },
+  "blockDesc_blocklist": {
+    "message": "You blocked this site in ViGuard settings.",
+    "description": "Block page text: the site is on the user's blocklist."
+  },
+  "blockTitle_site": {
+    "message": "Site Blocked",
+    "description": "Block page heading when the reason is unknown."
+  },
+  "blockDesc_site": {
+    "message": "This site has been blocked by ViGuard.",
+    "description": "Block page text when the reason is unknown."
+  },
+  "blockHint": {
+    "message": "To open it anyway, turn off protection for this site in the ViGuard toolbar menu.",
+    "description": "Block page hint: how to continue to the site (popup site toggle)."
+  },
+  "blockBtnBack": {
+    "message": "Go Back",
+    "description": "Block page button: back to the previous page."
+  },
+  "blockBtnClose": {
+    "message": "Close Tab",
+    "description": "Block page button when the tab has no previous page."
+  },
+  "categoryName_malware": {
+    "message": "Malware",
+    "description": "Category name in the popup (BLOCKED · Malware)."
+  },
+  "categoryName_phishing": {
+    "message": "Phishing",
+    "description": "Category name in the popup (BLOCKED · Phishing)."
   }
 }

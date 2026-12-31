@@ -121,15 +121,13 @@ body {
   color: #fff;
 }
 
-.btn-secondary {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-primary);
+.hint {
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
-.error {
-  margin-top: 16px;
-  min-height: 1em;
-  font-size: 13px;
-  color: var(--danger);
+.hint[hidden] {
+  display: none;
 }

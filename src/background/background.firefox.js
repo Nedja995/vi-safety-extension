@@ -27,6 +27,7 @@ import {
   allowHost,
   removeFromList,
   tabHost,
+  blockPageCategory,
 } from '../shared/rules.js';
 import {
   buildUserRules,
@@ -300,6 +301,10 @@ async function handleMessage(msg, sender) {
         isAllowed: isInList(host, settings[STORAGE_KEYS.ALLOWLIST]),
         isBlocked: isInList(host, settings[STORAGE_KEYS.BLOCKLIST]),
         showWarnings: settings[STORAGE_KEYS.SHOW_WARNINGS],
+        // v0.5.3: the popup on a category block page shows BLOCKED · <category>.
+        blockedCategory: tab?.url
+          ? blockPageCategory(tab.url, BLOCK_PAGE_URL, settings[STORAGE_KEYS.CATEGORIES])
+          : null,
         pageBlockCount: tab?.id === undefined ? 0 : blockCounter.count(tab.id),
       };
     }

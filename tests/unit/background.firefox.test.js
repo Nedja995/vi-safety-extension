@@ -133,6 +133,22 @@ beforeEach(() => {
 });
 
 describe('GET_STATE', () => {
+  test('v0.5.3: blockedCategory on a category block page while the category is ON', async () => {
+    mockStore[STORAGE_KEYS.CATEGORIES] = { malware: true, phishing: false };
+    browser.tabs.query.mockResolvedValueOnce([
+      { id: 7, url: `${BLOCK_PAGE_URL}?category=malware#https://mal.example/` },
+    ]);
+    expect((await onMessage({ action: MSG.GET_STATE }, {})).blockedCategory).toBe('malware');
+    browser.tabs.query.mockResolvedValueOnce([
+      { id: 7, url: `${BLOCK_PAGE_URL}?category=phishing#https://mal.example/` },
+    ]);
+    expect((await onMessage({ action: MSG.GET_STATE }, {})).blockedCategory).toBeNull();
+  });
+
+  test('v0.5.3: no blockedCategory on a normal page', async () => {
+    expect((await onMessage({ action: MSG.GET_STATE }, {})).blockedCategory).toBeNull();
+  });
+
   test('answers for the active tab when the sender has no tab (popup)', async () => {
     expect((await onMessage({ action: MSG.GET_STATE }, {})).host).toBe('active.example');
   });

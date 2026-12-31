@@ -16,6 +16,8 @@ import {
   tabHost,
   parseBlockedUrl,
   listedCategory,
+  blockReason,
+  blockPageCategory,
 } from '../../src/shared/rules.js';
 
 describe('normaliseHost', () => {
@@ -312,5 +314,47 @@ describe('B-22: listedCategory', () => {
   test('non-http(s) and invalid URLs never match', () => {
     expect(listedCategory('ftp://mal.example/', lists, ON)).toBeNull();
     expect(listedCategory('not a url', lists, ON)).toBeNull();
+  });
+});
+
+describe('v0.5.3: blockReason', () => {
+  test('remote-list categories name the threat', () => {
+    expect(blockReason('malware')).toBe('malware');
+    expect(blockReason('phishing')).toBe('phishing');
+  });
+
+  test('no category is the user blocklist', () => {
+    expect(blockReason(null)).toBe('blocklist');
+    expect(blockReason('')).toBe('blocklist');
+  });
+
+  test('an unknown category gets the generic text', () => {
+    expect(blockReason('adult')).toBe('site');
+    expect(blockReason('<script>')).toBe('site');
+  });
+});
+
+describe('v0.5.3: blockPageCategory', () => {
+  const PAGE = 'chrome-extension://abc/blockpage/blockpage.html';
+  const ON = { malware: true, phishing: true };
+
+  test('the category of a block-page tab while it is ON', () => {
+    expect(blockPageCategory(`${PAGE}?category=malware#https://mal.example/`, PAGE, ON)).toBe(
+      'malware'
+    );
+    expect(blockPageCategory(`${PAGE}?plain=&category=phishing#https://p.example/`, PAGE, ON)).toBe(
+      'phishing'
+    );
+  });
+
+  test('null when the category is OFF or missing', () => {
+    const url = `${PAGE}?category=malware#https://mal.example/`;
+    expect(blockPageCategory(url, PAGE, { ...ON, malware: false })).toBeNull();
+    expect(blockPageCategory(url, PAGE, undefined)).toBeNull();
+    expect(blockPageCategory(`${PAGE}#https://blocked.example/`, PAGE, ON)).toBeNull();
+  });
+
+  test('null for any other page', () => {
+    expect(blockPageCategory('https://site.example/?category=malware', PAGE, ON)).toBeNull();
   });
 });

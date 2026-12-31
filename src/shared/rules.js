@@ -3,6 +3,8 @@
  * Pure functions — no storage side-effects. Call from any context.
  */
 
+import { BLOCK_PAGE_CATEGORY_PARAM, REMOTE_LIST_CATEGORIES } from './constants.js';
+
 /** Dot-separated labels (letters, digits, `-`, `_`; IDN already punycode) or a bracketed IPv6 literal. */
 const VALID_HOST_PATTERN = /^(?:[a-z0-9_-]+(?:\.[a-z0-9_-]+)*|\[[0-9a-f:.]+\])$/;
 
@@ -136,6 +138,33 @@ export function tabHost(tabUrl, blockPageUrl) {
  */
 export function isSiteBlocked(host, category, blocklist, categories) {
   return isInList(host, blocklist) || Boolean(category && categories?.[category]);
+}
+
+/**
+ * Why the block page is shown (AD-10, v0.5.3) — selects its title and text.
+ * The page is web-accessible, so `category` can be anything: an unknown value gets
+ * the generic text, never the user-blocklist one.
+ * @param {string | null} category - `BLOCK_PAGE_CATEGORY_PARAM` of the block page
+ * @returns {'malware' | 'phishing' | 'blocklist' | 'site'}
+ */
+export function blockReason(category) {
+  if (!category) return 'blocklist';
+  return REMOTE_LIST_CATEGORIES.includes(category) ? category : 'site';
+}
+
+/**
+ * Category that blocks the page a tab shows (AD-10, v0.5.3): the block page's
+ * `?category=` while that category is ON — the same rule as `isSiteBlocked`.
+ * @param {string} tabUrl
+ * @param {string} blockPageUrl - `runtime.getURL('blockpage/blockpage.html')`
+ * @param {Record<string, boolean> | undefined} categories - the user's category toggles
+ * @returns {string | null} category id
+ */
+export function blockPageCategory(tabUrl, blockPageUrl, categories) {
+  if (!tabUrl.startsWith(blockPageUrl)) return null;
+  // Starts with the extension's own absolute URL, so it always parses.
+  const category = new URL(tabUrl).searchParams.get(BLOCK_PAGE_CATEGORY_PARAM);
+  return category && categories?.[category] ? category : null;
 }
 
 /**
