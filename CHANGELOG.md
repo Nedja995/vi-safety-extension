@@ -53,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Changed
 
-- `[DECISION]` rule-list protection closed (user, option A, 2026-12-05): new AD-14 in `docs/architecture.md` (Not implemented), AD-14 row in the `AGENTS.md` ADR index; `TODO.md` v0.5.1 gained the remote list delivery `[DECISION]`.
+- `[DECISION]` rule-list protection closed (user, option A, 2026-12-05): new AD-14 in `.aiagent/architecture.md` (Not implemented), AD-14 row in the `AGENTS.md` ADR index; `TODO.md` v0.5.1 gained the remote list delivery `[DECISION]`.
 - Release: `package.json` / `package-lock.json` `version` `0.4.3` → `0.5.1`; `TODO.md` v0.5.1 section removed, next sub-versions renumbered (v0.5.2 Popup Redesign, v0.5.3 Advanced Blocking, v0.5.4 Large Lists & Device Sync).
 - Remote lists implemented (AD-14, 2026-12-06): new `src/shared/remote-lists.js`; `src/shared/dynamic-rules.js` `buildCategoryRules` (rules 10–13, blocklist rule builder shared); `src/shared/storage.js` `localGet` / `localSet`; `src/shared/constants.js` list URL, public key, alarm, `LOCAL_KEYS`, `REMOTE_LIST_CATEGORIES`, `BLOCK_PAGE_CATEGORY_PARAM`; `service-worker.js` / `background.firefox.js` alarm + startup check + serialized category sync; `alarms` permission in all 4 manifests (AD-13). Malware and Phishing toggles now block.
 - Tooling (user, 2026-12-06, `6c4dd54`): CI step *Check formatting* (`npm run format:check`); `lint` / `format` / `format:check` also cover `tests/` (`format:check` also `scripts/`); VS Code recommended extensions, Firefox debug configuration, settings; POSIX-safe CR check in `.githooks/pre-commit`. Follow-up: `npm run format` on 17 files that failed the new check — formatting only; `AGENTS.md` lists the format command and adds it to the Definition of Done.
@@ -180,7 +180,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Docs
 
-- `docs/architecture.md`: AD-05 records the MV3 user-list rule set (option A) and the ads / trackers block counter; new AD-10 Extension Block Page (not implemented); categories moved to v0.5.0 (user decisions 2026-12-05). `AGENTS.md`: planned `src/blockpage/`, AD-10 in the ADR index. `TODO.md`: v0.3.1 items rewritten, B-09 reworded, findings registered (no real ad / tracker list → v0.3.2; Firefox applies no ad rules, Safari API checks → v0.4.1).
+- `.aiagent/architecture.md`: AD-05 records the MV3 user-list rule set (option A) and the ads / trackers block counter; new AD-10 Extension Block Page (not implemented); categories moved to v0.5.0 (user decisions 2026-12-05). `AGENTS.md`: planned `src/blockpage/`, AD-10 in the ADR index. `TODO.md`: v0.3.1 items rewritten, B-09 reworded, findings registered (no real ad / tracker list → v0.3.2; Firefox applies no ad rules, Safari API checks → v0.4.1).
 
 ## v0.2.0 — Core Storage, UI Controls & Host Blocking ✅ Completed
 
@@ -199,7 +199,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 #### Docs
 
 - AI docs restructured to the ai-project-blueprint layout (one fact = one owner): `AGENTS.md` (ADR index, platform constraints, doc ownership table), `docs/session_handoff.md` (pointer, ≤ 120 lines), `docs/dev_ai.md`; Known Gaps → ADR Status lines + `TODO.md`; settled decisions → ADR change notes / `AGENTS.md` / Do-Not-Raise; closed bugs B-01, B-03, B-04, B-06, B-07, B-10, B-11, B-13 → Closed Bugs Register below.
-- `docs/architecture.md`: AD-03 Status (wake-up verified in v0.2.3), AD-07 Status (numbers only in the handoff), AD-09 manual-results pointer, AD-01 note for removed root `icons/` / `assets/`.
+- `.aiagent/architecture.md`: AD-03 Status (wake-up verified in v0.2.3), AD-07 Status (numbers only in the handoff), AD-09 manual-results pointer, AD-01 note for removed root `icons/` / `assets/`.
 - New tool pointers and checks: `CLAUDE.md` / `GEMINI.md` `@` imports, `.cursor/rules/core.mdc`, `.github/copilot-instructions.md`, `.githooks/pre-commit` (CRLF guard), `.github/workflows/check-line-endings.yml`, `.github/dependabot.yml`.
 
 ### [0.2.3] - 2026-12-05 — MV3 Service Worker Wakeup, Storage & Fail-Open
@@ -219,7 +219,7 @@ Manual (user, 2026-12-05, Chrome/Edge): service worker stopped (`chrome://servic
 
 #### Changed
 
-- `docs/architecture.md` AD-04: `storage.sync` is the only store for settings and lists; silent `local` fallback removed.
+- `.aiagent/architecture.md` AD-04: `storage.sync` is the only store for settings and lists; silent `local` fallback removed.
 
 ### [0.2.2] - 2026-12-05 — Repo Hygiene & URL Normalization Audit
 
@@ -241,7 +241,7 @@ Pre-work and first hygiene task (2026-12-04). Manual (user, 3 rounds, Chrome + E
 
 #### Changed
 
-- `docs/architecture.md`: new AD-09 — host matching semantics for the allowlist/blocklist (normalisation, valid hosts incl. single-label, suffix match, precedence, exclusivity, legacy entries).
+- `.aiagent/architecture.md`: new AD-09 — host matching semantics for the allowlist/blocklist (normalisation, valid hosts incl. single-label, suffix match, precedence, exclusivity, legacy entries).
 - `src/shared/rules.js`: new `blockHost`, `allowHost`, `shouldShowOverlay`; both background scripts and `content.js` call them instead of inline list/overlay logic. No behaviour change — makes B-01 and B-07 unit-testable.
 - Build locale source: root `_locales/` → `src/_locales/` (`webpack.config.js`).
 - `webpack.config.js`: `_locales` and `src/rules` copied without `noErrorOnMissing` — a missing folder now fails the build instead of producing an extension that does not load.
@@ -258,7 +258,7 @@ Pre-work and first hygiene task (2026-12-04). Manual (user, 3 rounds, Chrome + E
 
 #### Docs
 
-- `docs/architecture.md`: Status line on every ADR; AD-01 corrected (webpack build per target — dual build never existed); AD-07 known-bug rule via `test.failing()`; new AD-08 Node toolchain baseline.
+- `.aiagent/architecture.md`: Status line on every ADR; AD-01 corrected (webpack build per target — dual build never existed); AD-07 known-bug rule via `test.failing()`; new AD-08 Node toolchain baseline.
 - `docs/session_handoff.md`: measured baseline, Known Gaps table, dated decision log, working method; size rule changed (see `AGENTS.md`); task list now points to `TODO.md`.
 - `TODO.md`: Verify vs. Implement wording; bug candidates B-01 … B-03 registered; gaps scheduled (v0.2.3, v0.2.4, v0.3.1, v0.4.3); new entries for a `public/` folder decision, rule-list protection and remote rule updates (v0.5.0).
 - `AGENTS.md`: every change updates the docs it affects; docs describe only implemented behaviour; scope rule; Definition of Done; ESM mocking rule; new **Pitfalls** section; handoff size rule `max 150 lines` → soft 300 lines + "every line true today".
@@ -274,7 +274,7 @@ Live MVP verification of host blocking, Popup UI, Options/Settings UI, and persi
 
 #### Added
 
-- Standardized project documentation suite (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/architecture.md`, `docs/session_handoff.md`, `docs/dev_ai.md`, `TODO.md`).
+- Standardized project documentation suite (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.aiagent/architecture.md`, `docs/session_handoff.md`, `docs/dev_ai.md`, `TODO.md`).
 
 #### Fixed
 

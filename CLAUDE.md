@@ -1,2 +1,2 @@
 @AGENTS.md
-@docs/session_handoff.md
+@.aiagents/HANDOFF.md

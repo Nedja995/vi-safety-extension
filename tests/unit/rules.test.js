@@ -140,7 +140,7 @@ describe('B-03: normaliseHost rejects invalid input', () => {
   });
 });
 
-// AD-09 gap coverage (v0.2.4): rules from docs/architecture.md AD-09 without a prior test.
+// AD-09 gap coverage (v0.2.4): rules from .aiagent/architecture.md AD-09 without a prior test.
 describe('AD-09: normaliseHost input and normalisation', () => {
   test('drops scheme, port, path, query and fragment', () => {
     expect(normaliseHost('https://www.Example.com:443/a?q=1#x')).toBe('example.com');

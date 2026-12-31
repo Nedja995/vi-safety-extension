@@ -25,7 +25,7 @@ description: Standardizes creating, auditing, and refactoring modular AI agent s
 
 1. **Frontmatter Triggers:** Write `description` as concrete trigger conditions (action verbs + file types or tools), not a generic summary.
 2. **Deterministic Execution:** Always specify exact single-line verification commands (`zsh` on macOS, `cmd.exe` on Windows) and expected exit criteria.
-3. **Zero Duplication:** Reference `AGENTS.md` or `docs/architecture.md` by path instead of copying architectural rules into the skill.
+3. **Zero Duplication:** Reference `AGENTS.md` or `.aiagent/architecture.md` by path instead of copying architectural rules into the skill.
 4. **Token Discipline:** Keep `SKILL.md` under 200 lines; move large schemas or boilerplate into `templates/`.
 
 ## Verification Checklist

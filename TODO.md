@@ -5,7 +5,7 @@
 > - Group work into parent milestones (`0.2.0`, `0.3.0`) and self-contained sub-versions (`0.2.2`, `0.2.3`).
 > - List versions **newest-first** (top to bottom).
 > - Once a sub-version is completed, move it to `CHANGELOG.md` and remove it from this file.
-> - A task that only checks behaviour says **Verify**; a task for behaviour that does not exist yet says **Implement** (see the ADR **Status** lines in `docs/architecture.md`).
+> - A task that only checks behaviour says **Verify**; a task for behaviour that does not exist yet says **Implement** (see the ADR **Status** lines in `architecture.md`).
 > - `[DECISION]` = the user decides before coding.
 > - Closed bugs (fixed, won't-fix, not reproducible) move to `CHANGELOG.md` → Closed Bugs Register when their sub-version is committed — only open bugs stay here.
 

@@ -1,7 +1,7 @@
 # Session Handoff — Vi-Safety Extension
 
 > **Rule:** every line must be true right now. **Overwrite, never append.** Soft cap **120 lines**.
-> Reference decisions and bugs by ID (`AD-xx`, `B-xx`) — never copy their descriptions here. History → `CHANGELOG.md`, decisions → `docs/architecture.md`, open bugs → `TODO.md`.
+> Reference decisions and bugs by ID (`AD-xx`, `B-xx`) — never copy their descriptions here. History → `CHANGELOG.md`, decisions → `.aiagent/architecture.md`, open bugs → `TODO.md`.
 > **Source of truth:** the repository on disk; copies of this file elsewhere (Claude Project knowledge, Gemini Gems) may be stale.
 
 ---

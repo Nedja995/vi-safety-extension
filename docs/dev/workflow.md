@@ -9,7 +9,7 @@ How to work across **Claude**, **Google AI / Gems**, **Google AI Studio**, **Gem
 | Work type | Load | Skip |
 | :--- | :--- | :--- |
 | Routine bugfix / feature | `AGENTS.md` + `docs/session_handoff.md` + ADRs covering the touched files + target source files | `README.md`, `CHANGELOG.md` |
-| Architecture / schema / storage / permission change | `AGENTS.md` + `docs/session_handoff.md` + all of `docs/architecture.md` | `README.md`, `CHANGELOG.md` |
+| Architecture / schema / storage / permission change | `AGENTS.md` + `docs/session_handoff.md` + all of `.aiagent/architecture.md` | `README.md`, `CHANGELOG.md` |
 | Planning / picking the next task | `AGENTS.md` + `docs/session_handoff.md` + `TODO.md` | `README.md`, `CHANGELOG.md` |
 | Investigating a regression | the above + search `CHANGELOG.md` for the bug ID (Closed Bugs Register) | — |
 
@@ -21,8 +21,8 @@ How to work across **Claude**, **Google AI / Gems**, **Google AI Studio**, **Gem
 | **Sixth** | **Automatic** — reads `AGENTS.md` from the root folder. |
 | **Cursor / Copilot** | **Automatic** — `.cursor/rules/core.mdc`, `.github/copilot-instructions.md`. |
 | **Claude Desktop / Claude Projects** | §2b. With folder access the assistant reads the docs from disk — no Project knowledge uploads. |
-| **Google AI Studio** | Paste §2 into **System Instructions**. Attach `AGENTS.md`, `docs/architecture.md` and `docs/session_handoff.md` (plus the specific `src/` file you are editing) in the first turn. |
-| **Google AI / Gemini Gems** | Paste §2 + `AGENTS.md` into **Gem Instructions**. Upload `docs/architecture.md` and `docs/session_handoff.md` into **Knowledge**; replace them after each sub-version (§3 Case 1, step 4). |
+| **Google AI Studio** | Paste §2 into **System Instructions**. Attach `AGENTS.md`, `.aiagent/architecture.md` and `docs/session_handoff.md` (plus the specific `src/` file you are editing) in the first turn. |
+| **Google AI / Gemini Gems** | Paste §2 + `AGENTS.md` into **Gem Instructions**. Upload `.aiagent/architecture.md` and `docs/session_handoff.md` into **Knowledge**; replace them after each sub-version (§3 Case 1, step 4). |
 | **Fresh browser chat (long thread reset)** | Attach `AGENTS.md` and `docs/session_handoff.md` (plus `TODO.md` if picking the next task) and use the §3 Case 1 prompt. |
 
 ---
@@ -101,8 +101,8 @@ Then open a new chat with the Case 1 prompt.
 ## 4. Protocol B — Switching Models or Providers
 
 - **Architect → Builder:** use the strongest reasoning model for ADRs, `[DECISION]` items, bug reproduction tests and review; use a faster model or CLI agent for clearly specified items in handoff §3.
-- **Cross-provider audit** after a large change — new session on a different provider with only `AGENTS.md`, `docs/architecture.md` and the `git diff`:
+- **Cross-provider audit** after a large change — new session on a different provider with only `AGENTS.md`, `.aiagent/architecture.md` and the `git diff`:
 
 ```text
-Audit this diff strictly against AGENTS.md and docs/architecture.md. Report only violated boundaries, missing safety guards, untested edge cases, or docs that no longer match the code.
+Audit this diff strictly against AGENTS.md and .aiagent/architecture.md. Report only violated boundaries, missing safety guards, untested edge cases, or docs that no longer match the code.
 ```
