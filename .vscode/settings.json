@@ -56,7 +56,8 @@
     "files.trimTrailingWhitespace": false,
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.codeActionsOnSave": {
-      "source.fixAll.markdownlint": "explicit"
+      "source.fixAll.markdownlint": "explicit",
+      "source.fixAll.eslint": "explicit"
     }
   },
   "[shellscript][dotenv][ignore][dockerfile]": {

@@ -22,14 +22,14 @@ Run only the row that matches the change. All browsers and all checks only befor
 | `src/content/`, `src/rules/` (`npm run rules:update`) | QA-A | Chrome + Firefox |
 | Release | all | Chrome, Edge, Firefox, Safari |
 
-Unit gates always run first: `npm run lint && npm run format:check && npm test && npm run build:all`
+Unit gates always run first: `npm run verify`
 
 ## 2. Who runs them
 
 | Way | Browsers | State |
 | :--- | :--- | :--- |
-| **Claude session** — ask *"run the browser checks for this change (`docs/qa.md`)"* | Chrome, Edge, Firefox (Linux builds) | Works; done 2026-12-31 for the checks marked **Auto** below. The scripts are not in the repo, so a new session has to write them again |
-| **Local command** on Windows | Chrome, Edge, Firefox | **Not implemented** — `TODO.md` *QA — Browser Tests* |
+| **Claude session** — ask *"run the browser checks for this change (`docs/qa.md`)"* | Chrome, Edge, Firefox (Linux builds) | Works; done 2026-12-31 for the checks marked **Auto** or **Local** below. For Edge and Firefox the scripts are not in the repo, so a new session has to write them again |
+| **Local command** — `npm run test:e2e` (AD-16); also GitHub → *Actions* → *Browser Tests* → *Run workflow* | Chromium with `dist/chrome` | Checks marked **Local** below. Screenshots: `test-results/` |
 | **By hand** | Safari always; the rest for checks marked **Hand** | — |
 
 Safari has no automated way here: every Safari check is by hand on the Mac.
@@ -43,7 +43,7 @@ Safari has no automated way here: every Safari check is by hand on the Mac.
 
 ## 4. Checks
 
-**Auto** = has run automated (§2, 2026-12-31). **Hand** = not automated yet.
+**Local** = covered by `npm run test:e2e` in Chromium; other browsers as **Auto** or by hand. **Auto** = has run automated in a Claude session (§2, 2026-12-31). **Hand** = not automated yet.
 
 ### QA-A — Ads and trackers
 
@@ -58,41 +58,41 @@ Safari has no automated way here: every Safari check is by hand on the Mac.
 
 | ID | Do | Expect | Mode |
 | :--- | :--- | :--- | :--- |
-| QA-B1 | Open a malware host (`0-105.com`) | *Malware Site Blocked*, reason, hint, **Go Back** only | Auto |
-| QA-B2 | Open a phishing host | *Phishing Site Blocked*, reason, hint, **Go Back** only | Auto |
-| QA-B3 | Open a subdomain of a listed host | Block page | Auto |
-| QA-B4 | F5 on the block page | Stays | Auto |
-| QA-B5 | **Go Back** | Previous page | Auto |
-| QA-B6 | Open the bad link in a new tab | Button is **Close Tab** and closes the tab | Auto |
-| QA-B7 | Open a host from your own blocklist | *Site Blocked* — *You blocked this site in ViGuard settings.* | Auto |
-| QA-B8 | Remove that host in Options while its block page is open | Page goes to the site without F5 | Auto |
-| QA-B9 | Warnings OFF, open a listed host | Chrome / Edge: the browser's own error page. Firefox: block page without button and hint | Auto |
+| QA-B1 | Open a malware host (`0-105.com`) | *Malware Site Blocked*, reason, hint, **Go Back** only | Local |
+| QA-B2 | Open a phishing host | *Phishing Site Blocked*, reason, hint, **Go Back** only | Local |
+| QA-B3 | Open a subdomain of a listed host | Block page | Local |
+| QA-B4 | F5 on the block page | Stays | Local |
+| QA-B5 | **Go Back** | Previous page | Local |
+| QA-B6 | Open the bad link in a new tab | Button is **Close Tab** and closes the tab | Local |
+| QA-B7 | Open a host from your own blocklist | *Site Blocked* — *You blocked this site in ViGuard settings.* | Local |
+| QA-B8 | Remove that host in Options while its block page is open | Page goes to the site without F5 | Local |
+| QA-B9 | Warnings OFF, open a listed host | Chrome / Edge: the browser's own error page. Firefox: block page without button and hint | Local |
 | QA-B10 | Turn the Malware category, then protection, OFF while a malware block page is open (**automated only**, §3) | Page goes to the site in one step; today it reloads first (B-25) | Auto |
 
 ### QA-P — Popup
 
 | ID | Do | Expect | Mode |
 | :--- | :--- | :--- | :--- |
-| QA-P1 | Normal site | **ACTIVE**, **PROTECTED** (blue), counter | Auto |
-| QA-P2 | On a malware / phishing block page | **BLOCKED · MALWARE** / **BLOCKED · PHISHING** (red) | Auto |
-| QA-P3 | Site toggle OFF on a block page (own blocklist host by hand, §3) | Page goes to the site without F5; **UNPROTECTED**; *Allowed* +1 | Auto |
-| QA-P4 | Site toggle ON, reload (listed host in an automated run) | Block page again. By hand: OFF removed the host from your blocklist, so the site stays open and shows **PROTECTED** | Auto |
-| QA-P5 | Master toggle OFF, then ON | **INACTIVE**, **UNPROTECTED**, site toggle locked; ON → blocks again | Auto |
+| QA-P1 | Normal site | **ACTIVE**, **PROTECTED** (blue), counter | Local |
+| QA-P2 | On a malware / phishing block page | **BLOCKED · MALWARE** / **BLOCKED · PHISHING** (red) | Local |
+| QA-P3 | Site toggle OFF on a block page (own blocklist host by hand, §3) | Page goes to the site without F5; **UNPROTECTED**; *Allowed* +1 | Local |
+| QA-P4 | Site toggle ON, reload (listed host in an automated run) | Block page again. By hand: OFF removed the host from your blocklist, so the site stays open and shows **PROTECTED** | Local |
+| QA-P5 | Master toggle OFF, then ON | **INACTIVE**, **UNPROTECTED**, site toggle locked; ON → blocks again | Local |
 | QA-P6 | `chrome://extensions` / `about:` page | Host `—`, grey locked toggle | Hand |
 
 ### QA-O — Options
 
 | ID | Do | Expect | Mode |
 | :--- | :--- | :--- | :--- |
-| QA-O1 | Open Options, turn the popup site toggle OFF on another tab, then add `example.org` to the blocklist without F5 | Both entries are kept (B-26) | Auto |
-| QA-O2 | Add and remove hosts in both lists, reload Options | Lists as entered | Hand |
+| QA-O1 | Open Options, turn the popup site toggle OFF on another tab, then add `example.org` to the blocklist without F5 | Both entries are kept (B-26) | Local |
+| QA-O2 | Add and remove hosts in both lists, reload Options | Lists as entered | Local |
 | QA-O3 | Switch every toggle, reload Options | Toggles as set | Hand |
 
 ### QA-R — Remote lists (AD-14)
 
 | ID | Do | Expect | Mode |
 | :--- | :--- | :--- | :--- |
-| QA-R1 | Fresh install, wait 10 s, open a malware and a phishing host | Both blocked; dynamic rules 10–13 exist | Auto |
+| QA-R1 | Fresh install, wait 10 s, open a malware and a phishing host | Both blocked; dynamic rules 10–13 exist | Local |
 | QA-R2 | Background console after QA-R1 | No `Rule sync failed`, no `Category sync failed`; no fallback warning in Chrome / Edge / Firefox | Auto (Chrome, Edge; Firefox by hand) |
 | QA-R3 | Phishing category OFF, then ON | Rules 12 / 13 go, then return | Hand |
 | QA-R4 | Safari: open a listed host after ≥ 1 min idle | Block page after ~1–2 s (B-22, B-24) | Hand |

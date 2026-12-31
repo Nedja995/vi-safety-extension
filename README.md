@@ -2,7 +2,7 @@
 
 > Cross-platform browser content safety extension — Chrome · Firefox · Edge · Safari (MV3/MV2).
 > Generate by Claude in project conversation: [(https://claude.ai/share/f74b0e64-45c6-499e-ba10-4a37ac747d89)](https://claude.ai/share/f74b0e64-45c6-499e-ba10-4a37ac747d89)
-> **Project Docs:** AI Rules (`AGENTS.md`) · Architecture Decisions (`docs/architecture.md`) · Roadmap (`TODO.md`) · Version History (`CHANGELOG.md`) · AI Setup (`docs/dev/dev_ai.md`)
+> **Project Docs:** AI Rules (`AGENTS.md`) · Architecture Decisions (`docs/architecture.md`) · Roadmap (`TODO.md`) · Version History (`CHANGELOG.md`) · AI Setup (`docs/dev/workflow.md`)
 
 ---
 
@@ -43,7 +43,7 @@ ViGuard (repository `vi-safety-extension`) is a production-grade browser extensi
 vi-safety-extension/
 ├── .vscode/
 │   ├── settings.json       # Editor, ESLint, Prettier config
-│   ├── tasks.json          # Build / filter-list / test / lint / icon tasks
+│   ├── tasks.json          # Build / filter-list / test / lint / verify / icon tasks
 │   └── launch.json         # Chrome, Edge, Firefox, Jest debug configs
 ├── src/
 │   ├── manifest/
@@ -84,9 +84,11 @@ vi-safety-extension/
 │   ├── build.js                    # Per-target runner — checks rule files, invokes webpack
 │   ├── build-rules.js              # Filter lists → src/rules/*.json (`npm run rules:update`)
 │   └── generate-icons.js           # SVG→PNG via sharp
-├── tests/unit/                     # Jest — rules, storage, dynamic-rules, cosmetic, build-rules, both backgrounds
+├── tests/unit/                     # Jest — logic with mocked browser APIs
+├── tests/e2e/                      # Playwright — the real extension in Chromium (AD-16)
 ├── dist/                           # Gitignored — output of builds
 ├── webpack.config.js               # The build (bundle, transpile, copy assets)
+├── playwright.config.js            # Browser test settings
 ├── package.json
 ├── LICENSE                         # MIT — own code
 ├── THIRD_PARTY_NOTICES.md          # EasyList / EasyPrivacy licence and attribution
@@ -165,6 +167,14 @@ npm run icons
 
 ## Development
 
+### Everyday workflow
+
+1. After a pull or a dependency change: `npm install`. Once per Playwright version: `npm run test:e2e:install` (downloads the test browser; your own Chrome is not used).
+2. Edit `src/`, then `npm test` — logic, a few seconds.
+3. Changed the popup, block page, Options, content script, background or rules? Also `npm run test:e2e` — the real extension in a browser, about a minute, needs network for the remote lists.
+4. Before a commit: `npm run verify` — lint, format check, unit tests and all four builds. It does not include the browser tests.
+5. Before a release: *Actions → Browser Tests → Run workflow* on GitHub, then the checks by hand in [`docs/qa.md`](docs/qa.md) §7 (Firefox and Safari have no local browser tests).
+
 ### Build per target
 
 ```bash
@@ -186,12 +196,23 @@ npm run watch
 
 ### VSCode task shortcuts
 
-| Task label     | Shortcut                           |
-| -------------- | ---------------------------------- |
-| Build: Chrome  | `Ctrl+Shift+B` (default build)     |
-| Watch: Chrome  | Run Task → Watch: Chrome (webpack) |
-| Test           | `Ctrl+Shift+P` → Run Test Task     |
-| Generate Icons | Run Task → Generate Icons          |
+A task is a saved terminal command from `.vscode/tasks.json`: start it with `Ctrl+Shift+P` → *Tasks: Run Task* → pick a name. It does the same as the command next to it.
+
+| Task label                | Same as                              | Shortcut                       |
+| ------------------------- | ------------------------------------ | ------------------------------ |
+| Build: Chrome             | `npm run build:chrome`               | `Ctrl+Shift+B` (default build) |
+| Build: Firefox / Edge / Safari / All Targets | `npm run build:<target>` / `build:all` |           |
+| Watch: Chrome (webpack)   | `npm run watch`                      |                                |
+| Run: Firefox (web-ext)    | builds, then starts Firefox with it  |                                |
+| Test                      | `npm test`                           | `Ctrl+Shift+P` → Run Test Task |
+| Test: Browsers            | `npm run test:e2e`                   |                                |
+| Test: Install Browser     | `npm run test:e2e:install`           |                                |
+| Lint                      | `npm run lint`                       |                                |
+| Format: Check             | `npm run format:check`               |                                |
+| Verify: All               | `npm run verify`                     |                                |
+| Rules: Update filter lists | `npm run rules:update`              |                                |
+| Generate Icons            | `npm run icons`                      |                                |
+| Clean dist/               | `npm run clean`                      |                                |
 
 ---
 
@@ -238,9 +259,15 @@ npm run test:watch
 
 # Debug in VS Code
 # Launch config: "Debug: Jest Tests" → F5
+
+# Browser tests: the real extension in Chromium (builds dist/chrome first)
+npm run test:e2e:install   # once per Playwright version
+npm run test:e2e
 ```
 
-Tests live in `tests/unit/` and use Jest with native ESM (`--experimental-vm-modules`).
+Browser tests live in `tests/e2e/` (Playwright, AD-16); screenshots go to `test-results/`. On GitHub: *Actions → Browser Tests → Run workflow*. What they cover: [`docs/qa.md`](docs/qa.md) §4.
+
+Unit tests live in `tests/unit/` and use Jest with native ESM (`--experimental-vm-modules`).
 
 Coverage targets:
 
@@ -405,7 +432,7 @@ For continuous iteration use **Watch: Chrome (webpack)** task + browser extensio
 1. Branch from `main`: `git checkout -b feat/your-feature`
 2. Keep all cross-browser compatibility in mind — test in Chrome **and** Firefox minimum
 3. Add/update unit tests for any logic in `shared/`
-4. Run `npm run lint:fix` before committing
+4. Run `npm run lint:fix`, then `npm run verify` before committing
 5. PRs must pass `npm test` and `npm run lint` in CI
 
 ---

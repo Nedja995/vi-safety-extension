@@ -3,6 +3,17 @@
 > **Boot Sequence:** Read `docs/session_handoff.md` before any action. Read the ADRs listed in §2 that cover the files you will touch (`docs/architecture.md`) before changing them — always before changing rule schemas, storage or manifest permissions.
 > **Source of truth:** the repository on disk. Copies of these docs elsewhere (Claude Project knowledge, Gems, chat uploads) may be stale.
 
+## Mandatory Boot Sequence
+
+1. Read `.agents/session_handoff.md` before proposing or making any changes.
+2. Read the relevant ADRs in `.agents/architecture.md` for every file you plan to touch.
+3. If the task matches a workflow in `.agents/skills/`, read that `SKILL.md` before executing.
+
+## Mandatory Exit Sequence
+
+1. Update `.agents/session_handoff.md` with: current branch/commit, modified files, verified test results, dead ends, and the single next action.
+2. Update `TODO.md` if a task was completed or added.
+
 ---
 
 ## 1. Project Identity & Stack
@@ -21,6 +32,8 @@
   - Format: `npm run format:check` — CI gate since 2026-12-06; fix with `npm run format`
   - Build: `npm run build:all` (one target: `npm run build:chrome`)
   - Firefox run: `npm run fx:run` (`web-ext run`)
+  - All gates before a commit: `npm run verify` (lint, format check, unit tests, `build:all`; no browser tests)
+  - Browser tests: `npm run test:e2e` (builds Chrome first; once per Playwright version: `npm run test:e2e:install`) — AD-16
   - Browser checks: `docs/qa.md` — §1 there says which checks a change needs
   - Update the EasyList / EasyPrivacy rulesets: `npm run rules:update` (AD-11)
   - Version: `package.json` `version` is the single source — webpack writes it into every `dist/<target>/manifest.json`; `src/manifest/*.json` have no `version` field (AD-01).
@@ -48,8 +61,9 @@ vi-safety-extension/
 │   ├── utils/               # empty — DOM helpers arrive with the feature that needs them (AD-02)
 │   ├── assets/icons/        # icon.svg + generated icon-{16,32,48,128}.png
 │   └── _locales/en/         # messages.json (single i18n source, copied to dist by webpack)
-├── tests/unit/              # Jest ESM unit tests (rules.test.js, storage.test.js)
-└── docs/                    # architecture.md, session_handoff.md, qa.md (browser test manual), dev/dev_ai.md, future/white-label.md (Planned design notes, v0.8.0)
+├── tests/unit/              # Jest ESM unit tests (*.test.js)
+├── tests/e2e/               # Playwright browser tests (*.spec.js, AD-16)
+└── docs/                    # architecture.md, session_handoff.md, qa.md (browser test manual), dev/workflow.md, dev/draft-mobile-support.md, future/draft_white-label.md (Planned design notes, v0.8.0)
 ```
 
 - **`src/background/`** (`service-worker.js` & `background.firefox.js`):
@@ -82,6 +96,7 @@ vi-safety-extension/
 | AD-12 | Element Hiding (Cosmetic Filtering, MV3) | `src/shared/cosmetic.js`, `src/background/service-worker.js`, `src/background/background.firefox.js`, `src/content/content.js`, `src/rules/cosmetic.json` |
 | AD-13 | Permissions Policy | `src/manifest/*.json` `permissions` / `host_permissions` |
 | AD-14 | Remote Rule Updates & Rule-List Protection | remote list fetch / verify / apply, `src/shared/constants.js` public key |
+| AD-16 | Browser Tests (Playwright) | `tests/e2e/`, `playwright.config.js`, `.github/workflows/browser-tests.yml` |
 
 ---
 
@@ -108,7 +123,7 @@ Every change updates the owner of each affected fact, **in the same change** (us
 
 | Fact | Owner | Never put it in |
 | :--- | :--- | :--- |
-| Goals, stack, commands, module boundaries, rules, Pitfalls | `AGENTS.md` | handoff, dev_ai |
+| Goals, stack, commands, module boundaries, rules, Pitfalls | `AGENTS.md` | handoff, workflow.md |
 | Decisions, their **Status** (incl. known gaps), changes (`old → new, date, reason`) | `docs/architecture.md` | handoff, TODO |
 | Current focus, last measured baseline, next 1–3 IDs, blockers, do-not-raise list | `docs/session_handoff.md` (≤ 120 lines, overwrite) | history, roadmap |
 | Roadmap, active tasks, **open** bugs, `[DECISION]` items | `TODO.md` | closed bugs |

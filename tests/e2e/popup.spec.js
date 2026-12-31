@@ -1,0 +1,78 @@
+/**
+ * @fileoverview Browser tests — popup (check ids: docs/qa.md §4)
+ * `action.openPopup()` does not grant `activeTab`: the blocked counter stays a manual check.
+ * Run: npm run test:e2e
+ */
+
+import { test, expect } from './extension-fixture.js';
+
+// The checkboxes are visually hidden; a user clicks the track.
+const MASTER_TOGGLE = '.header .toggle-track';
+const SITE_TOGGLE = '.site-row .toggle-track';
+
+test('QA-P1: normal site → Active, Protected', async ({ page, openPopupFor }, testInfo) => {
+  await page.goto('http://example.org/');
+  const popup = await openPopupFor(page);
+  await popup.expectText('#site-host', 'example.org');
+  await popup.expectText('#master-label', 'Active');
+  await popup.expectText('#site-label', 'Protected');
+  await popup.screenshot(testInfo.outputPath('popup-normal-site.png'));
+});
+
+test('QA-P2: phishing block page → Blocked · Phishing', async ({
+  page,
+  openPopupFor,
+  listedHosts,
+}) => {
+  await page.goto(`http://${listedHosts.phishing}/`);
+  const popup = await openPopupFor(page);
+  await popup.expectText('#site-label', 'Blocked · Phishing');
+});
+
+test('QA-P2, QA-P3, QA-P4: site toggle on a malware block page', async ({
+  page,
+  openPopupFor,
+  listedHosts,
+}, testInfo) => {
+  const siteUrl = `http://${listedHosts.malware}/`;
+  await page.goto(siteUrl);
+  const popup = await openPopupFor(page);
+  await popup.expectText('#site-label', 'Blocked · Malware');
+  await popup.screenshot(testInfo.outputPath('popup-malware.png'));
+
+  await popup.click(SITE_TOGGLE);
+  await expect(page).toHaveURL(siteUrl); // leaves the block page without F5
+  await popup.expectText('#site-label', 'Unprotected');
+  await popup.expectText('#stat-allowed', '1');
+
+  await popup.click(SITE_TOGGLE);
+  await popup.expectText('#site-label', 'Protected');
+  await page.goto(siteUrl);
+  await expect(page.locator('#title')).toHaveText('Malware Site Blocked');
+});
+
+test('QA-P5: master toggle OFF → nothing blocked, ON → blocks again', async ({
+  page,
+  openPopupFor,
+  listedHosts,
+}) => {
+  const siteUrl = `http://${listedHosts.malware}/`;
+  await page.goto('http://example.org/');
+  const popup = await openPopupFor(page);
+
+  await popup.click(MASTER_TOGGLE);
+  await popup.expectText('#master-label', 'Inactive');
+  await popup.expectText('#site-label', 'Unprotected');
+  expect(await popup.isDisabled('#toggle-site')).toBe(true);
+  await expect(async () => {
+    await page.goto(siteUrl);
+    await expect(page).toHaveURL(siteUrl, { timeout: 500 });
+  }).toPass(); // the rules follow the saved setting a moment later
+
+  await popup.click(MASTER_TOGGLE);
+  await popup.expectText('#master-label', 'Active');
+  await expect(async () => {
+    await page.goto(siteUrl);
+    await expect(page.locator('#title')).toHaveText('Malware Site Blocked', { timeout: 500 });
+  }).toPass();
+});

@@ -12,7 +12,7 @@
 - **Branch:** `main` | **Last release:** `v0.5.2` (2026-12-08, `CHANGELOG.md` [0.5.2]); v0.5.3 committed 2026-12-31 (`abe96ae`, `6b2d99c`), not released
 - **Release commits:** v0.2.2 `83abc59` · v0.2.3 `aaf90cc`, `95d7fa4`, `21b920f` · v0.2.4 `a62e4b4`, `687babc`, `1f3a261` · v0.3.1 `1f3a261`, `10e304f`, `8eff1fa`, `0db126f`, `f245aa5`, `0515ed7` · v0.3.2 `f7a6fca`, `06ba4d8`, `9ff2940` · v0.4.1 closed 2026-12-08 (last `43c4a71`, `5651fe1`; no release tag) · v0.4.2 `bb1106a`, `bb6a6d9`, `f7aea9a`, `975c9ab`, `2279a8f`, `ca646f2` · v0.4.3 `6ca379b`, `83fb409`, `74bd889`, `2f45b85`, `b468a7a`, `c0b871a`, `8282a6a` · v0.5.1 `75ebb91`, `2c333c1`, `aabc96c`, `cdcd8f0`, `6c4dd54`, `3456b06`, `194b29f` · v0.5.2 `c939596`, `e258af0`, `fb414b5`
 - **Active milestone:** v0.5.3 Threat Block Page — scope approved 2026-12-17 (user: 1A + 2 + 3 + 4); code done 2026-12-17, manual check passed (user 2026-12-31), committed `6b2d99c`; release is a `[DECISION]` (`TODO.md` *Publishing*).
-- **Current focus:** pick the next milestone (§3). v0.4.1 closed (B-19 Firefox parity committed `5651fe1`, Firefox stress test passed, user 2026-12-08). Open bugs: B-02, B-25; B-26, B-27, B-28 fixed 2026-12-31, browser check passed, not committed.
+- **Current focus:** pick the next milestone (§3). v0.4.1 closed (B-19 Firefox parity committed `5651fe1`, Firefox stress test passed, user 2026-12-08). Open bugs: B-02, B-25; B-26, B-27, B-28 fixed 2026-12-31 (`0f2deaf`), browser check passed.
 - **Version numbers:** `package.json` `0.5.2` (= last release) is the single source, injected into every built manifest (AD-01).
 
 ---
@@ -26,13 +26,14 @@
 | Lint | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) |
 | Format | `npm run format:check` | clean — CI gate; `.githooks/pre-commit` checks staged files (CRLF, ESLint, Prettier) |
 | Build | `npm run build:all` | VM: webpack build of all 4 targets to `/tmp`; `web-ext lint` last run 2026-12-17: 0 errors (1 known AD-11 warning). User build pending |
+| Browser tests | `npm run test:e2e` | 13 passed (Chromium 161, Linux cloud container); Windows and GitHub Actions not run yet |
 | Browsers | `docs/qa.md` **Auto** checks (Claude session, cloud) | Chrome 159, Edge 159, Firefox 162 passed except QA-B10 (B-25); Safari not tested |
 
 ---
 
 ## 3. Next Queue (execute in order)
 
-1. **Now:** user commits (B-26 – B-28, `docs/qa.md`) and decides how to run browser tests locally — `TODO.md` *QA — Browser Tests* `[DECISION]` A / B / C; then the next milestone.
+1. **Now:** user commits the browser tests (AD-16) and runs them on Windows and in GitHub Actions — `TODO.md` *QA — Browser Tests* *Verify*; then the next milestone.
 2. **Publishing (not scheduled):** `TODO.md` *Publishing — Store Release* — v0.5.3 release `[DECISION]`, store-description check before the first submission.
 3. **Later (unscheduled, `TODO.md`):** block statistics per category (v0.5.3 idea); B-22 option B (v0.5.5); optional `extensionPath` check (8 list rules, v0.4.1).
 
@@ -56,4 +57,4 @@
 - **Verified (2026-12-08):** B-19 parity — VM (Node 22) 304 tests, coverage threshold met, lint 0 errors (2 old warnings), format clean, 4 webpack builds, `web-ext lint` 0 errors (1 known AD-11 warning); both `B-19` tests failed on the pre-fix code (2 DNR calls in flight). Firefox stress test passed (user 2026-12-08).
 - **Not possible here (VM):** `npm run build:all` (`dist/` cannot be deleted → webpack `clean` EPERM; build one target to `/tmp` with `node node_modules/webpack-cli/bin/cli.js --config webpack.config.js --env target=<t> --output-path /tmp/<t>`); `npx prettier` misbehaves — use `node node_modules/prettier/bin/prettier.cjs --check …`; run Jest from a copy outside `mnt/` (`node_modules` symlinked); no CA bundle (HTTPS fetches run in the cloud container); `gh` has no repo access.
 - **macOS sessions:** commands are **zsh**, not `cmd.exe` (AGENTS.md §1); repo `/Users/macbook_air/__PROJECTS/proj_vi_safety/vi-safety-extension`. Safari: Settings → Developer → *Add Temporary Extension…* → `dist/safari`; after `npm run build:safari` press *Reload*. Background console: Develop → Web Extension Background Content → VI Safety. `phishing-test.vi-safety.example` cannot test the Safari fallback (no DNS → no page → no content script); add a resolving host to the stored list from the background console instead (`TODO.md` v0.4.1 B-22).
-- **Exact next edit or command:** user commits; next session moves B-26 / B-27 / B-28 to `CHANGELOG.md` → Closed Bugs Register and picks the next milestone from §3 (store-description item or an unscheduled `TODO.md` item).
+- **Exact next edit or command:** `npm install`, `npm run test:e2e:install`, `npm run test:e2e` on Windows, then commit; next session moves B-26 / B-27 / B-28 to `CHANGELOG.md` → Closed Bugs Register and picks the next milestone from §3 (store-description item or an unscheduled `TODO.md` item).

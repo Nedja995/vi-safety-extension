@@ -21,7 +21,7 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
 * *(Changed 2026-12-04: locale source root `_locales/` → `src/_locales/`; the identical root copy was removed. Reason: one source, matching the documented layout.)*
 * *(Changed 2026-12-05: version in `package.json`, each `src/manifest/*.json` and `EXTENSION_VERSION` (all `1.0.0`) → `package.json` only, `0.4.1`, injected at build time. Reason: one version source, matching the docs' `0.4.x`; user chose `0.4.1`, `TODO.md` v0.4.3.)*
 * *(Changed 2026-12-04: root `icons/` and `assets/` → removed; all build inputs under `src/`. Reason: referenced by nothing. A root `public/` folder for files copied as-is is an open decision, `TODO.md` v0.4.3.)*
-* *(Changed 2026-12-05: root `public/` open decision → closed, everything stays under `src/`. Reason: a type-based folder only moves paths; the planned white-label build needs per-brand folders (`brands/<id>/`, `TODO.md` v0.8.0, `docs/future/white-label.md`). User delegated the choice.)*
+* *(Changed 2026-12-05: root `public/` open decision → closed, everything stays under `src/`. Reason: a type-based folder only moves paths; the planned white-label build needs per-brand folders (`brands/<id>/`, `TODO.md` v0.8.0, `docs/future/draft_white-label.md`). User delegated the choice.)*
 
 ---
 
@@ -227,3 +227,15 @@ Permanent boundaries and technical decisions for **vi-safety-extension**. Contri
   * Verified end-to-end in headless Chrome 158 against the published list (version 202612060340): rules 10–13 present ~4.5 s after install (67,043 malware, 238,135 phishing domains); a phishing page redirects to `blockpage.html?category=phishing`, F5 stays; Phishing OFF removes rules 12 / 13; Allow on a malware site → allowlist rule 1 matches the page, `ALLOW_SITE` answers in ~0.3 s.
   * Firefox (user, 2026-12-06): the first test failed — B-18 (a host ending in `0x<hex>` is IPv4 by the URL standard; Firefox rejects the whole update); fixed, re-check passed with ~305k domains.
   * Safari 26 (user, 2026-12-07): the lists download and verify, but Safari rejects the category rules — about 40k domains in total across dynamic rules (B-22). *(Changed 2026-12-08: category rules only → category rules, or a page check when the browser rejects them. Reason: B-22; option A, user decision.)* `service-worker.js` `syncCategoryRules`: when the update throws or the rules are missing on read-back (`getDynamicRules`; Safari accepted the real rules without error and kept none, user 2026-12-08) it logs a warning, removes rules 10–13 and sets `storage.local` `vi_category_fallback`; `GET_STATE` from a content script then looks the page up in per-category `Set`s (`listedCategory`, `src/shared/rules.js`; built once per worker start) and answers `redirect` (block page `?category=<id>`, `plain` with warnings OFF); `content.js` follows it. Main frame only — subresources from listed domains are not blocked on Safari. `background.firefox.js` has no fallback (Firefox loads the rules). Unit-tested; Safari manual check **passed** (user 2026-12-08). Each category sync on Safari still attempts the rules and logs the fallback warning.
+
+---
+
+## AD-16: Browser Tests (Playwright)
+
+* **Decision (2026-12-31, user):** the real extension is tested in a real browser with Playwright only (`@playwright/test`), separate from Jest (AD-07). AD-15 stays reserved for white-label (`TODO.md` v0.8.0).
+  * **Browser:** Playwright's own Chromium with `dist/chrome`. Branded Chrome and Edge no longer accept the flags that side-load an extension; Playwright has no supported way to load an extension in Firefox.
+  * **When:** by hand (`npm run test:e2e`), from the Actions tab, or on a `v*` tag — not on every push. Reason: user — too many runs for small changes.
+  * **Safety:** every host resolves to a local server (`--host-resolver-rules`, `--no-proxy-server`), so a listed host never reaches the real site, not even when a check fails. The one exception is the signed-list host (AD-14): the tests use the published list and take a listed host from it.
+  * **Popup:** the real popup, opened with `action.openPopup()` and driven over the DevTools protocol (`tests/e2e/popup-driver.js`). `popup.html` opened in a tab is no substitute: the background answers for the sender's own tab (B-05).
+  * Rejected: Selenium for all browsers (weaker waits and debugging); Playwright + Selenium for Firefox (a second tool to maintain) — may come back for a few Firefox smoke tests.
+* **Status:** Implemented for Chromium (2026-12-31): 13 tests; the covered checks are marked **Local** in `docs/qa.md` §4. Not covered: Firefox, Safari, Edge's own UI, the toolbar click and the blocked counter (`openPopup()` does not grant `activeTab`), live ad sites (QA-A).

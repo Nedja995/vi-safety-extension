@@ -20,7 +20,7 @@
 
 ## v0.8.0 — White-Label Branding 📋 Planned (future — after the first store release)
 
-- [ ] `[DECISION]` AD-15 *White-Label Branding*: per-brand `brands/<id>/` (`brand.json`, icon, locale overrides, `theme.css`) merged by the build into the shared `src/` (user 2026-12-05: discuss after a good extension is published). Design notes and open questions: `docs/future/white-label.md`.
+- [ ] `[DECISION]` AD-15 *White-Label Branding*: per-brand `brands/<id>/` (`brand.json`, icon, locale overrides, `theme.css`) merged by the build into the shared `src/` (user 2026-12-05: discuss after a good extension is published). Design notes and open questions: `docs/future/draft_white-label.md`.
 
 ---
 
@@ -52,17 +52,10 @@
 ### QA — Browser Tests (user 2026-12-31: no more checking every browser by hand for every change)
 
 - [x] `docs/qa.md` — single owner of the browser checks (2026-12-31): checks per change, safety rules for malicious hosts, checklists, baseline. New *Verify* items name check IDs (`QA-B1`) instead of copying steps; results stay in `CHANGELOG.md`. The "9 checks" of the remote lists were not in `CHANGELOG.md` [0.5.1]; QA-R is written from AD-14.
-- [ ] `[DECISION]` Local browser tests, one command on Windows (Claude, 2026-12-31):
-  - **A (recommended):** Playwright for Chrome and Edge, Selenium + geckodriver for Firefox — the combination that ran the **Auto** checks on 2026-12-31 (Linux); Windows not tried yet. Two libraries.
-  - **B:** Selenium for all three — one library; loading the extension into Chrome / Edge this way not tried.
-  - **C:** no local tests, a Claude session runs them on request — no code, but not in CI.
-- [ ] Implement after the decision (plan for A or B):
-  - New ADR (AD-16; AD-15 is reserved for white-label) — new dev dependencies; browser tests stay separate from Jest (AD-07: no live network there).
-  - `tests/e2e/`: the **Auto** checks QA-B, QA-P, QA-O1, QA-R1, listed hosts mapped to a local server (`docs/qa.md` §3). QA-A (live sites) as its own command: its numbers drift, so it must not fail a build.
-  - `package.json`: `test:e2e` (builds first), `test:e2e:ads`, `verify` (lint, format check, unit tests, build, `test:e2e`).
-  - `.vscode/tasks.json`: *Verify: All*, *Test: Browsers*, *Format: Check*, *Lint: Firefox (AMO)*. Build, Clean, Test and Lint tasks exist.
-  - Then the **Hand** checks except Safari; CI job as a separate step.
-  - Verify: `npm run verify` on Windows; a deliberately broken block page must make `test:e2e` fail.
+- [x] Decided (user 2026-12-31): Playwright only, Chromium first — AD-16. *(Changed 2026-12-31: Playwright + Selenium recommended → Playwright only. Reason: one tool to maintain; Firefox stays a check by hand.)*
+- [x] `npm run test:e2e` — 13 tests, workflow *Browser Tests*; `npm run verify` — all other gates; matching VS Code tasks (2026-12-31); covered checks: `docs/qa.md` §4 **Local**.
+- [ ] Verify on Windows: `npm install`, `npm run test:e2e:install`, `npm run test:e2e` → 13 passed; then GitHub → *Actions* → *Browser Tests* → *Run workflow* → green, screenshots attached.
+- [ ] Not scheduled: remaining **Hand** checks (QA-O3, QA-P6, QA-R3), QA-B10 with the B-25 fix, live ad sites (QA-A) as their own command, Firefox smoke tests.
 
 ### v0.5.3 — Threat Block Page: Name the Threat (user decision 2026-12-06, changed 2026-12-08)
 
@@ -156,7 +149,7 @@
   - `package.json` / `package-lock.json` `name` → `viguard-extension`; `scripts/package.js` zip → `viguard-<target>-<version>.zip`; file-header comments (CSS, configs).
   - Kept (no migration / no repo rename, user 2026-12-08): repository and `homepage_url`, `vi-safety-lists` URL, `vi_*` storage keys, `vi-` CSS / element IDs.
   - Icon: user's SVG (made with Google AI Studio; user 2026-12-08: no attribution needed) → `src/assets/icons/icon.svg` (replaces the SVG Repo shield), PNGs via `npm run icons` (generated in the cloud container 2026-12-08 — `sharp` has no linux-arm64 build in the VM).
-  - Docs: `README.md` (name, converter `--bundle-identifier com.vitec.viguardext`, `--app-name ViGuard`), `AGENTS.md` §1, `docs/future/white-label.md` default brand values; AD-01 unaffected.
+  - Docs: `README.md` (name, converter `--bundle-identifier com.vitec.viguardext`, `--app-name ViGuard`), `AGENTS.md` §1, `docs/future/draft_white-label.md` default brand values; AD-01 unaffected.
   - Verify: `npm test`, `npm run lint`, `npm run format:check`, `npm run build:all`; manual: toolbar / popup / Options / block page show ViGuard and the new icon in Chrome and Safari.
 - [x] Larger toolbar icons (user 2026-12-08, before release) — `9ba3851` (16 px: shield 12×14 → 14×16 px; 32 px: 24×28 → 28×32 px; 48 / 128 unchanged); toolbar check **passed** (user 2026-12-08). `icon-16.png` and `icon-32.png` show the shield with the SVG's padding, so it looks small in the toolbar. Plan: `scripts/generate-icons.js` — sizes 16 and 32 trim the transparent border (`sharp` `trim()`) and fit the shield to the full square; 48 and 128 keep the padding (store / extensions-page icons). One source SVG stays. Verify: `npm run icons`, preview of all 4 PNGs, toolbar in Chrome and Safari.
 - [x] Decided 2026-12-08 (user): option A — keep the 8 `extensionPath` rules as they are; Safari lets their requests through (accepted, site-specific). Safari ignores subresource redirects (probe 2026-12-08, Verify Safari APIs above): the 8 `extensionPath` list rules (7 EasyList ad videos → empty `.mp4`, 1 EasyPrivacy script on `voici.fr` → empty `.js`) let the request through on Safari. Options: A — keep (8 site-specific rules; small leak); B — Safari build only: turn the 8 `redirect` rules into `block` (webpack copy transform or `scripts/build-rules.js` per target; may break the page the stub protected); C — B for scripts only, keep the video ones. Not scheduled.

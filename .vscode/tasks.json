@@ -157,6 +157,51 @@
       },
       "problemMatcher": []
     },
+    // ── Browser tests (AD-16) / all gates ──────────────────────────────────────
+    {
+      "label": "Test: Browsers",
+      "type": "shell",
+      "command": "npm run test:e2e",
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: Install Browser",
+      "type": "shell",
+      "command": "npm run test:e2e:install",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Format: Check",
+      "type": "shell",
+      "command": "npm run format:check",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Verify: All",
+      "type": "shell",
+      "command": "npm run verify",
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
     // ── Clean ──────────────────────────────────────────────────────────────────
     {
       "label": "Clean dist/",
