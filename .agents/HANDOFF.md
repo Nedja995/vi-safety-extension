@@ -10,7 +10,7 @@
 - **Targets:** Chrome, Edge, Safari (MV3) · Firefox (MV2). **Branch:** `main`.
 - **Last release:** `v0.5.2` (2026-12-08). v0.5.3 committed 2026-12-31 (`abe96ae`, `6b2d99c`), not released — `[DECISION]` in `docs/QA/TODO.md` → *Publishing*.
 - **Version:** `package.json` `0.5.2` is the single source (AD-01).
-- **Open bugs:** B-02, B-30 – B-35 (`docs/QA/TODO.md`). B-25 fixed 2026-12-31 (second fix), not committed.
+- **Open bugs:** B-02, B-30 – B-35 (`docs/QA/TODO.md`). B-25 fixed 2026-12-31 (second fix, `9ecec3d`).
 - **Current focus:** next version *Small Fixes* (§3). Docs restructure of 2026-12-31 done and pushed (`415aa87`).
 
 ---
@@ -31,7 +31,7 @@
 
 ## 3. Next Queue (execute in order)
 
-1. **Now (user):** commit the B-25 fix; `npm run test:e2e` on Windows → 16 passed; choose which of B-30 – B-35 comes next (recommended: B-34).
+1. **Now (user):** `npm run test:e2e` on Windows → 16 passed; choose which of B-30 – B-35 comes next (recommended: B-34).
 2. **Next version — Small Fixes** (`docs/QA/TODO.md`): the chosen bugs; then `qa-capture` — `[DECISION]` waiting for the user.
 3. **Then:** *Publishing* (v0.5.3 release `[DECISION]`, store description, AMO reviewer notes).
 

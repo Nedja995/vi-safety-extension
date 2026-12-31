@@ -4,7 +4,7 @@
  * Run: npm run test:e2e
  */
 
-import { test, expect } from './extension-fixture.js';
+import { test, expect, picturePath } from './extension-fixture.js';
 
 // The checkboxes are visually hidden; a user clicks the track.
 const MASTER_TOGGLE = '.header .toggle-track';
@@ -16,7 +16,7 @@ test('QA-P1: normal site → Active, Protected', async ({ page, openPopupFor }, 
   await popup.expectText('#site-host', 'example.org');
   await popup.expectText('#master-label', 'Active');
   await popup.expectText('#site-label', 'Protected');
-  await popup.screenshot(testInfo.outputPath('popup-normal-site.png'));
+  await popup.screenshot(picturePath(testInfo, 'QA-P1-popup-normal-site.png'));
 });
 
 test('QA-P2: phishing block page → Blocked · Phishing', async ({
@@ -38,7 +38,7 @@ test('QA-P2, QA-P3, QA-P4: site toggle on a malware block page', async ({
   await page.goto(siteUrl);
   const popup = await openPopupFor(page);
   await popup.expectText('#site-label', 'Blocked · Malware');
-  await popup.screenshot(testInfo.outputPath('popup-malware.png'));
+  await popup.screenshot(picturePath(testInfo, 'QA-P2-popup-malware.png'));
 
   await popup.click(SITE_TOGGLE);
   await expect(page).toHaveURL(siteUrl); // leaves the block page without F5

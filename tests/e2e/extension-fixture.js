@@ -4,7 +4,9 @@
  * never reaches the real site; only the signed-list host stays real (AD-14, AD-16).
  */
 
+import { mkdirSync } from 'node:fs';
 import http from 'node:http';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test as base, chromium, expect } from '@playwright/test';
 import {
@@ -18,6 +20,17 @@ import { openPopup } from './popup-driver.js';
 
 const EXTENSION_DIR = fileURLToPath(new URL('../../dist/chrome', import.meta.url));
 const LISTS_TIMEOUT = 45_000;
+
+/**
+ * Path of a screenshot directly in `test-results/`, not in a folder per test.
+ * @param {import('@playwright/test').TestInfo} testInfo
+ * @param {string} name - file name, starting with the check id (`QA-B1-…`)
+ * @returns {string}
+ */
+export function picturePath({ project }, name) {
+  mkdirSync(project.outputDir, { recursive: true });
+  return path.join(project.outputDir, name);
+}
 
 /** Ids of the active dynamic rules and static rulesets. */
 const readActiveRules = (serviceWorker) =>

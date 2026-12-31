@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Changed
 
+- Browser test screenshots: all directly in `test-results/`, named by check id (`QA-B1-block-page-malware.png`), instead of one folder per test (`picturePath`, `tests/e2e/extension-fixture.js`).
 - New `docs/product_specification.md` — every feature, screen, text and setting; owner of user-visible behaviour (`AGENTS.md` §4).
 - Block overlay: **Allow This Site** removed in `e89fa57` and restored the same day (user: the button stays) — no change for users.
 - `tests/e2e/block-page.spec.js`: QA-B10 automated (Malware category OFF, protection OFF; block-page loads counted) — `docs/QA/CHECKS.md` QA-B10 → **Local**.
