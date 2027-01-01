@@ -1,0 +1,834 @@
+# ViGuard Browser Extension Publishing Package
+
+---
+
+## You
+
+[Attachment: QA-P3-popup-unprotected-dark.png]
+
+[Attachment: QA-P3-popup-unprotected-light.png]
+
+[Attachment: QA-P5-popup-inactive-dark.png]
+
+[Attachment: QA-P5-popup-inactive-light.png]
+
+[Attachment: QA-B1-block-page-malware-dark.png]
+
+[Attachment: QA-B1-block-page-malware-light.png]
+
+[Attachment: QA-B2-block-page-phishing-dark.png]
+
+[Attachment: QA-B2-block-page-phishing-light.png]
+
+[Attachment: QA-O1-settings-dark.png]
+
+[Attachment: QA-O1-settings-light.png]
+
+[Attachment: QA-P1-popup-normal-site-dark.png]
+
+[Attachment: QA-P1-popup-normal-site-light.png]
+
+[Attachment: QA-P2-popup-malware-dark.png]
+
+[Attachment: QA-P2-popup-malware-light.png]
+
+make me browser extension store ready for publishing, create textx, promo materials, marketing
+
+---
+
+## AI Studio
+
+Here is a complete, store-ready publishing and marketing package tailored to **ViGuard** based on the exact UI, states, and features shown in your screenshots.
+
+---
+
+## 1. Store Listing Copy (Ready to Copy & Paste)
+
+### Extension Name Options
+*(Chrome Web Store limit: 75 chars; keep under 45 chars so it doesn’t truncate)*
+* **Primary:** `ViGuard — Web & Phishing Protection`
+* **Minimalist:** `ViGuard`
+* **Descriptive:** `ViGuard: Malware & Phishing Blocker`
+
+### Short Description / Summary
+*(Chrome Web Store limit: 132 characters)*
+* **Option A (116 chars):**
+  > Stay safe online with real-time malware and phishing blocking, category filters, per-site controls, and custom lists.
+* **Option B (114 chars):**
+  > Block malware, phishing, and unwanted sites with category filters, per-site controls, custom lists, and dark mode.
+
+### Category & Metadata
+* **Chrome Web Store Category:** Privacy & Security
+* **Edge Add-ons Category:** Security & Privacy
+* **Firefox AMO Categories:** Privacy & Security
+* **Suggested Tags (Edge / Firefox):** `security`, `malware blocker`, `anti-phishing`, `web filter`, `content blocker`, `safe browsing`
+
+---
+
+### Full Store Description
+*(Cleanly structured, scannable, and compliant with Chrome Web Store anti-spam policies)*
+
+> **Browse with confidence.** ViGuard protects you from malicious websites, phishing attacks, and unwanted content—giving you clear control over what loads in your browser.
+>
+> **CORE PROTECTION**
+> * **Malware Blocking:** Stops access to known malware distribution domains before harmful software can reach your device.
+> * **Phishing Protection:** Detects and blocks deceptive sites designed to steal your passwords, logins, or payment details.
+> * **Clear Block Warnings:** Displays a clean warning overlay explaining why a site was blocked—or switch to silent blocking in Settings.
+>
+> **CUSTOMIZABLE FILTER CATEGORIES**
+> Enable or disable protection categories anytime from the Settings page:
+> * **Malware** — Harmful software distribution *(enabled by default)*
+> * **Phishing** — Credential theft attempts *(enabled by default)*
+> * **Adult** — Explicit content
+> * **Gambling** — Online gambling sites
+> * **Violence** — Graphic violent content
+>
+> **FAST PER-SITE & GLOBAL CONTROLS**
+> * **One-Click Master Toggle:** Quickly pause or resume all ViGuard protection (`ACTIVE` / `INACTIVE`) from the toolbar popup.
+> * **Per-Site Protection Switch:** Instantly trust or protect the current domain (`PROTECTED` / `UNPROTECTED`) without digging through menus.
+> * **Session Stats:** See blocked and allowed counts right in the popup, along with the exact reason a domain was blocked (e.g., `BLOCKED · MALWARE`).
+>
+> **ALLOWLIST & BLOCKLIST**
+> * **Allowlist:** Add trusted domains that should always be permitted regardless of active filter rules.
+> * **Blocklist:** Add specific sites you always want blocked across your browser.
+> * **One-Click Reset:** Restore all settings and lists to defaults anytime.
+>
+> **LIGHT & DARK MODE**
+> * Clean, distraction-free interface across the toolbar popup, block warning pages, and Settings—automatically matching light and dark themes.
+
+---
+
+## 2. Store Review & Compliance Templates (Chrome Web Store)
+
+During submission, Google asks for clear justifications so your extension isn't delayed or rejected. Use these templates (adjust if your technical implementation differs):
+
+### Single Purpose Description
+> ViGuard serves a single purpose: protecting users from malicious, phishing, and user-selected unwanted websites by blocking navigation to restricted domains and providing per-site and category-based filtering controls.
+
+### Permission Justification Templates *(keep only the permissions in your `manifest.json`)*
+* **`declarativeNetRequest` / `webNavigation`:** Used to evaluate navigated URLs against enabled threat/category rules and redirect or block matching domains.
+* **`storage`:** Used to save user preferences (enabled categories, warning page toggle, allowlist, blocklist, and protection state) locally in the browser.
+* **`tabs` / `activeTab`:** Used to read the current tab's domain to display its protection status (`LOCATION`) in the popup and apply per-site allow/block toggles.
+* **Host Permissions (`<all_urls>`):** Required so ViGuard can check website navigations across domains against active malware, phishing, and category filter lists.
+
+### Pre-Publish QA Checklist
+1. **Privacy Policy URL:** Required if you declare any user data handling. If everything runs 100% locally in the browser with zero telemetry, state clearly: *"ViGuard does not collect, transmit, or sell browsing history or personal data. All filtering rules and preferences are stored locally on your device."*
+2. **Version Number:** Your popup currently displays `v0.5.2`. This is fine for a public beta, or you can bump to `v1.0.0` for your official launch.
+3. **Screenshot Detail Check:** In your `BLOCKED · MALWARE` popup screenshot, the counter displays `0 BLOCKED`. Consider capturing a screenshot where `BLOCKED` shows `1` (or higher) so the stats look responsive to store visitors.
+
+---
+
+## 3. Promo Materials & Visual Asset Blueprints
+
+Your current screenshots are a mix of small popup captures (~320×250) and full-screen overlays. Stores **require** specific dimensions (e.g., `1280×800` or `640×400` for screenshots). Instead of stretching the small popups, place them onto clean `1280×800` branded slides.
+
+### Brand Visual Specs (Matched to Your UI)
+* **Primary Brand Blue:** `#1D63ED` / `#2563EB` (Shield icon, Active toggles, Buttons)
+* **Alert Red:** `#DC2626` / `#EF4444` (Warning titles, Inactive/Unprotected state, Reset button)
+* **Warning Amber:** `#D97706` / `#F59E0B` (`BLOCKED · MALWARE` toggle)
+* **Dark Canvas:** `#0B111E` / `#0F172A`
+* **Light Canvas:** `#F1F5F9` / `#FFFFFF`
+
+---
+
+### Promo Tile Text & Layouts
+
+#### A. Small Promo Tile (`440 × 280 px` — Required by Chrome Web Store)
+* **Background:** Deep navy gradient (`#0B111E` → `#13223F`) with a subtle blue glow behind the shield.
+* **Left/Center:** ViGuard blue shield logo + **"ViGuard"** in bold white.
+* **Subtitle:** *"Malware, Phishing & Web Protection"*
+* **Badge/Pill:** `"Safe Browsing • Custom Filters"`
+
+#### B. Marquee Promo Tile (`1400 × 560 px` — Optional, used if featured)
+* **Left Side Copy:**
+  * **Headline:** `Browse Without the Threats.`
+  * **Subheadline:** `Real-time malware & phishing protection with total control.`
+  * **3 Mini Pills:** `✓ Threat Blocking` `✓ Category Filters` `✓ Light & Dark UI`
+* **Right Side Visual:** Angled composite showing the **Dark Mode Popup** overlapping the **Phishing Site Blocked** card.
+
+---
+
+### 5-Slide Store Screenshot Carousel (`1280 × 800 px` each)
+
+Create 5 slides in Figma/Canva using the exact screenshots you already took:
+
+1. **Slide 1 — Hero Overview (Dark Theme)**
+   * **Headline:** `Real-Time Protection in One Click`
+   * **Subtext:** `Monitor the current site, toggle protection instantly, and track blocked threats.`
+   * **Visual:** Place the **Dark Popup (`PROTECTED`)** next to the **Malware Site Blocked (Dark)** screen.
+2. **Slide 2 — Phishing & Malware Warnings**
+   * **Headline:** `Stop Phishing & Malware Before They Load`
+   * **Subtext:** `Clear alerts warn you away from credential theft and harmful downloads.`
+   * **Visual:** Side-by-side split of **Phishing Site Blocked (Dark)** and **Malware Site Blocked (Light)**.
+3. **Slide 3 — Granular Category Filters**
+   * **Headline:** `Filter What Matters to You`
+   * **Subtext:** `Toggle Malware, Phishing, Adult, Gambling, and Violence protection anytime.`
+   * **Visual:** Cropped focus on the **Filter Categories** section of the Settings page.
+4. **Slide 4 — Allowlist, Blocklist & Per-Site Control**
+   * **Headline:** `Total Control Over Every Domain`
+   * **Subtext:** `Pause protection per site or build your own permanent Allowlist and Blocklist.`
+   * **Visual:** Combine the **Allowlist/Blocklist** settings cards with the **`UNPROTECTED` / `BLOCKED · MALWARE`** popup states.
+5. **Slide 5 — Native Light & Dark Mode**
+   * **Headline:** `Designed for Light & Dark Themes`
+   * **Subtext:** `Clean, modern interface across popups, warnings, and settings.`
+   * **Visual:** Diagonal 50/50 split comparing **Settings (Dark)** and **Settings (Light)**.
+
+---
+
+## 4. Marketing & Launch Kit
+
+### Landing Page / GitHub README Hero Copy
+> **Headline:** Stay safe on every tab—without slowing down your browser.
+> **Subheadline:** ViGuard blocks malware and phishing sites automatically while putting category filters, per-site toggles, and custom allow/block lists one click away.
+> **Primary CTA:** `Add to Chrome — It's Free` *(or Firefox / Edge)*
+> **Secondary CTA:** `View Features`
+
+### Product Hunt Launch Copy
+* **Tagline (max 60 chars):** `Lightweight malware, phishing & category blocker for browsers` *(60 chars)*
+* **Maker Comment:**
+  > Hey everyone! I built **ViGuard** (`v0.5.2`) because I wanted a clean, straightforward browser shield that stops malware and phishing domains without bloated menus or confusing clutter.
+  >
+  > **What’s inside:**
+  > - Instant **Malware & Phishing** block pages (or silent blocking if you prefer)
+  > - Optional **Adult, Gambling, and Violence** category filters
+  > - **Per-site protection toggles** right in the toolbar popup
+  > - Custom **Allowlist & Blocklist** management
+  > - Full **Light & Dark Mode** support
+  >
+  > Would love your feedback on the UI, filter categories, and what features you'd like to see next!
+
+### X / Twitter Launch Thread
+**Tweet 1:**
+> Just published **ViGuard** 🛡️—a clean browser extension that blocks malware, phishing, and unwanted websites in real time.
+>
+> • Instant block warnings
+> • Per-site protection toggles
+> • Category filters (Malware, Phishing, Adult, Gambling, Violence)
+> • Custom Allowlist & Blocklist
+> • Light & Dark mode
+>
+> Try it here: [STORE LINK] 🧵👇
+
+**Tweet 2:**
+> Phishing and malware sites look more convincing every day. ViGuard intercepts known threats before they load and explains clearly why a page was blocked—with one click to go back safely.
+> *(Attach Light/Dark Block Warning screenshot)*
+
+**Tweet 3:**
+> Need quick control? Open the ViGuard popup to pause protection globally, unblock a specific domain, or manage your own Allowlist & Blocklist in Settings.
+> *(Attach Popup + Settings screenshot)*
+
+### Reddit Post (`r/browsers`, `r/SideProject`, `r/privacy`)
+* **Title:** `I built ViGuard — a lightweight browser extension for blocking malware, phishing, and unwanted site categories`
+* **Body:**
+  > Hey all,
+  >
+  > I just finished getting **ViGuard** ready for release and wanted to share it here for feedback.
+  >
+  > **What it does:**
+  > * **Threat Blocking:** Blocks known malware and phishing domains with clear warning overlays (or silent blocks via Settings).
+  > * **Category Filtering:** Toggle protection for Malware, Phishing, Adult, Gambling, and Violence.
+  > * **Per-Site Controls:** Turn protection on/off for the active domain directly from the toolbar popup (`PROTECTED` / `UNPROTECTED`) and see blocked/allowed counts.
+  > * **Custom Rules:** Maintain your own Allowlist and Blocklist.
+  > * **UI:** Supports both Light and Dark themes across the popup, warning pages, and settings.
+  >
+  > Link: [STORE LINK]
+  > Happy to answer any questions or hear suggestions for future updates!
+
+---
+
+If you'd like, share which browsers you are targeting first (Chrome, Edge, Firefox) or paste your `manifest.json` (with any sensitive keys removed), and I can verify your exact permission justifications and generate an HTML/Markdown privacy policy page ready to host.
+
+---
+
+## You
+
+make me some marketing materials of image i give you and promotion text
+
+---
+
+## AI Studio
+
+Here is a complete **Marketing & Promotional Pack** built directly from your ViGuard screenshots, including **ready-to-use promotional text** across channels, a **15-second promo video script**, and **self-contained HTML/SVG visual assets** you can open in Chrome and export as crisp PNGs at exact store/social dimensions.
+
+---
+
+## 1. Promotional Text & Ad Copy Pack
+
+### Short Hooks & Ad Headlines
+*(Use for social banners, Google/Reddit ads, or hero headers)*
+* **Security-First:** `Stop Malware & Phishing Before the Page Even Loads.`
+* **Control-Focused:** `One Shield. Five Categories. Total Browser Control.`
+* **Clean & Fast:** `Lightweight Protection. Zero Clutter. Dark & Light Mode Ready.`
+* **Action-Oriented:** `Block Threats in One Click. Browse Safely Everywhere.`
+
+### Social Media Posts
+
+#### LinkedIn / Facebook (Professional & Trust-Building)
+> Phishing pages and malicious downloads don’t wait—and neither should your browser security.
+>
+> Meet **ViGuard**: a clean, lightweight browser extension built to keep harmful sites out of your workflow.
+>
+> ✅ **Automatic Malware & Phishing Blocking** with clear warning pages
+> ✅ **5 Filter Categories:** Malware, Phishing, Adult, Gambling & Violence
+> ✅ **Per-Site Controls:** Pause or protect any domain right from your toolbar
+> ✅ **Allowlist & Blocklist:** Full control over what loads
+> ✅ **Native Light & Dark Mode**
+>
+> Upgrade your everyday browsing in seconds: **[Add Your Store Link]**
+> `#CyberSecurity #BrowserExtension #OnlinePrivacy #PhishingProtection #WebSecurity`
+
+#### X / Twitter (Punchy & Visual)
+> Most browser security tools are bloated. **ViGuard** isn’t. 🛡️
+>
+> • Blocks malware & phishing domains automatically
+> • Filter Adult, Gambling & Violence sites in one toggle
+> • Per-site protection + custom Allowlist & Blocklist
+> • Crisp Dark & Light themes
+>
+> Install free 👉 **[Add Your Store Link]**
+
+#### Instagram / Threads / Short Caption
+> Clean UI. Serious protection. 🛡️✨
+> ViGuard stops phishing and malware sites before they touch your device—with custom category filters, allow/block lists, and native dark mode.
+>
+> 🔗 Link in bio to install for free.
+> `#tech #privacy #cybersecurity #browser #productivity`
+
+---
+
+### Email / Newsletter / Beta Announcement
+**Subject Line Options:**
+1. `Meet ViGuard: Simple, fast protection against malware & phishing`
+2. `Take control of every tab with ViGuard 🛡️`
+
+**Body:**
+> Hi [Name],
+>
+> Every day, convincing phishing pages and hidden malware domains try to slip past everyday users. You shouldn’t need a heavy, complicated suite just to stay safe online.
+>
+> That’s why we built **ViGuard**—a focused browser extension that gives you clear, instant protection without getting in your way:
+>
+> * **Malware & Phishing Warnings:** Automatically intercepts known threat domains and lets you step back safely in one click.
+> * **Custom Category Filters:** Enable or disable filtering for Malware, Phishing, Adult, Gambling, and Violence anytime.
+> * **Toolbar-Level Control:** See your current site’s status (`PROTECTED` / `UNPROTECTED`), monitor blocked/allowed counts, or toggle protection per domain.
+> * **Allowlist & Blocklist:** Keep trusted sites open and unwanted domains permanently blocked.
+>
+> 👉 **[Install ViGuard Now]**
+>
+> Stay safe out there,
+> **The ViGuard Team**
+
+---
+
+### 15-Second Promo Video / Reel Script
+*(Great for TikTok, Reels, YouTube Shorts, or Product Hunt video—uses the exact screens you already captured)*
+
+| Time | Visual (From Your Screenshots) | On-Screen Text | Voiceover / Caption |
+| :--- | :--- | :--- | :--- |
+| **0:00–0:03** | User navigates → **Phishing Site Blocked (Dark)** pops up | `Phishing attempt? Stopped.` | "One wrong link can cost you your logins." |
+| **0:03–0:07** | **Malware Site Blocked (Light)** → clicks **Go Back** | `Malware blocked automatically.` | "ViGuard blocks malware and phishing sites before they can load." |
+| **0:07–0:11** | **Popup UI** toggling `PROTECTED` / `UNPROTECTED` + **Settings Filter Categories** | `5 filter categories. Per-site control.` | "Customize filter categories, manage allowlists, and control every site in one click." |
+| **0:11–0:15** | Split screen of **Dark & Light Settings** + ViGuard Logo | `ViGuard • Install Free` | "Clean, fast, and built for light or dark mode. Add ViGuard today." |
+
+---
+
+## 2. Ready-to-Export Visual Marketing Materials (HTML/SVG)
+
+Because I can’t send `.png` files directly, I built **3 pixel-exact, vector-sharp visual assets** matching your exact ViGuard shield logo, colors, and UI components (`440×280` Store Promo Tile, `1200×630` Social/Ad Banner, and `1280×800` Store Showcase Slide).
+
+### How to export them as PNGs in 10 seconds:
+1. Save the code below as `viguard-promo.html` and open it in Chrome/Edge.
+2. Right-click any banner → **Inspect**.
+3. Right-click the highlighted `<div class="asset ...">` in DevTools → **Capture node screenshot**. Chrome will save a pixel-perfect PNG at the exact required resolution (`440×280`, `1200×630`, or `1280×800`).
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ViGuard Marketing Materials</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #050811;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 50px;
+      align-items: center;
+    }
+    .label {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    /* Shared Shield Icon */
+    .shield { display: inline-flex; align-items: center; justify-content: center; }
+
+    /* =========================================
+       ASSET 1: CHROME STORE SMALL TILE (440x280)
+       ========================================= */
+    .tile-440 {
+      width: 440px;
+      height: 280px;
+      background: radial-gradient(circle at 22% 28%, #173470 0%, #0b111e 65%);
+      border: 1px solid #1e293b;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 32px;
+    }
+    .tile-440 .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .tile-440 .brand-name {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .tile-440 h2 {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .tile-440 .pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+    }
+
+    /* =========================================
+       ASSET 2: SOCIAL / AD BANNER (1200x630)
+       ========================================= */
+    .social-1200 {
+      width: 1200px;
+      height: 630px;
+      background: radial-gradient(circle at 80% 35%, #162e63 0%, #090e1a 60%);
+      border: 1px solid #1e293b;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      padding: 64px 72px;
+      gap: 48px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .social-left .logo-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    .social-left .logo-text {
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .social-left h1 {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -1px;
+      margin-bottom: 20px;
+    }
+    .social-left h1 span { color: #3b82f6; }
+    .social-left p {
+      font-size: 20px;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-bottom: 32px;
+      max-width: 540px;
+    }
+    .feature-chips {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: #111827;
+      border: 1px solid #26334d;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    /* Mockups inside Social Banner */
+    .social-right {
+      position: relative;
+      height: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mock-popup {
+      width: 310px;
+      background: #0d1322;
+      border: 1px solid #23304c;
+      border-radius: 14px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+    }
+    .mock-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .mock-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 17px;
+      margin-bottom: 12px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #3b82f6;
+    }
+    .switch {
+      width: 40px;
+      height: 22px;
+      background: #2563eb;
+      border-radius: 999px;
+      position: relative;
+    }
+    .switch::after {
+      content: "";
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      right: 3px;
+    }
+    .mock-loc {
+      padding: 14px 18px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .mock-loc span { color: #64748b; font-weight: 600; }
+    .mock-loc strong { color: #f8fafc; margin-left: 6px; }
+    .mock-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 18px;
+      text-align: center;
+    }
+    .mock-stats .num { font-size: 24px; font-weight: 800; }
+    .mock-stats .lbl { font-size: 10px; color: #64748b; letter-spacing: 0.8px; margin-top: 3px; }
+
+    .mock-block-card {
+      width: 340px;
+      background: #0f172a;
+      border: 1px solid #26334d;
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      z-index: 1;
+    }
+    .mock-block-card h3 {
+      color: #ef4444;
+      font-size: 19px;
+      margin: 12px 0 6px;
+    }
+    .mock-block-card code {
+      color: #94a3b8;
+      font-size: 13px;
+    }
+    .mock-block-card p {
+      color: #94a3b8;
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 12px 0 18px;
+    }
+    .btn-blue {
+      display: inline-block;
+      background: #2563eb;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 22px;
+      border-radius: 8px;
+    }
+
+    /* =========================================
+       ASSET 3: STORE SCREENSHOT SLIDE (1280x800)
+       ========================================= */
+    .slide-1280 {
+      width: 1280px;
+      height: 800px;
+      background: linear-gradient(135deg, #090e1a 0%, #101c36 100%);
+      border: 1px solid #1e293b;
+      padding: 64px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slide-header {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .slide-header .eyebrow {
+      color: #60a5fa;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .slide-header h2 {
+      font-size: 44px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .slide-header p {
+      font-size: 19px;
+      color: #94a3b8;
+    }
+    .slide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      align-items: stretch;
+    }
+    .panel {
+      background: #0d1424;
+      border: 1px solid #24324d;
+      border-radius: 18px;
+      padding: 28px;
+    }
+    .panel.light {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #e2e8f0;
+    }
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 18px;
+    }
+    .cat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .cat-row:last-child { border-bottom: none; }
+    .cat-name { font-size: 15px; font-weight: 700; }
+    .cat-desc { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .switch-off {
+      width: 40px;
+      height: 22px;
+      background: #334155;
+      border-radius: 999px;
+      position: relative;
+    }
+    .panel.light .switch-off { background: #cbd5e1; }
+    .switch-off::after {
+      content: "";
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Reusable ViGuard SVG Shield Template -->
+  <svg style="display:none;">
+    <symbol id="viguard-shield" viewBox="0 0 64 64">
+      <path d="M32 4L8 14v16c0 15.5 10.2 29.3 24 33.5C45.8 59.3 56 45.5 56 30V14L32 4z" fill="#2563EB"/>
+      <path d="M21 21h6.8l4.2 14.5L36.2 21H43l-8 23h-6L21 21z" fill="#FFFFFF"/>
+    </symbol>
+  </svg>
+
+  <!-- 1. CHROME STORE SMALL TILE -->
+  <div>
+    <div class="label">1. Chrome Web Store Small Promo Tile (440 × 280 px)</div>
+    <div class="asset tile-440">
+      <div class="brand-row">
+        <svg class="shield" width="38" height="38"><use href="#viguard-shield"/></svg>
+        <div class="brand-name">ViGuard</div>
+      </div>
+      <h2>Real-time malware, phishing &amp; web category protection.</h2>
+      <div class="pills">
+        <span class="pill">Malware &amp; Phishing</span>
+        <span class="pill">Allow / Blocklist</span>
+        <span class="pill">Light &amp; Dark UI</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. SOCIAL / AD BANNER -->
+  <div>
+    <div class="label">2. Social / Link Preview / Ad Banner (1200 × 630 px)</div>
+    <div class="asset social-1200">
+      <div class="social-left">
+        <div class="logo-lockup">
+          <svg width="44" height="44"><use href="#viguard-shield"/></svg>
+          <div class="logo-text">ViGuard</div>
+        </div>
+        <h1>Browse Without<br/><span>Hidden Threats.</span></h1>
+        <p>Block malware and phishing sites automatically, customize 5 filter categories, and manage per-site protection in one click.</p>
+        <div class="feature-chips">
+          <div class="chip">🛡️ Malware &amp; Phishing Shield</div>
+          <div class="chip">⚙️ Custom Allowlist &amp; Blocklist</div>
+          <div class="chip">🌗 Dark &amp; Light Mode</div>
+        </div>
+      </div>
+
+      <div class="social-right">
+        <div class="mock-popup">
+          <div class="mock-head">
+            <div class="mock-title-row">
+              <svg width="24" height="24"><use href="#viguard-shield"/></svg>
+              ViGuard
+            </div>
+            <div class="toggle-row">
+              <span>ACTIVE</span>
+              <div class="switch"></div>
+            </div>
+          </div>
+          <div class="mock-loc">
+            <div><span>LOCATION</span> <strong>EXAMPLE.ORG</strong></div>
+            <div class="toggle-row" style="font-size:11px;">PROTECTED <div class="switch" style="transform:scale(0.8);"></div></div>
+          </div>
+          <div class="mock-stats">
+            <div>
+              <div class="num">12</div>
+              <div class="lbl">BLOCKED</div>
+            </div>
+            <div style="border-left:1px solid #1e293b;">
+              <div class="num">4</div>
+              <div class="lbl">ALLOWED</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mock-block-card">
+          <svg width="40" height="40"><use href="#viguard-shield"/></svg>
+          <h3>Phishing Site Blocked</h3>
+          <code>0-0sc.com</code>
+          <p>This site is on a phishing list. It may try to steal your passwords or payment details.</p>
+          <div class="btn-blue">Go Back</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. STORE SCREENSHOT SLIDE -->
+  <div>
+    <div class="label">3. Store Carousel Slide — Settings &amp; Themes (1280 × 800 px)</div>
+    <div class="asset slide-1280">
+      <div class="slide-header">
+        <div class="eyebrow">Customizable Web Filtering</div>
+        <h2>Powerful Categories. Light &amp; Dark Themes.</h2>
+        <p>Enable the protection layers you want and manage trusted or blocked domains effortlessly.</p>
+      </div>
+
+      <div class="slide-grid">
+        <div class="panel">
+          <div class="panel-title">Filter Categories (Dark Mode)</div>
+          <div class="cat-row">
+            <div><div class="cat-name">Malware</div><div class="cat-desc">Harmful software distribution</div></div>
+            <div class="switch"></div>
+          </div>
+          <div class="cat-row">
+            <div><div class="cat-name">Phishing</div><div class="cat-desc">Credential theft attempts</div></div>
+            <div class="switch"></div>
+          </div>
+          <div class="cat-row">
+            <div><div class="cat-name">Adult</div><div class="cat-desc">Explicit content</div></div>
+            <div class="switch-off"></div>
+          </div>
+          <div class="cat-row">
+            <div><div class="cat-name">Gambling</div><div class="cat-desc">Online gambling sites</div></div>
+            <div class="switch-off"></div>
+          </div>
+          <div class="cat-row">
+            <div><div class="cat-name">Violence</div><div class="cat-desc">Graphic violent content</div></div>
+            <div class="switch-off"></div>
+          </div>
+        </div>
+
+        <div class="panel light">
+          <div class="panel-title">Filter Categories (Light Mode)</div>
+          <div class="cat-row">
+            <div><div class="cat-name">Malware</div><div class="cat-desc">Harmful software distribution</div></div>
+            <div class="switch"></div>
+          </div>
+          <div class="cat-row">
+            <div><div class="cat-name">Phishing</div><div class="cat-desc">Credential theft attempts</div></div>
+            <div class="switch"></div>
+          </div>
+          <div class="cat-row">
+            <div><div class="cat-name">Adult</div><div class="cat-desc">Explicit content</div></div>
+            <div class="switch-off"></div>
+          </div>
+          <div class="cat-row">
+            <div><div class="cat-name">Gambling</div><div class="cat-desc">Online gambling sites</div></div>
+            <div class="switch-off"></div>
+          </div>
+          <div class="cat-row">
+            <div><div class="cat-name">Violence</div><div class="cat-desc">Graphic violent content</div></div>
+            <div class="switch-off"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
+```
+
+If you want additional assets—such as a **1400×560 Chrome Marquee banner**, **vertical 1080×1920 story/TikTok graphic**, or **localized promotional copy** (e.g., in Serbian or other languages)—let me know!
+
+
+https://github.com/fugazi/test-automation-skills-agents
