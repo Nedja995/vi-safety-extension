@@ -13,7 +13,7 @@
 | QA-A1 | Open `https://adblock.turtlecute.org` | Counter and score near the baseline (§2) | Auto |
 | QA-A2 | Open `https://adblock-tester.com`, wait 20 s | 100 points out of 100 | Auto |
 | QA-A3 | Open a news site and `https://www.speedtest.net` | No ad banners, page works, counter > 0 | Auto |
-| QA-A4 | Site toggle OFF on QA-A1, reload | Counter 0; toggle ON + reload → baseline again | ✋ Hand |
+| QA-A4 | Site toggle OFF on QA-A1, reload | Counter 0; toggle ON + reload → baseline again | Auto |
 
 ### QA-B — Block page
 
@@ -57,21 +57,21 @@
 | ID | Do | Expect | Mode |
 | :--- | :--- | :--- | :--- |
 | QA-R1 | Fresh install, wait 10 s, open a malware and a phishing host | Both blocked; dynamic rules 10–13 exist | Local |
-| QA-R2 | Background console after QA-R1 | No `Rule sync failed`, no `Category sync failed`; no fallback warning in Chrome / Edge / Firefox | Auto (Chrome, Edge; Firefox ✋) |
+| QA-R2 | Background console after QA-R1 | No `Rule sync failed`, no `Category sync failed`; no fallback warning in Chrome / Edge / Firefox | Auto |
 | QA-R3 | Phishing category OFF, then ON | Rules 12 / 13 go, then return | Local |
 | QA-R4 | Safari: open a listed host after ≥ 1 min idle | Block page after ~1–2 s (B-22, B-24) | ✋ Hand |
 
-## 2. Baseline (2026-12-31)
+## 2. Baseline (2027-01-01)
 
-Chrome 159, Edge 159, Firefox 162 on Linux; list version 202612301935. Numbers of live sites drift: a small change is normal, a large drop means a problem in the build or the environment.
+Chrome 159, Edge 159, Firefox 162 on Linux; list version 202612311952. Numbers of live sites drift: a small change is normal, a large drop means a problem in the build or the environment.
 
 | Site | Without extension | With ViGuard | Popup counter Chrome / Edge / Firefox |
 | :--- | :--- | :--- | :--- |
-| `adblock.turtlecute.org` | 5–8 of 130 | 82 of 130 | 79 / 79 / 79 |
-| `adblock-tester.com` | 38 / 100 | 100 / 100 | 28 / 29 / 45 |
+| `adblock.turtlecute.org` | 5–6 of 130 | 82 of 130 | 79 / 79 / 79 |
+| `adblock-tester.com` | 38–43 / 100 | 100 / 100 | 26 / 26 / 45 |
 | `canyoublockit.com/extreme-test/` | — | — | 11 / 11 / 20 |
-| `independent.co.uk` | — | — | 38 / 38 / 40 |
-| `edition.cnn.com` | — | — | 21 / 21 / 24 |
+| `independent.co.uk` | — | — | 29 / 29 / 42 |
+| `edition.cnn.com` | — | — | 21 / 21 / 24 on 2026-12-31; on 2027-01-01 the site refused the test computer, with and without ViGuard |
 | `speedtest.net` | — | — | 7 / 7 / 8 |
 
 The Firefox counter is an estimate (AD-05), so compare Firefox only with Firefox.

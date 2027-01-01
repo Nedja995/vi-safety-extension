@@ -10,8 +10,8 @@
 - **Targets:** Chrome, Edge, Safari (MV3) · Firefox (MV2). **Branch:** `main`.
 - **Last release:** `v0.5.2` (2026-12-08). v0.5.3 committed 2026-12-31 (`abe96ae`, `6b2d99c`), not released — `[DECISION]` in `docs/QA/TODO.md` → *Publishing*.
 - **Version:** `package.json` `0.5.2` is the single source (AD-01).
-- **Open bugs:** B-39 (much later) — `docs/QA/TODO.md`.
-- **Current focus:** *Small Fixes* (`docs/QA/TODO.md` → *Now*) — B-02, B-30, B-31, B-35, B-38 committed (`93bb4c7`); B-32, B-33 fixed, waiting for the user's commit; then the browser checks before the release.
+- **Open bugs:** B-40 (small, Settings message), B-39 (much later) — `docs/QA/TODO.md`.
+- **Current focus:** *Small Fixes* (`docs/QA/TODO.md` → *Now*) — all code committed (last: B-32, B-33, `9805441`); browser checks passed on Chrome, Edge and Firefox. Next: the release decision.
 
 ---
 
@@ -26,13 +26,13 @@
 | Build | `npm run build:all` | all 4 targets built (cloud container, inside `npm run verify`, exit 0); `web-ext lint` (2026-12-17): 0 errors, 1 known AD-11 warning. Windows build of all targets not recorded |
 | Browser tests | `npm run test:e2e` | **30 passed** (cloud container, Chromium 161 headless shell). Windows (user, 2026-12-31 20:42, `c2433b0`, before B-34, B-36 and step 5): passed |
 | Browser tests, Firefox | `npm run test:e2e:firefox` | **2 passed**, four runs (2027-01-01, cloud container, headless); Windows not run |
-| Browser checks | `docs/QA/CHECKS.md` **Auto** checks (Claude, cloud) | Chrome 159, Edge 159, Firefox 162 passed; B-37 with a real toolbar click passed on Firefox 162; Safari not tested |
+| Browser checks | `docs/QA/CHECKS.md` **Auto** checks (Claude, cloud) | all passed on Chrome 159, Edge 159, Firefox 162 (2027-01-01, `9805441`); `edition.cnn.com` refused the test computer; Safari not tested |
 
 ---
 
 ## 3. Next Queue (execute in order)
 
-1. **AI session:** the *Small Fixes* browser checks on Chrome, Edge and Firefox (`docs/QA/TODO.md` → *Now*).
+1. **Optional:** B-40.
 2. **Publishing:** v0.5.3 release `[DECISION]`, store description, AMO reviewer notes.
 3. **Then:** `qa-capture` `[DECISION]`.
 4. **Later (user 2027-01-01):** Safari checks, B-39 (much later).

@@ -14,9 +14,9 @@
 
 ## Now — Small Fixes 🔄 In Progress (milestone v0.5.0, version number set at release)
 
-All code steps are done and committed (`CHANGELOG.md` → *Small Fixes*). Left before the release — browser checks QA-A, QA-B, QA-P, QA-R (`qa` skill §1, §2):
+All code steps are done, and the browser checks passed on Chrome, Edge and Firefox (2027-01-01, `CHANGELOG.md` → *Small Fixes*). Left:
 
-- [ ] **AI session** — Chrome, Edge, Firefox; includes B-25 on Edge and Firefox, the popup colours on Firefox, QA-P7 on Edge.
+- [ ] B-40 — one-line fix (`flash`, `src/options/options.js`) with a unit test; optional before the release.
 
 ---
 
@@ -41,7 +41,7 @@ All code steps are done and committed (`CHANGELOG.md` → *Small Fixes*). Left b
   - Reuse `tests/e2e/extension-fixture.js` and `popup-driver.js` (real popup, local server — AD-16 safety). `.agents/skills/qa-capture/` holds only an empty `SKILLS.md`.
   - Counter: not readable in the shipped build (`openPopup()` grants no `activeTab`; the badge returns `<<declarativeNetRequestActionCount>>`). With `declarativeNetRequestFeedback` in a **test-only copy** of `dist/chrome` both return the real number (measured 2026-12-31, Chromium 161).
 - [ ] GitHub → *Actions* → *Browser Tests* → *Run workflow* → green, screenshots attached.
-- [ ] Not scheduled: remaining **✋ Hand** checks — QA-A4 and the other live ad sites (QA-A) as their own command.
+- [ ] Not scheduled: live ad sites (QA-A) as their own command.
 
 ---
 
@@ -88,3 +88,4 @@ Only unresolved bugs. Candidates found by code reading (2026-12-04); each is con
 | ID | Description | Module | Target | Guarding Test |
 | :--- | :--- | :--- | :--- | :--- |
 | B-39 | Firefox: a blocked script written in the page HTML is counted twice (page count, badge, *Total blocked*) — Firefox requests it again after the aborted preload, with a new request id; 4 blocked scripts → 8 — measured (Firefox 162) | `src/shared/request-counter.js` | Open — much later (user 2027-01-01) | — |
+| B-40 | Settings: a message disappears 2 s after the **previous** one, so a second message within 2 s is cut short (*Already covered by …* shown for 0.2 s when added 1.8 s later) — `flash` does not cancel its old timer — measured (Firefox 162) | `src/options/options.js` | Open | — |
