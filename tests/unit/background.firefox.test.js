@@ -65,6 +65,7 @@ globalThis.browser = {
   tabs: {
     insertCSS: jest.fn(async () => {}),
     query: jest.fn(async () => [{ id: 7, url: 'https://active.example/' }]),
+    remove: jest.fn(async () => {}),
     onRemoved: { addListener: jest.fn((listener) => (onTabRemoved = listener)) },
   },
   storage: {
@@ -177,6 +178,11 @@ describe('GET_STATE', () => {
     const state = await onMessage({ action: MSG.GET_STATE }, {});
     expect([state.host, state.isBlocked]).toEqual(['blocked.example', true]);
   });
+});
+
+test('B-30: CLOSE_TAB closes the tab of the content script that asks', async () => {
+  expect(await onMessage({ action: MSG.CLOSE_TAB }, { tab: { id: 3 } })).toEqual({ ok: true });
+  expect(browser.tabs.remove).toHaveBeenCalledWith(3);
 });
 
 describe('DNR rule sync (AD-05)', () => {

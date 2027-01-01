@@ -14,6 +14,7 @@ import {
   shouldStayOnBlockPage,
   isSiteBlocked,
   tabHost,
+  coveringEntry,
   parseBlockedUrl,
   listedCategory,
   blockReason,
@@ -267,6 +268,31 @@ describe('B-16: tabHost', () => {
   test('the block page without a valid fragment → no host, never the extension id', () => {
     expect(tabHost(`${BLOCK_PAGE}#javascript:alert(1)`, BLOCK_PAGE)).toBe('');
     expect(tabHost(BLOCK_PAGE, BLOCK_PAGE)).toBe('');
+  });
+  test.each([
+    'chrome://version/',
+    'edge://settings/privacy',
+    'about:config',
+    'moz-extension://uuid/options/options.html',
+    'view-source:https://example.com/',
+    'file:///C:/page.html',
+    '',
+  ])('B-35: %s is not a website → no host', (url) => {
+    expect(tabHost(url, BLOCK_PAGE)).toBe('');
+  });
+});
+
+describe('B-02: coveringEntry', () => {
+  const list = ['other.example', 'example.com'];
+  test('a subdomain → the listed parent', () => {
+    expect(coveringEntry('https://sub.example.com/a', list)).toBe('example.com');
+  });
+  test('the site itself → its own entry', () => {
+    expect(coveringEntry('www.example.com', list)).toBe('example.com');
+  });
+  test('not covered, or not a valid host → null', () => {
+    expect(coveringEntry('notexample.com', list)).toBeNull();
+    expect(coveringEntry('exa mple.com', list)).toBeNull();
   });
 });
 

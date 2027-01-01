@@ -118,6 +118,8 @@ export const MSG = {
   /** Popup → background: `{ blockedTotal }`, missing on Safari (AD-05). */
   GET_BLOCKED_TOTAL: 'GET_BLOCKED_TOTAL',
   INJECT_COSMETIC: 'INJECT_COSMETIC',
+  /** Overlay → background: close the sender's tab (B-30). */
+  CLOSE_TAB: 'CLOSE_TAB',
   /** Background → extension pages: a rule sync has finished — `{ scope, settings }` (B-25). */
   RULES_APPLIED: 'RULES_APPLIED',
 };

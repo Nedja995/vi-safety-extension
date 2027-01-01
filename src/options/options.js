@@ -4,7 +4,13 @@
 
 import { STORAGE_KEYS, CATEGORIES, DEFAULTS, MSG } from '../shared/constants.js';
 import { getSettingsOrThrow, updateSettings } from '../shared/storage.js';
-import { removeFromList, normaliseHost, allowHost, blockHost } from '../shared/rules.js';
+import {
+  removeFromList,
+  normaliseHost,
+  allowHost,
+  blockHost,
+  coveringEntry,
+} from '../shared/rules.js';
 
 const api = typeof browser !== 'undefined' ? browser : chrome;
 
@@ -185,7 +191,10 @@ async function addEntry(type) {
     return;
   }
   const update = type === 'allowlist' ? allowHost : blockHost;
+  const key = type === 'allowlist' ? STORAGE_KEYS.ALLOWLIST : STORAGE_KEYS.BLOCKLIST;
+  let covering = null;
   const saved = await save((stored) => {
+    covering = coveringEntry(host, stored[key]);
     const { allowlist, blocklist } = update(
       host,
       stored[STORAGE_KEYS.ALLOWLIST],
@@ -193,7 +202,14 @@ async function addEntry(type) {
     );
     return { [STORAGE_KEYS.ALLOWLIST]: allowlist, [STORAGE_KEYS.BLOCKLIST]: blocklist };
   });
-  if (saved) input.value = '';
+  if (!saved) return;
+  input.value = '';
+  if (covering) {
+    // B-02: nothing was added.
+    flash(
+      normaliseHost(covering) === host ? 'Already on the list' : `Already covered by ${covering}`
+    );
+  }
 }
 
 async function removeEntry(host, type) {

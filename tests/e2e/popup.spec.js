@@ -109,6 +109,7 @@ test('QA-P5: master toggle OFF → nothing blocked, ON → blocks again', async 
   const siteUrl = `http://${listedHosts.malware}/`;
   await page.goto('http://example.org/');
   const popup = await openPopupFor(page);
+  await popup.expectText('#master-label', 'Active'); // locked until the state is shown (B-38)
 
   await popup.click(MASTER_TOGGLE);
   await popup.expectText('#master-label', 'Inactive');
@@ -151,4 +152,40 @@ test('B-37: Firefox popup shows the page count and the total', async ({ page, se
   await expect(page.locator('#stat-total')).toHaveText('1,234');
   await expect(page.locator('#stat-blocked')).toHaveText('7');
   await expect(page.locator('#stat-blocked-label')).toHaveText('Blocked on this page (approx.)');
+});
+
+test('QA-P6, B-35: browser page → no host, site toggle locked', async ({ page, openPopupFor }) => {
+  await page.goto('chrome://version/');
+  const popup = await openPopupFor(page);
+  await popup.expectText('#master-label', 'Active');
+  await popup.expectText('#site-host', '—');
+  await popup.expectText('#site-label', '');
+  expect(await popup.isDisabled('#toggle-site')).toBe(true);
+});
+
+test('B-38: both toggles are locked until the state is shown', async ({ page, serviceWorker }) => {
+  await page.addInitScript(() => {
+    const answers = {
+      GET_STATE: { enabled: true, host: 'example.org' },
+      GET_STATS: { allowlist: [], blocklist: [] },
+      GET_BLOCKED_TOTAL: {},
+    };
+    globalThis.browser = {
+      runtime: {
+        getManifest: () => ({ version: '0.0.0' }),
+        sendMessage: async ({ action }, respond) => {
+          if (action === 'GET_STATE') await new Promise((done) => (globalThis.answerState = done));
+          respond(answers[action]);
+        },
+      },
+      declarativeNetRequest: {},
+    };
+  });
+  await page.goto(new URL('/popup/popup.html', serviceWorker.url()).href);
+  await expect(page.locator('#toggle-enabled')).toBeDisabled();
+  await expect(page.locator('#toggle-site')).toBeDisabled();
+  await page.evaluate(() => globalThis.answerState());
+  await expect(page.locator('#toggle-enabled')).toBeEnabled();
+  await expect(page.locator('#toggle-enabled')).toBeChecked();
+  await expect(page.locator('#toggle-site')).toBeEnabled();
 });

@@ -68,7 +68,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 - **Rules — rulesets and rules:**
   - Static rulesets `block_rules` (`src/rules/block_rules.json`, 2 example rules), `easylist`, `easyprivacy` (AD-11); the master toggle enables or disables all three.
   - Dynamic rules: the user-list rule set (below) and the remote category rules 10–13 (AD-14).
-  - Block overlay: `content.js` at `document_start` shows it for a blocklisted host when *Show block warning page* is ON (`shouldShowOverlay`). With the DNR redirect in place it only appears when no rule was applied (a failed rule sync). Buttons: **Go Back** and **Allow This Site** (`ALLOW_SITE`, then reload) — both stay, unlike the block page (user 2026-12-31).
+  - Block overlay: `content.js` at `document_start` shows it for a blocklisted host when *Show block warning page* is ON (`shouldShowOverlay`). With the DNR redirect in place it only appears when no rule was applied (a failed rule sync). Buttons: **Go Back** and **Allow This Site** (`ALLOW_SITE`, then reload) — both stay, unlike the block page (user 2026-12-31); without a previous page the first one is **Close Tab** (`CLOSE_TAB`, B-30). On a `storage.sync` change it asks `GET_STATE` again and reloads once it is no longer needed (B-31).
 - **Rules — user-list rule set** (synced on install, update and every `storage.onChanged` of the toggle, a list or the warning setting; removed while the master toggle is OFF):
   1. Allowlist → `allowAllRequests` (`main_frame`, `sub_frame`), priority 20,000 — exempt from every rule.
   2. Blocklist `requestDomains` → `block`, every resource type except `main_frame`, priority 10,000.
@@ -140,11 +140,11 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
   - **Invalid input** normalises to `''`: never stored, never matched. Options: *"Invalid site — enter one domain, e.g. example.com"*; popup: *"Invalid site"*; background: `{ ok: false }` (B-03).
   - **Match:** exact host or a subdomain on a label boundary — `example.com` matches `sub.example.com`; `site.studio` does **not** match `testsite.studio`. Because `www.` is stripped, `www.example.com` covers all of `example.com`.
   - **Precedence:** the allowlist wins (B-07). **Exclusivity:** adding a host to one list removes it from the other (B-01).
-  - **Dedupe:** adding a host covered by a listed parent is a no-op (B-02, open: the "Saved ✓" message misleads).
+  - **Dedupe:** adding a host covered by a listed parent is a no-op; Settings names the covering entry (`coveringEntry`, B-02).
   - **Legacy entries:** raw invalid entries stored before B-03 never match; ✕ in Options removes them by exact string.
 - **Scope:** user lists only. Static DNR rules follow DNR `urlFilter` semantics; the user lists as `requestDomains` rules match on the same label boundary (AD-05).
 - **Status:** Implemented, unit-tested (`tests/unit/rules.test.js`).
-- **Refs:** History `docs/archive/architecture/AD-09.md` · B-01, B-02 (open), B-03, B-07.
+- **Refs:** History `docs/archive/architecture/AD-09.md` · B-01, B-02, B-03, B-07.
 
 ---
 
@@ -234,12 +234,13 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 
 ## AD-16: Browser Tests (Playwright)
 
-- **Decision:** test the real extension in a real browser with Playwright only (`@playwright/test`), separate from Jest (AD-07). AD-15 is reserved for white-label (`docs/QA/TODO.md` v0.8.0).
+- **Decision:** test the real extension in a real browser, separate from Jest (AD-07): Playwright (`@playwright/test`) for Chromium, `selenium-webdriver` for a few Firefox smoke tests — two separate commands. AD-15 is reserved for white-label (`docs/QA/TODO.md` v0.8.0).
 - **Rules:**
   - **Browser:** Playwright's own Chromium with `dist/chrome` — branded Chrome / Edge refuse side-loading flags; Playwright cannot load an extension in Firefox.
-  - **When:** by hand (`npm run test:e2e`), from the Actions tab, or on a `v*` tag — not on every push.
+  - **Firefox:** `tests/e2e/firefox/smoke.js` (Node test runner) with `dist/firefox` as a temporary add-on, headless; geckodriver `--allow-system-access` for a click on the real toolbar button. Selenium Manager finds or downloads geckodriver, usage statistics off. Test hosts resolve to a local server (`network.dns.localDomains`). Smoke tests only — new checks go to Playwright unless they are Firefox-specific.
+  - **When:** by hand (`npm run test:e2e`, `npm run test:e2e:firefox`), Chromium also from the Actions tab, or on a `v*` tag — not on every push.
   - **Safety:** every host resolves to a local server (`--host-resolver-rules`, `--no-proxy-server`), so a listed host never reaches the real site, even when a check fails. Only the signed-list host stays real (AD-14); tests take their listed hosts from that list.
   - **Popup:** the real popup, opened with `action.openPopup()` and driven over the DevTools protocol (`tests/e2e/popup-driver.js`) — `popup.html` in a tab would answer for its own tab (B-05).
-  - **Rejected:** Selenium for all browsers; Playwright + Selenium for Firefox (a second tool) — may return for a few Firefox smoke tests.
-- **Status:** Implemented for Chromium — the covered checks are marked **Local** in `docs/QA/CHECKS.md`. Not covered: Firefox, Safari, Edge's own UI, the toolbar click and the blocked counter (`openPopup()` grants no `activeTab`), live ad sites (QA-A).
+  - **Rejected:** Selenium for all browsers.
+- **Status:** Implemented for Chromium (covered checks: **Local** in `docs/QA/CHECKS.md`) and Firefox (B-37, QA-B12). Not covered: the other checks on Firefox, Safari, Edge's own UI, the toolbar click and the blocked counter in Chromium (`openPopup()` grants no `activeTab`), live ad sites (QA-A).
 - **Refs:** History `docs/archive/architecture/AD-16.md` · B-05.

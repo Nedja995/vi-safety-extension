@@ -93,3 +93,34 @@ test('B-28: a failed read saves nothing', async () => {
   expect(chrome.storage.sync.set).not.toHaveBeenCalled();
   expect(mockStore[STORAGE_KEYS.ALLOWLIST]).toEqual(['keep.example']);
 });
+
+describe('B-02: adding a site that the list already covers', () => {
+  const add = async (type, host) => {
+    elements[`${type}-input`].value = host;
+    elements[`${type}-add`].listeners.click();
+    await settle();
+    return elements['save-status'].textContent;
+  };
+
+  test('a subdomain names the covering entry instead of "Saved"', async () => {
+    mockStore[STORAGE_KEYS.BLOCKLIST] = ['example.com'];
+    expect(await add('blocklist', 'sub.example.com')).toBe('Already covered by example.com');
+    expect(mockStore[STORAGE_KEYS.BLOCKLIST]).toEqual(['example.com']);
+  });
+
+  test('the same site again → already on the list', async () => {
+    mockStore[STORAGE_KEYS.ALLOWLIST] = ['example.com'];
+    expect(await add('allowlist', 'www.example.com')).toBe('Already on the list');
+  });
+
+  test('a covered site still leaves the other list (B-01)', async () => {
+    mockStore[STORAGE_KEYS.ALLOWLIST] = ['example.com'];
+    mockStore[STORAGE_KEYS.BLOCKLIST] = ['sub.example.com'];
+    expect(await add('allowlist', 'sub.example.com')).toBe('Already covered by example.com');
+    expect(mockStore[STORAGE_KEYS.BLOCKLIST]).toEqual([]);
+  });
+
+  test('a new site → Saved', async () => {
+    expect(await add('blocklist', 'new.example')).toBe('Saved ✓');
+  });
+});

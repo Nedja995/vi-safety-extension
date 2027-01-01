@@ -417,6 +417,9 @@ async function handleMessage(msg, sender) {
       await applyRules();
       return { ok: true };
     }
+    case MSG.CLOSE_TAB: // B-30: content scripts have no `tabs` API
+      await browser.tabs.remove(sender.tab.id);
+      return { ok: true };
     case MSG.INJECT_COSMETIC:
       return injectCosmetic(sender, settings);
     case MSG.UPDATE_CATEGORIES:

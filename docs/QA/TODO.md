@@ -3,7 +3,7 @@
 > **Versioning & Sorting Rule:**
 >
 > - Group work into parent milestones (`0.2.0`, `0.3.0`) and self-contained sub-versions (`0.2.2`, `0.2.3`).
-> - List versions **newest-first** (top to bottom).
+> - Sections follow the working order: **Now → Next → Then → Later → Ideas → Open Bugs**. Inside *Later*, versions are **newest-first**.
 > - Once a sub-version is completed, move it to `CHANGELOG.md` and remove it from this file.
 > - Maximum **100 lines**: when it grows past that, move finished work to `CHANGELOG.md` first, then the rest that is not current to `docs/archive/todo/` (`AGENTS.md` §4).
 > - A task that only checks behaviour says **Verify**; a task for behaviour that does not exist yet says **Implement** (see the ADR **Status** lines in `.agents/architecture.md`).
@@ -12,7 +12,15 @@
 
 ---
 
-## Publishing — Store Release 📋 Planned (user 2026-12-31, not scheduled)
+## Now — Small Fixes 🔄 In Progress (milestone v0.5.0, version number set at release)
+
+All code steps are done and committed (`CHANGELOG.md` → *Small Fixes*). Left before the release — browser checks QA-A, QA-B, QA-P, QA-R (`qa` skill §1, §2):
+
+- [ ] **AI session** — Chrome, Edge, Firefox; includes B-25 on Edge and Firefox, the popup colours on Firefox, QA-P7 on Edge.
+
+---
+
+## Next — Publishing — Store Release 📋 Planned (user 2026-12-31, not scheduled)
 
 - [ ] `[DECISION]` Release v0.5.3 (user: undecided 2026-12-31): now — `package.json` `0.5.2` → `0.5.3` (AD-01) and `CHANGELOG.md` `[Unreleased] — v0.5.3` → `[0.5.3] - <date>`; or together with the next milestone.
 - [ ] Before the first store submission: `extensionDescription` (`src/_locales/en/messages.json`) names fingerprinting protection (v0.5.4) and Adult / Gambling / Violence lists (AD-14: Malware and Phishing only), not implemented today — ship them or shorten the text (store policies reject descriptions of missing features). *(Moved 2026-12-31 from the v0.4.1 rename item. Reason: user — publishing tasks in one place.)*
@@ -20,36 +28,12 @@
 
 ---
 
-## v0.6.0 — Free & Paid Tiers 📋 Planned (user idea 2026-12-05, "maybe", not scheduled)
+## Then — Bugs, Clean-up & QA Tooling
 
-- [ ] Open from v0.5.1 (not blocking): licence of the published `lists.json` (assumed: all rights reserved, ViTec); Tempest Solutions' reply about their MIT statement (asked by the user) — record it in `vi-safety-lists` `THIRD_PARTY_NOTICES.md`.
-- [ ] `[DECISION]` Tiers: free — ad, tracker and privacy protection, Malware and Phishing; paid — Adult, Gambling, Violence lists and the user's own allow / block lists (user 2026-12-05, tentative). Open: user lists are free today (shipped) — moving them behind payment removes a feature from existing users; payment / licence check (store payments vs. own backend) needs an ADR and must send no browsing data (AD-06); a commercial product changes the source licence checks (AD-14, AD-11 "confirm before a commercial release").
+### Bugs and clean-up
 
----
-
-## v0.5.0 — Rule Updates, Advanced Blocking & Device Sync 🔄 In Progress (v0.5.2 released 2026-12-08; v0.5.3 committed 2026-12-31, release: *Publishing*)
-
-### Next version — Small Fixes (version number set at release)
-
-Planned 2026-12-31. One commit per step, in this order; after each step: `npm run verify`, then docs (`AGENTS.md` §4).
-
-- [x] **Step 1 — `declarativeNetRequestFeedback` removed, popup warning quiet**: done, check in Chrome passed (user, 2026-12-31; `CHANGELOG.md`).
-- [x] **Step 2 — B-34: IPv6 entries get real browser rules**: done 2026-12-31 (`CHANGELOG.md`). Safari: QA-B11 with the browser checks below — one rejected entry would fail the whole rule update (as in B-18).
-- [x] **Step 3 — readable popup colours**, dark and light screenshots, screenshot list in the test log: done 2026-12-31 (`CHANGELOG.md`). Firefox and Safari: with the browser checks below.
-- [x] **Step 4 — B-36: Firefox blocks after an allowlisted page** (option A, Firefox only): done 2026-12-31 (`CHANGELOG.md`).
-- [x] **Step 5 — total of blocked requests** (AD-05): done 2026-12-31 (`CHANGELOG.md`). By hand: QA-P7 on Edge; on Safari the row must be hidden.
-  - After the first store release (user): a small database for more statistics — IndexedDB (built in); SQLite would add a WASM file.
-- [ ] **Before the release — browser checks** (`qa` skill §1): QA-A, QA-B, QA-P, QA-R on Chrome, Edge, Firefox, Safari; includes the open B-25 checks on Edge, Firefox, Safari.
-  - Safari, extra: with `example.org` on the blocklist, another site must still open normally. Current WebKit source seems to ignore `requestDomains` in a rule with `regexSubstitution` (our block page redirect); not confirmed on a released Safari.
-
-- [x] **B-37 — Firefox popup counter**: done 2026-12-31 (`CHANGELOG.md`).
-
-Not in this version:
-
-- [ ] B-35 — small, pure function (`tabHost`). B-38 — lock both toggles until the first render.
-- [ ] `[DECISION]` B-32, B-33 — expected behaviour for a subdomain of an allowlisted site; decide both together.
-- [ ] B-30, B-31 — low priority: overlay only, hardly reachable after step 2.
-- [ ] Clean-up: 11 unused texts in `src/_locales/en/messages.json` (`status*`, `btnAllow`, `btnBlock`, `btnSettings`, `overlay*`); messages `BLOCK_SITE`, `UPDATE_CATEGORIES` have no sender, `SITE_BLOCKED` no use; setting `vi_theme` is stored but unused. Suggestions, not approved: *No entries yet.* and the input hints in Settings are faint in both themes (`src/options/options.css`); long site names are cut off in the popup; overlay always dark, shield emoji instead of the logo (little value after step 2).
+- [ ] `[DECISION]` B-32, B-33 — a subdomain of an allowlisted site; decide both together. **A (recommended):** popup toggle ON removes the covering entry, so the whole site is protected again; Settings says that the allowlist entry wins. **B:** message only, nothing changes. **C:** the most specific entry wins — new rule priorities on every browser (AD-05, AD-09).
+- [ ] Clean-up: 11 unused texts in `src/_locales/en/messages.json` (`status*`, `btnAllow`, `btnBlock`, `btnSettings`, `overlay*`); messages `BLOCK_SITE`, `UPDATE_CATEGORIES` have no sender, `SITE_BLOCKED` no use; setting `vi_theme` is stored but unused. Suggestions, not approved: *No entries yet.* and the input hints in Settings are faint in both themes (`src/options/options.css`); long site names are cut off in the popup; overlay always dark, shield emoji instead of the logo (little value since B-34).
 
 ### QA tooling (after Small Fixes; user 2026-12-31: no more checking every browser by hand for every change)
 
@@ -58,8 +42,23 @@ Not in this version:
   - Reuse `tests/e2e/extension-fixture.js` and `popup-driver.js` (real popup, local server — AD-16 safety). `.agents/skills/qa-capture/` holds only an empty `SKILLS.md`.
   - Counter: not readable in the shipped build (`openPopup()` grants no `activeTab`; the badge returns `<<declarativeNetRequestActionCount>>`). With `declarativeNetRequestFeedback` in a **test-only copy** of `dist/chrome` both return the real number (measured 2026-12-31, Chromium 161).
 - [ ] GitHub → *Actions* → *Browser Tests* → *Run workflow* → green, screenshots attached.
-- [ ] Firefox smoke tests as their own command, `npm run test:e2e:firefox` (user 2026-12-31) — separate from `npm run test:e2e` and not in `npm run verify`. `selenium-webdriver` with `dist/firefox` as a temporary add-on: popup count = badge, *Total blocked* grows (B-37), block page after an allowlisted page (B-36). First: AD-16 change (it rejects a second tool today).
-- [ ] Not scheduled: remaining **✋ Hand** checks (QA-O3, QA-P6, QA-R3), live ad sites (QA-A) as their own command.
+- [ ] Not scheduled: remaining **✋ Hand** checks — QA-A4 and the other live ad sites (QA-A) as their own command.
+
+---
+
+## Later — not scheduled
+
+### Safari (user 2027-01-01: later)
+
+- [ ] ✋ **Browser checks on the Mac**, before a Safari release — QA-A, QA-B, QA-P, QA-R; includes B-25 and the popup colours.
+  - QA-B11: one rejected entry would fail the whole rule update (as in B-18). QA-P7: the *Total blocked* row must be hidden.
+  - Extra: with `example.org` on the blocklist, another site must still open normally. Current WebKit source seems to ignore `requestDomains` in a rule with `regexSubstitution` (our block page redirect); not confirmed on a released Safari.
+- [ ] Try to automate them: Safari 18.4+ can load a temporary extension; `safaridriver` not tried yet.
+
+### v0.6.0 — Free & Paid Tiers 📋 Planned (user idea 2026-12-05, "maybe", not scheduled)
+
+- [ ] Open from v0.5.1 (not blocking): licence of the published `lists.json` (assumed: all rights reserved, ViTec); Tempest Solutions' reply about their MIT statement (asked by the user) — record it in `vi-safety-lists` `THIRD_PARTY_NOTICES.md`.
+- [ ] `[DECISION]` Tiers: free — ad, tracker and privacy protection, Malware and Phishing; paid — Adult, Gambling, Violence lists and the user's own allow / block lists (user 2026-12-05, tentative). Open: user lists are free today (shipped) — moving them behind payment removes a feature from existing users; payment / licence check (store payments vs. own backend) needs an ADR and must send no browsing data (AD-06); a commercial product changes the source licence checks (AD-14, AD-11 "confirm before a commercial release").
 
 ### v0.5.5 — Large Lists & Device Sync (not scheduled)
 
@@ -73,12 +72,13 @@ Not in this version:
 - [ ] More ad / tracker categories: extra lists within the static-rule budget (AD-11, 30,000 guaranteed rules).
 - [ ] Fingerprinting protection (canvas / WebGL / audio / navigator): MAIN-world scripts at `document_start`; needs an ADR (compatibility vs. protection).
 
-### Ideas (not scheduled)
+## Ideas (not scheduled)
 
 - [ ] v0.8.0, after the first store release — `[DECISION]` AD-15 *White-Label Branding*: per-brand `brands/<id>/` (`brand.json`, icon, locale overrides, `theme.css`) merged by the build into the shared `src/` (user 2026-12-05: discuss after a good extension is published). Design notes and open questions: removed 2026-12-31, in git history (`git show 5fbea2d:docs/future/draft_white-label.md`).
 - [ ] Popup theme setting (user decision 2026-12-08, not scheduled) — Options setting *Appearance*: Auto (follow `prefers-color-scheme`, today's behaviour) / Light / Dark, stored in `storage.sync` (AD-04); popup and Options apply it. *(Changed 2026-12-08: reason "Safari's popup always reports light" → none left — the `popup.css` `color-scheme` rule fixed B-21; the setting is an optional preference only.)*
 - [ ] Idea (user 2026-12-08, not scheduled): block statistics per category — user: useful, "the fancy part serious blockers have", lower priority than other tasks. Threat categories: local counter in `storage.local`, never sent (AD-06), counted by the block page once per load (works on all targets). Ad / tracker counts per list need `getMatchedRules` (Safari rejects it, Firefox lacks it → Chrome / Edge only) — own `[DECISION]`. Plan after v0.5.3.
 - [ ] Idea (user 2026-12-08, not scheduled): blocklist entries with wildcards (`*virus*`) → a DNR `urlFilter` rule next to today's `requestDomains` rule; needs an AD-09 change (host matching) and Options input validation. `[DECISION]` before planning.
+- [ ] After the first store release (user): a small database for more statistics — IndexedDB (built in); SQLite would add a WASM file.
 
 ---
 
@@ -88,10 +88,6 @@ Only unresolved bugs. Candidates found by code reading (2026-12-04); each is con
 
 | ID | Description | Module | Target | Guarding Test |
 | :--- | :--- | :--- | :--- | :--- |
-| B-02 | `addToList` dedupes by suffix match → adding `sub.example.com` when `example.com` is listed is a silent no-op | `src/shared/rules.js` | **Known issue** — later version, not scheduled (user decision 2026-12-05). Harmless: the subdomain is already covered; only the "Saved ✓" message is misleading | — |
-| B-30 | Overlay **Go Back** does nothing in a tab without a previous page (the block page offers **Close Tab**) — measured | `src/content/content.js` | Open | — (needs a real DOM) |
-| B-31 | Overlay stays after the popup site toggle OFF, until F5 (the block page leaves by itself) — measured | `src/content/content.js` | Open | — (needs a real DOM) |
 | B-32 | Popup site toggle ON does nothing on a subdomain of an allowlisted site (`sub.example.org`, list has `example.org`): stays UNPROTECTED, no message — measured. Expected behaviour is the user's decision | `src/popup/popup.js`, `PROTECT_SITE` | Open | — |
 | B-33 | Settings: adding a subdomain of an allowlisted site to the blocklist says *Saved ✓*, but the site still opens (the allowlist wins, AD-09) — measured. Expected behaviour is the user's decision | `src/options/options.js`, `src/shared/rules.js` | Open | — |
-| B-35 | Popup on a browser page (`chrome://version`) shows host *version*, PROTECTED and an active toggle; QA-P6 expects `—` and a locked toggle — measured | `src/shared/rules.js` (`tabHost`) | Open | — |
-| B-38 | Popup: a click on the master toggle before the first render sends the wrong value (the checkbox starts unchecked) — nothing changes. Makes QA-P5 fail sometimes (4 of 60) — measured | `src/popup/popup.js` | Open | QA-P5 (sometimes) |
+| B-39 | Firefox: a blocked script written in the page HTML is counted twice (page count, badge, *Total blocked*) — Firefox requests it again after the aborted preload, with a new request id; 4 blocked scripts → 8 — measured (Firefox 162) | `src/shared/request-counter.js` | Open — much later (user 2027-01-01) | — |

@@ -1,8 +1,61 @@
-# Quick start
+# Quick start — commands
 
-## Install dev dependencies
+Each command stands alone: copy one, run it in the project folder (`cmd.exe`). What every script does: `README.md` → *npm scripts*.
 
-- Install everything the browser tests need — the dev dependencies from `package-lock.json` (incl. `@playwright/test`, AD-16) and Playwright's Chromium:
-  `cd /d F:\__STORAGE\__PROJECTS_F\vi-safety-extension && npm ci && npm run test:e2e:install`
-  - Same as the VS Code task *Setup: Install All (npm ci + test browser)* (`.vscode/tasks.json`); the commands are `package.json` → `scripts`.
-  - `npm ci` replaces `node_modules/` with exactly the lock file, so a package installed by hand (`npm i playwright`, `selenium-webdriver`) is gone afterwards — no uninstall needed. Never uninstall `@playwright/test`: `npm run test:e2e` runs on it.
+```cmd
+cd /d F:\__STORAGE\__PROJECTS_F\vi-safety-extension
+```
+
+## Install
+
+After a clone or a changed `package-lock.json` — exactly the locked packages; a package installed by hand is gone afterwards:
+
+```cmd
+npm ci
+```
+
+Test browser for the Chromium tests, once per Playwright version:
+
+```cmd
+npm run test:e2e:install
+```
+
+Firefox tests need no install step: geckodriver is downloaded on the first run.
+
+## Automated tests
+
+Unit tests, a few seconds:
+
+```cmd
+npm test
+```
+
+All gates before a commit (lint, format, unit tests, four builds; no browser):
+
+```cmd
+npm run verify
+```
+
+Browser tests in Chromium, about two minutes:
+
+```cmd
+npm run test:e2e
+```
+
+Browser tests in Firefox, under a minute:
+
+```cmd
+npm run test:e2e:firefox
+```
+
+## Try it yourself in Firefox
+
+Starts Firefox with the extension, for looking around — not a test:
+
+```cmd
+npm run fx:run
+```
+
+## ✋ By hand
+
+What is left and which release needs it: `docs/QA/CHECKS.md` (rows marked ✋) and `docs/QA/TODO.md`.

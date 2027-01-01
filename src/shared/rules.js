@@ -49,6 +49,16 @@ export function isInList(host, list) {
 }
 
 /**
+ * List entry that already covers a host: the host itself or a listed parent domain (B-02).
+ * @param {string} host
+ * @param {string[]} list
+ * @returns {string | null} the entry as stored
+ */
+export function coveringEntry(host, list) {
+  return list.find((entry) => isInList(host, [entry])) ?? null;
+}
+
+/**
  * Add a hostname to a list (deduped). Invalid input leaves the list unchanged.
  * @param {string} host
  * @param {string[]} list
@@ -121,12 +131,15 @@ export function parseBlockedUrl(hash) {
 /**
  * Host of the site a tab shows (B-16): on the block page (AD-10, full or plain mode)
  * the blocked site from the fragment — the page URL itself only holds the extension id.
+ * Browser, extension and file pages are no website (B-35).
  * @param {string} tabUrl
  * @param {string} blockPageUrl - `runtime.getURL('blockpage/blockpage.html')`
  * @returns {string} normalised host, or `''`
  */
 export function tabHost(tabUrl, blockPageUrl) {
-  if (!tabUrl.startsWith(blockPageUrl)) return normaliseHost(tabUrl);
+  if (!tabUrl.startsWith(blockPageUrl)) {
+    return /^https?:/.test(tabUrl) ? normaliseHost(tabUrl) : '';
+  }
   return parseBlockedUrl(new URL(tabUrl).hash)?.host ?? '';
 }
 

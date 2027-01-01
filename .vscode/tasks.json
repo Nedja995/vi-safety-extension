@@ -164,6 +164,17 @@
       "problemMatcher": []
     },
     {
+      "label": "Test: Firefox",
+      "type": "shell",
+      "command": "npm run test:e2e:firefox",
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "Test: Install Browser",
       "type": "shell",
       "command": "npm run test:e2e:install",

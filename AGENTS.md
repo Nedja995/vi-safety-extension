@@ -25,7 +25,7 @@
   1. Ad, tracker and harmful-content blocking — `declarativeNetRequest` on every target (AD-05), block page (AD-10), element hiding (AD-12).
   2. Categories (*Malware*, *Phishing*, *Adult*, *Gambling*, *Violence*) and a per-site allowlist / blocklist in `storage.sync` (AD-04, AD-14).
   3. One webpack build per target → `dist/{chrome,edge,firefox,safari}` (AD-01).
-- **Stack:** Node.js ≥ 22, npm ≥ 10.5.1 (AD-08), JavaScript ES2022+ ESM, webpack + Babel 8, Jest (`--experimental-vm-modules`), Playwright (AD-16), ESLint (`eslint.config.js`), Prettier (`.prettierrc.json`), `web-ext` (`web-ext-config.mjs`).
+- **Stack:** Node.js ≥ 22, npm ≥ 10.5.1 (AD-08), JavaScript ES2022+ ESM, webpack + Babel 8, Jest (`--experimental-vm-modules`), Playwright and selenium-webdriver (AD-16), ESLint (`eslint.config.js`), Prettier (`.prettierrc.json`), `web-ext` (`web-ext-config.mjs`).
 - **Shell:** Windows `cmd.exe`, single-line commands. Other environments: `session-env` skill.
 - **Commands:**
   - All gates before a commit: `npm run verify` (lint, format check, unit tests, `build:all`; no browser tests)
@@ -33,6 +33,7 @@
   - Lint: `npm run lint` · Format: `npm run format:check` (CI gate; fix with `npm run format`)
   - Build: `npm run build:all` (one target: `npm run build:chrome`) · Firefox run: `npm run fx:run`
   - Browser tests: `npm run test:e2e` (builds Chrome first; once per Playwright version `npm run test:e2e:install`) — which checks a change needs: `qa` skill §1
+  - Browser tests, Firefox: `npm run test:e2e:firefox` (builds Firefox first; separate from `test:e2e` and `verify`)
   - Filter lists: `npm run rules:update` (AD-11)
   - Commit and push, always together, one line: `git add -A && git commit -m "<subject>" -m "<trailer>" && git push`
 - **Version:** `package.json` `version` only — webpack writes it into every built manifest (AD-01).

@@ -53,7 +53,10 @@ globalThis.chrome = {
     onErrorOccurred: { addListener: jest.fn((listener) => (onErrorOccurred = listener)) },
   },
   scripting: { insertCSS: jest.fn(async () => {}) },
-  tabs: { query: jest.fn(async () => [{ url: 'https://active.example/' }]) },
+  tabs: {
+    query: jest.fn(async () => [{ url: 'https://active.example/' }]),
+    remove: jest.fn(async () => {}),
+  },
   storage: {
     onChanged: { addListener: jest.fn((listener) => onChangedListeners.push(listener)) },
     sync: {
@@ -651,6 +654,11 @@ describe('B-23: user and category syncs share one queue', () => {
       D.updateEnabledRulesets.mockImplementation(origRulesets);
     }
   });
+});
+
+test('B-30: CLOSE_TAB closes the tab of the content script that asks', async () => {
+  expect(await send({ action: MSG.CLOSE_TAB }, { tab: { id: 3 } })).toEqual({ ok: true });
+  expect(chrome.tabs.remove).toHaveBeenCalledWith(3);
 });
 
 describe('PROTECT_SITE', () => {

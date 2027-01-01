@@ -437,6 +437,10 @@ async function handleMessage(msg, sender) {
       await storageSet({ [STORAGE_KEYS.CATEGORIES]: msg.categories });
       return { ok: true };
 
+    case MSG.CLOSE_TAB: // B-30: content scripts have no `tabs` API
+      await chrome.tabs.remove(sender.tab.id);
+      return { ok: true };
+
     case MSG.INJECT_COSMETIC:
       return injectCosmetic(sender, settings);
 

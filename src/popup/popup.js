@@ -115,6 +115,7 @@ function renderState(state, stats) {
   currentHost = host || '';
 
   $toggleEnabled.checked = enabled;
+  $toggleEnabled.disabled = false; // locked in the HTML until the state is known (B-38)
   $masterLabel.textContent = enabled ? 'Active' : 'Inactive';
   setTone($toggleEnabled, enabled ? 'on' : 'off');
 

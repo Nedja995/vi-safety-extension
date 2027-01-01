@@ -8,6 +8,8 @@ import { MSG } from '../shared/constants.js';
 import { shouldShowOverlay } from '../shared/rules.js';
 import { retryAsync } from '../shared/retry.js';
 
+const api = typeof browser !== 'undefined' ? browser : chrome;
+
 const OVERLAY_ID = 'vi-safety-overlay';
 
 /** B-24: a cold Safari worker needs ~1 s to load the category lists before it answers. */
@@ -41,7 +43,6 @@ const GET_STATE_RETRY = { attempts: 4, delayMs: 500 };
 
 function sendMessage(msg) {
   return new Promise((resolve, reject) => {
-    const api = typeof browser !== 'undefined' ? browser : chrome;
     api.runtime.sendMessage(msg, (res) => {
       if (api.runtime.lastError) return reject(api.runtime.lastError);
       resolve(res);
@@ -64,7 +65,13 @@ function showBlockOverlay(host) {
   icon.setAttribute('aria-hidden', 'true');
   const desc = createElement('p', 'vi-overlay-desc', 'This site has been blocked by ');
   desc.append(createElement('strong', '', 'ViGuard'), '.');
-  const btnBack = createElement('button', 'vi-btn vi-btn-primary', 'Go Back');
+  // No previous page (link opened in a new tab): Back would do nothing — close the tab (B-30).
+  const canGoBack = history.length > 1;
+  const btnBack = createElement(
+    'button',
+    'vi-btn vi-btn-primary',
+    canGoBack ? 'Go Back' : 'Close Tab'
+  );
   const btnAllow = createElement('button', 'vi-btn vi-btn-secondary', 'Allow This Site');
   const actions = createElement('div', 'vi-overlay-actions');
   actions.append(btnBack, btnAllow);
@@ -83,8 +90,21 @@ function showBlockOverlay(host) {
   // B-06: at document_start <body> may not exist yet; <html> always does.
   document.documentElement.append(overlay);
 
-  btnBack.addEventListener('click', () => history.back());
+  // Site allowed or unblocked, protection or warnings OFF elsewhere → open the site (B-31).
+  const leaveIfReleased = async (_changes, area) => {
+    if (area !== 'sync') return;
+    const state = await sendMessage({ action: MSG.GET_STATE }).catch(() => null);
+    if (state && !shouldShowOverlay(state)) location.reload();
+  };
+  api.storage.onChanged.addListener(leaveIfReleased);
+
+  btnBack.addEventListener('click', () => {
+    if (canGoBack) history.back();
+    else sendMessage({ action: MSG.CLOSE_TAB }).catch(() => {});
+  });
   btnAllow.addEventListener('click', async () => {
+    // This button reloads itself, once the background has applied the rules.
+    api.storage.onChanged.removeListener(leaveIfReleased);
     await sendMessage({ action: MSG.ALLOW_SITE, host });
     overlay.remove();
     document.documentElement.style.overflow = '';

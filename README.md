@@ -46,6 +46,8 @@ ViGuard (repository `vi-safety-extension`) is a production-grade browser extensi
 ## Commands
 
 - Jest test reports: `npm run test:coverage && start "" coverage\lcov-report\index.html`
+- Chromium test: `npm run test:e2e`
+- Selenium test: `npm run test:e2e`
 
 ---
 
@@ -184,9 +186,9 @@ npm run icons
 
 1. After a pull or a dependency change: `npm install`. Once per Playwright version: `npm run test:e2e:install` (downloads the test browser; your own Chrome is not used).
 2. Edit `src/`, then `npm test` — logic, a few seconds.
-3. Changed the popup, block page, Options, content script, background or rules? Also `npm run test:e2e` — the real extension in a browser, about a minute, needs network for the remote lists.
+3. Changed the popup, block page, Options, content script, background or rules? Also `npm run test:e2e` — the real extension in a browser, about a minute, needs network for the remote lists. For Firefox: `npm run test:e2e:firefox`.
 4. Before a commit: `npm run verify` — lint, format check, unit tests and all four builds. It does not include the browser tests.
-5. Before a release: *Actions → Browser Tests → Run workflow* on GitHub, then the checks by hand in [`docs/QA/CHECKS.md`](docs/QA/CHECKS.md) §3 (Firefox and Safari have no local browser tests).
+5. Before a release: *Actions → Browser Tests → Run workflow* on GitHub, then the checks by hand in [`docs/QA/CHECKS.md`](docs/QA/CHECKS.md) §3 (Safari has no local browser tests).
 
 ### npm scripts
 
@@ -195,6 +197,7 @@ npm run icons
 | `npm run verify` | all gates before a commit: lint, format check, unit tests, all four builds (no browser tests) |
 | `npm test` · `npm run test:watch` · `npm run test:coverage` | unit tests (Jest) — once, on every change, with coverage |
 | `npm run test:e2e` | builds Chrome, then the browser tests in Chromium (Playwright, AD-16); screenshots in `test-results/` |
+| `npm run test:e2e:firefox` | builds Firefox, then the smoke tests in Firefox (selenium-webdriver, AD-16) |
 | `npm run test:e2e:install` | downloads Playwright's Chromium — once per Playwright version |
 | `npm run lint` · `npm run lint:fix` | ESLint — check, or fix what it can |
 | `npm run format:check` · `npm run format` | Prettier — check, or rewrite |
@@ -237,6 +240,7 @@ A task is a saved terminal command from `.vscode/tasks.json`: start it with `Ctr
 | Run: Firefox (web-ext)    | builds, then starts Firefox with it  |                                |
 | Test                      | `npm test`                           | `Ctrl+Shift+P` → Run Test Task |
 | Test: Browsers            | `npm run test:e2e`                   |                                |
+| Test: Firefox             | `npm run test:e2e:firefox`           |                                |
 | Test: Install Browser     | `npm run test:e2e:install`           |                                |
 | Setup: Install All (npm ci + test browser) | `npm ci && npm run test:e2e:install` | after a clone or a dependency change |
 | Lint                      | `npm run lint`                       |                                |
@@ -296,6 +300,9 @@ npm run test:watch
 # Browser tests: the real extension in Chromium (builds dist/chrome first)
 npm run test:e2e:install   # once per Playwright version
 npm run test:e2e
+
+# Smoke tests in Firefox (builds dist/firefox first)
+npm run test:e2e:firefox
 ```
 
 Browser tests live in `tests/e2e/` (Playwright, AD-16); screenshots go to `test-results/`. On GitHub: *Actions → Browser Tests → Run workflow*. What they cover: [`docs/QA/CHECKS.md`](docs/QA/CHECKS.md) §1.

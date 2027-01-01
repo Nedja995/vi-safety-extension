@@ -51,8 +51,8 @@ ViGuard blocks ads, trackers, malware sites and phishing sites, hides leftover a
 | F-08 | Allowlist | Works | §4 |
 | F-09 | Blocklist | Partial | §4 — B-33, B-34 |
 | F-10 | Block page | Works | §5 |
-| F-11 | Block overlay with **Go Back** and **Allow This Site** | Partial | §6 — B-30, B-31 |
-| F-12 | Popup | Partial | §7 — B-32, B-35 |
+| F-11 | Block overlay with **Go Back** and **Allow This Site** | Works | §6 |
+| F-12 | Popup | Partial | §7 — B-32 |
 | F-13 | Blocked-request counter, badge and total | Partial | §8 — an estimate on Firefox; no total on Safari |
 | F-14 | Settings page | Partial | §9 — B-33 |
 | F-15 | Settings sync between devices | Works | §10 — through the browser's own sync |
@@ -159,12 +159,12 @@ A dark cover over the page, with scrolling locked.
 | Title | Site Blocked |
 | Host | The blocked address |
 | Text | This site has been blocked by **ViGuard**. |
-| Button 1 | **Go Back** — previous page |
+| Button 1 | **Go Back** — previous page; **Close Tab** when the tab has none |
 | Button 2 | **Allow This Site** — moves the site from the blocklist to the allowlist and reloads the page |
 
 - **Both buttons stay** (user decision 2026-12-31).
 - **Allow This Site** gives no feedback while it works; the page reloaded after about 2 seconds when measured.
-- Known gaps: **Go Back** does nothing in a tab without a previous page (B-30); the overlay stays after the popup site toggle is turned OFF, until F5 (B-31).
+- **Leaves by itself** when the site is allowed or unblocked, or protection is turned off.
 
 ---
 
@@ -186,6 +186,7 @@ A dark cover over the page, with scrolling locked.
 | :--- | :--- | :--- | :--- |
 | ON | Active | Blue | Everything in §3 and §4 applies |
 | OFF | Inactive | Red | Nothing is blocked or hidden anywhere; the site toggle is locked. Lists and settings are kept |
+| Popup still loading | … | Grey | Both toggles locked |
 | Background does not answer | Unavailable | Grey | Both toggles locked |
 
 ### Site toggle — the current site
@@ -203,7 +204,7 @@ A dark cover over the page, with scrolling locked.
 - A normal page keeps its current content until it is reloaded.
 - When saving fails, the toggle returns and the site label shows the error.
 - There is no button to block a site here (user decision 2026-12-06).
-- Known gaps: on a subdomain of an allowlisted site, turning it ON does nothing (B-32); browser pages such as `chrome://version` are shown as a protected site (B-35).
+- Known gaps: on a subdomain of an allowlisted site, turning it ON does nothing (B-32).
 
 ---
 
@@ -239,6 +240,7 @@ Opens in its own tab, from the popup or the browser's extension list. Every chan
 | Message | When |
 | :--- | :--- |
 | Saved ✓ | Change stored |
+| Already covered by *site* · Already on the list | The list already covers the added site; nothing was added |
 | Invalid site — enter one domain, e.g. example.com | Input is not a site |
 | Not saved — browser storage limit reached | Saving failed |
 | Settings could not be read — try again | Reading before a change failed; nothing is written |
