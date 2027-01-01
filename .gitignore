@@ -57,3 +57,10 @@ xcuserdata/
 # ── Misc ──────────────────────────────────────────────────────────────────────
 *.pem
 *.key
+docs/showcae/features.jpeg
+docs/showcae/Intro.jpeg
+docs/showcae/main.jpeg
+docs/showcae/QA-B1-block-page-malware-light.png
+docs/showcae/QA-O1-settings-light.png
+docs/showcae/QA-P2-popup-malware-dark.png
+docs/showcae/QA-P3-popup-unprotected-light.png

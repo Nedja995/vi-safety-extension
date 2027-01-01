@@ -221,6 +221,10 @@ npm run build:safari
 npm run build:all
 ```
 
+### Run a single test by QA ID
+
+`npx playwright test -g "QA-P1"`
+
 ### Webpack watch mode (Chrome, with hot-reload via Extension Reloader)
 
 ```bash

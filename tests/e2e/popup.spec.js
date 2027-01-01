@@ -4,7 +4,7 @@
  * Run: npm run test:e2e
  */
 
-import { LOCAL_KEYS } from '../../src/shared/constants.js';
+import { LOCAL_KEYS, STORAGE_KEYS } from '../../src/shared/constants.js';
 import { test, expect, picturePath } from './extension-fixture.js';
 
 // The checkboxes are visually hidden; a user clicks the track.
@@ -188,4 +188,20 @@ test('B-38: both toggles are locked until the state is shown', async ({ page, se
   await expect(page.locator('#toggle-enabled')).toBeEnabled();
   await expect(page.locator('#toggle-enabled')).toBeChecked();
   await expect(page.locator('#toggle-site')).toBeEnabled();
+});
+
+test('B-32: toggle ON on a subdomain protects the whole allowlisted site again', async ({
+  page,
+  openPopupFor,
+  serviceWorker,
+}) => {
+  await serviceWorker.evaluate((settings) => chrome.storage.sync.set(settings), {
+    [STORAGE_KEYS.ALLOWLIST]: ['example.org'],
+  });
+  await page.goto('http://sub.example.org/');
+  const popup = await openPopupFor(page);
+  await popup.expectText('#site-label', 'Unprotected');
+  await popup.click(SITE_TOGGLE);
+  await popup.expectText('#site-label', 'Protected');
+  await popup.expectText('#stat-allowed', '0');
 });

@@ -673,6 +673,12 @@ describe('PROTECT_SITE', () => {
     ).toEqual(['other.com']);
   });
 
+  test('B-32: on a subdomain the covering allowlist entry is removed', async () => {
+    mockStore[STORAGE_KEYS.ALLOWLIST] = ['example.org', 'other.com'];
+    expect(await send({ action: MSG.PROTECT_SITE, host: 'sub.example.org' })).toEqual({ ok: true });
+    expect(mockStore[STORAGE_KEYS.ALLOWLIST]).toEqual(['other.com']);
+  });
+
   test('Allow then Protect returns the site to normal protection', async () => {
     await send({ action: MSG.ALLOW_SITE, host: 'a.com' });
     await send({ action: MSG.PROTECT_SITE, host: 'a.com' });

@@ -112,3 +112,20 @@ test('B-02: a site the list already covers is named, not "Saved"', async ({
   await expect(status).toHaveText('Already on the list');
   await expect(options.locator('#blocklist-items .domain-name')).toHaveText(['example.com']);
 });
+
+test('B-33: blocking a subdomain of an allowlisted site says that the allowlist wins', async ({
+  page,
+  openExtensionPage,
+}) => {
+  const options = await openExtensionPage('options/options.html');
+  await options.locator('#allowlist-input').fill('example.org');
+  await options.locator('#allowlist-add').click();
+  await expect(options.locator('#allowlist-items .domain-name')).toHaveText(['example.org']);
+  await options.locator('#blocklist-input').fill('sub.example.org');
+  await options.locator('#blocklist-add').click();
+  await expect(options.locator('#save-status')).toHaveText(
+    'Still opens — example.org is on the allowlist'
+  );
+  await page.goto('http://sub.example.org/');
+  await expect(page.locator('h1')).toHaveText('Local test page');
+});

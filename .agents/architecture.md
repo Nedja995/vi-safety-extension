@@ -140,11 +140,12 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
   - **Invalid input** normalises to `''`: never stored, never matched. Options: *"Invalid site — enter one domain, e.g. example.com"*; popup: *"Invalid site"*; background: `{ ok: false }` (B-03).
   - **Match:** exact host or a subdomain on a label boundary — `example.com` matches `sub.example.com`; `site.studio` does **not** match `testsite.studio`. Because `www.` is stripped, `www.example.com` covers all of `example.com`.
   - **Precedence:** the allowlist wins (B-07). **Exclusivity:** adding a host to one list removes it from the other (B-01).
+  - **Subdomain of an allowlisted site:** popup toggle ON removes every covering allowlist entry (`removeCovering`, B-32); blocking it in Settings stores the entry and says that the allowlist wins (B-33).
   - **Dedupe:** adding a host covered by a listed parent is a no-op; Settings names the covering entry (`coveringEntry`, B-02).
   - **Legacy entries:** raw invalid entries stored before B-03 never match; ✕ in Options removes them by exact string.
 - **Scope:** user lists only. Static DNR rules follow DNR `urlFilter` semantics; the user lists as `requestDomains` rules match on the same label boundary (AD-05).
 - **Status:** Implemented, unit-tested (`tests/unit/rules.test.js`).
-- **Refs:** History `docs/archive/architecture/AD-09.md` · B-01, B-02, B-03, B-07.
+- **Refs:** History `docs/archive/architecture/AD-09.md` · B-01, B-02, B-03, B-07, B-32, B-33.
 
 ---
 

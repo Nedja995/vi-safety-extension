@@ -124,3 +124,12 @@ describe('B-02: adding a site that the list already covers', () => {
     expect(await add('blocklist', 'new.example')).toBe('Saved ✓');
   });
 });
+
+test('B-33: blocking a subdomain of an allowlisted site says that the allowlist wins', async () => {
+  mockStore[STORAGE_KEYS.ALLOWLIST] = ['example.com'];
+  elements['blocklist-input'].value = 'sub.example.com';
+  elements['blocklist-add'].listeners.click();
+  await settle();
+  expect(elements['save-status'].textContent).toBe('Still opens — example.com is on the allowlist');
+  expect(mockStore[STORAGE_KEYS.BLOCKLIST]).toEqual(['sub.example.com']);
+});

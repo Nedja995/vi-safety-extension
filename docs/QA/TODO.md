@@ -32,7 +32,6 @@ All code steps are done and committed (`CHANGELOG.md` → *Small Fixes*). Left b
 
 ### Bugs and clean-up
 
-- [ ] `[DECISION]` B-32, B-33 — a subdomain of an allowlisted site; decide both together. **A (recommended):** popup toggle ON removes the covering entry, so the whole site is protected again; Settings says that the allowlist entry wins. **B:** message only, nothing changes. **C:** the most specific entry wins — new rule priorities on every browser (AD-05, AD-09).
 - [ ] Clean-up: 11 unused texts in `src/_locales/en/messages.json` (`status*`, `btnAllow`, `btnBlock`, `btnSettings`, `overlay*`); messages `BLOCK_SITE`, `UPDATE_CATEGORIES` have no sender, `SITE_BLOCKED` no use; setting `vi_theme` is stored but unused. Suggestions, not approved: *No entries yet.* and the input hints in Settings are faint in both themes (`src/options/options.css`); long site names are cut off in the popup; overlay always dark, shield emoji instead of the logo (little value since B-34).
 
 ### QA tooling (after Small Fixes; user 2026-12-31: no more checking every browser by hand for every change)
@@ -88,6 +87,4 @@ Only unresolved bugs. Candidates found by code reading (2026-12-04); each is con
 
 | ID | Description | Module | Target | Guarding Test |
 | :--- | :--- | :--- | :--- | :--- |
-| B-32 | Popup site toggle ON does nothing on a subdomain of an allowlisted site (`sub.example.org`, list has `example.org`): stays UNPROTECTED, no message — measured. Expected behaviour is the user's decision | `src/popup/popup.js`, `PROTECT_SITE` | Open | — |
-| B-33 | Settings: adding a subdomain of an allowlisted site to the blocklist says *Saved ✓*, but the site still opens (the allowlist wins, AD-09) — measured. Expected behaviour is the user's decision | `src/options/options.js`, `src/shared/rules.js` | Open | — |
 | B-39 | Firefox: a blocked script written in the page HTML is counted twice (page count, badge, *Total blocked*) — Firefox requests it again after the aborted preload, with a new request id; 4 blocked scripts → 8 — measured (Firefox 162) | `src/shared/request-counter.js` | Open — much later (user 2027-01-01) | — |

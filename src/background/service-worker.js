@@ -31,7 +31,7 @@ import {
   isInList,
   blockHost,
   allowHost,
-  removeFromList,
+  removeCovering,
   tabHost,
   listedCategory,
   blockPageCategory,
@@ -408,7 +408,7 @@ async function handleMessage(msg, sender) {
       if (!host) return { ok: false, error: 'Invalid host' };
       const stored = await getSettingsOrThrow(); // B-28
       await storageSet({
-        [STORAGE_KEYS.ALLOWLIST]: removeFromList(host, stored[STORAGE_KEYS.ALLOWLIST]),
+        [STORAGE_KEYS.ALLOWLIST]: removeCovering(host, stored[STORAGE_KEYS.ALLOWLIST]),
       });
       // Answer after the rules match the lists, like ALLOW_SITE.
       await applyRules();

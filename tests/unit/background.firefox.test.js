@@ -404,6 +404,13 @@ describe('PROTECT_SITE', () => {
     expect(dynamicRules.some((r) => r.id === USER_RULE_IDS.ALLOWLIST)).toBe(false);
   });
 
+  test('B-32: on a subdomain the covering allowlist entry is removed', async () => {
+    mockStore[STORAGE_KEYS.ALLOWLIST] = ['example.org', 'other.com'];
+    const response = await onMessage({ action: MSG.PROTECT_SITE, host: 'sub.example.org' }, {});
+    expect(response).toEqual({ ok: true });
+    expect(mockStore[STORAGE_KEYS.ALLOWLIST]).toEqual(['other.com']);
+  });
+
   test('an invalid host is refused', async () => {
     expect(await onMessage({ action: MSG.PROTECT_SITE, host: '' }, {})).toEqual({
       ok: false,

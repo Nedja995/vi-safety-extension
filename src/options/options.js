@@ -193,6 +193,7 @@ async function addEntry(type) {
   const update = type === 'allowlist' ? allowHost : blockHost;
   const key = type === 'allowlist' ? STORAGE_KEYS.ALLOWLIST : STORAGE_KEYS.BLOCKLIST;
   let covering = null;
+  let allowedBy = null;
   const saved = await save((stored) => {
     covering = coveringEntry(host, stored[key]);
     const { allowlist, blocklist } = update(
@@ -200,11 +201,15 @@ async function addEntry(type) {
       stored[STORAGE_KEYS.ALLOWLIST],
       stored[STORAGE_KEYS.BLOCKLIST]
     );
+    if (type === 'blocklist') allowedBy = coveringEntry(host, allowlist);
     return { [STORAGE_KEYS.ALLOWLIST]: allowlist, [STORAGE_KEYS.BLOCKLIST]: blocklist };
   });
   if (!saved) return;
   input.value = '';
-  if (covering) {
+  if (allowedBy) {
+    // B-33: the allowlist wins (AD-09).
+    flash(`Still opens — ${allowedBy} is on the allowlist`);
+  } else if (covering) {
     // B-02: nothing was added.
     flash(
       normaliseHost(covering) === host ? 'Already on the list' : `Already covered by ${covering}`

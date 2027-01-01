@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Fixed
 
+- B-32 (user 2027-01-01, option A): popup site toggle ON on a subdomain of an allowlisted site takes the covering entry off the allowlist, so the whole site is protected again (`removeCovering`, `src/shared/rules.js`; `PROTECT_SITE` in both backgrounds).
+- B-33 (user 2027-01-01, option A): blocking a subdomain of an allowlisted site in Settings says *Still opens — example.org is on the allowlist* instead of *Saved ✓*; the entry is stored (`src/options/options.js`).
 - B-02: Settings no longer says *Saved ✓* for a site the list already covers — *Already covered by example.com* or *Already on the list* (`coveringEntry`, `src/shared/rules.js`; `src/options/options.js`).
 - B-30: block overlay in a tab without a previous page — **Close Tab** instead of a **Go Back** that did nothing (`src/content/content.js`, message `CLOSE_TAB` in both backgrounds).
 - B-31: the block overlay leaves without F5 when the site is allowed or unblocked, or protection is turned OFF (`src/content/content.js`).
@@ -51,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Verification
 
+- 2027-01-01 (cloud container, Node 22), B-32, B-33: new unit and browser tests fail on the old code; with the fixes `npm run verify` green (394 tests, all 4 targets built), `npm run test:e2e` 30 passed (Chromium 161), `npm run test:e2e:firefox` 2 passed. Not run: Windows, Edge, Safari; B-32 and B-33 in a real Firefox.
 - 2027-01-01 (cloud container, Node 22), B-02, B-30, B-31, B-35, B-38: new unit and browser tests fail on the old code; with the fixes `npm run verify` green (389 tests, all 4 targets built), `npm run test:e2e` 28 passed (Chromium 161), popup and overlay tests repeated 5 times without a failure, `npm run test:e2e:firefox` 2 passed. Not run: Windows, Edge, Safari; the overlay on Firefox.
 - 2027-01-01 (cloud container, Node 22), `npm run test:e2e:firefox`: 2 passed, four runs. B-37 test fails on the `1978bab` build (popup 0, badge 4), QA-B12 test fails on the build before `ab4212c`. `npm run verify` green. Not run: Windows.
 - 2026-12-31 (cloud container, Node 22), QA-O3 and QA-R3: both fail with a broken category save; on the real code 6 repeats each passed, `npm run test:e2e` 21 passed (Chromium 161), `npm run verify` green. B-37 with a real toolbar click (Firefox 162.0.2, geckodriver, automated): popup 0 and badge 8 on `1978bab`, popup 8 and badge 8 with the fix. Found there: B-39. Not run: Windows.
@@ -224,3 +227,5 @@ Rows moved unchanged from `docs/QA/TODO.md` → Open Bugs Register when closed.
 | B-31 | Overlay stays after the popup site toggle OFF, until F5 (the block page leaves by itself) — measured | `src/content/content.js` | Small Fixes — fixed 2027-01-01 | e2e `B-31: …` (`tests/e2e/overlay.spec.js`) |
 | B-35 | Popup on a browser page (`chrome://version`) shows host *version*, PROTECTED and an active toggle; QA-P6 expects `—` and a locked toggle — measured | `src/shared/rules.js` (`tabHost`) | Small Fixes — fixed 2027-01-01 | `rules.test.js`; e2e `QA-P6, B-35: …` (`tests/e2e/popup.spec.js`) |
 | B-38 | Popup: a click on the master toggle before the first render sends the wrong value (the checkbox starts unchecked) — nothing changes. Makes QA-P5 fail sometimes (4 of 60) — measured | `src/popup/popup.html`, `src/popup/popup.js` | Small Fixes — fixed 2027-01-01 | e2e `B-38: …` (`tests/e2e/popup.spec.js`) |
+| B-32 | Popup site toggle ON does nothing on a subdomain of an allowlisted site (`sub.example.org`, list has `example.org`): stays UNPROTECTED, no message — measured. Expected behaviour is the user's decision | `src/shared/rules.js` (`removeCovering`), both backgrounds (`PROTECT_SITE`) | Small Fixes — fixed 2027-01-01 (user: option A) | `rules.test.js`, `service-worker.test.js`, `background.firefox.test.js`; e2e `B-32: …` (`tests/e2e/popup.spec.js`) |
+| B-33 | Settings: adding a subdomain of an allowlisted site to the blocklist says *Saved ✓*, but the site still opens (the allowlist wins, AD-09) — measured. Expected behaviour is the user's decision | `src/options/options.js` | Small Fixes — fixed 2027-01-01 (user: option A) | `options.test.js`; e2e `B-33: …` (`tests/e2e/options.spec.js`) |

@@ -82,6 +82,17 @@ export function removeFromList(host, list) {
 }
 
 /**
+ * Take every entry that covers a host off a list — the host itself and its parent domains,
+ * so the whole listed site is affected (B-32).
+ * @param {string} host
+ * @param {string[]} list
+ * @returns {string[]} new list
+ */
+export function removeCovering(host, list) {
+  return list.filter((entry) => !isInList(host, [entry]));
+}
+
+/**
  * Put a host on the blocklist and take it off the allowlist.
  * @param {string} host
  * @param {string[]} allowlist

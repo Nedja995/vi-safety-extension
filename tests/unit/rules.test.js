@@ -15,6 +15,7 @@ import {
   isSiteBlocked,
   tabHost,
   coveringEntry,
+  removeCovering,
   parseBlockedUrl,
   listedCategory,
   blockReason,
@@ -441,5 +442,15 @@ describe('B-25: rulesReleaseSite', () => {
       expect(release({}, RULE_SCOPE.CATEGORY)).toBe(false);
       expect(release({}, RULE_SCOPE.CATEGORY, off)).toBe(false);
     });
+  });
+});
+
+describe('B-32: removeCovering', () => {
+  test('a subdomain takes every covering entry off, others stay', () => {
+    const list = ['www.example.org', 'a.example.org', 'x.b.a.example.org', 'other.example'];
+    expect(removeCovering('b.a.example.org', list)).toEqual(['x.b.a.example.org', 'other.example']);
+  });
+  test('an invalid host changes nothing', () => {
+    expect(removeCovering('exa mple.org', ['example.org'])).toEqual(['example.org']);
   });
 });

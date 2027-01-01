@@ -49,12 +49,12 @@ ViGuard blocks ads, trackers, malware sites and phishing sites, hides leftover a
 | F-06 | Adult, Gambling, Violence categories | **No effect** | §3.3 — toggles are saved, no list exists |
 | F-07 | Automatic list updates, signed | Works | §3.4 |
 | F-08 | Allowlist | Works | §4 |
-| F-09 | Blocklist | Partial | §4 — B-33, B-34 |
+| F-09 | Blocklist | Works | §4 |
 | F-10 | Block page | Works | §5 |
 | F-11 | Block overlay with **Go Back** and **Allow This Site** | Works | §6 |
-| F-12 | Popup | Partial | §7 — B-32 |
+| F-12 | Popup | Works | §7 |
 | F-13 | Blocked-request counter, badge and total | Partial | §8 — an estimate on Firefox; no total on Safari |
-| F-14 | Settings page | Partial | §9 — B-33 |
+| F-14 | Settings page | Works | §9 |
 | F-15 | Settings sync between devices | Works | §10 — through the browser's own sync |
 | F-16 | Light and dark appearance | Works | §11 — follows the system, no setting |
 | F-17 | Privacy: no data collection | Works | §12 |
@@ -116,8 +116,7 @@ ViGuard blocks ads, trackers, malware sites and phishing sites, hides leftover a
 - Adding a site to one list removes the same entry from the other.
 - Input may be a full address or a name; only the host is kept. IPv4, bracketed IPv6 and single names such as `localhost` are accepted. Wildcards are not (AD-09).
 - Size limit: about 400 sites per list. Beyond it, saving fails with a message (§9).
-- Known gaps:
-  - A subdomain of an allowlisted site cannot be protected or blocked separately (B-32, B-33).
+- A subdomain of an allowlisted site cannot be protected or blocked on its own. Settings stores the blocklist entry and says that the allowlist wins.
 
 ---
 
@@ -200,11 +199,10 @@ A dark cover over the page, with scrolling locked.
 | No website | none, host `—` | OFF, grey, locked |
 
 - **Turning it OFF** adds the site to the allowlist and removes it from the blocklist. An open block page then goes to the site.
-- **Turning it ON** removes the site from the allowlist. It does not put it back on the blocklist.
+- **Turning it ON** removes the site from the allowlist. On a subdomain of an allowlisted site it removes that entry, so the whole site is protected again. It does not put it back on the blocklist.
 - A normal page keeps its current content until it is reloaded.
 - When saving fails, the toggle returns and the site label shows the error.
 - There is no button to block a site here (user decision 2026-12-06).
-- Known gaps: on a subdomain of an allowlisted site, turning it ON does nothing (B-32).
 
 ---
 
@@ -240,6 +238,7 @@ Opens in its own tab, from the popup or the browser's extension list. Every chan
 | Message | When |
 | :--- | :--- |
 | Saved ✓ | Change stored |
+| Still opens — *site* is on the allowlist | The blocklist entry was stored, but the allowlist wins |
 | Already covered by *site* · Already on the list | The list already covers the added site; nothing was added |
 | Invalid site — enter one domain, e.g. example.com | Input is not a site |
 | Not saved — browser storage limit reached | Saving failed |
