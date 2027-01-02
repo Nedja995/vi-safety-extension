@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 #### Changed
 
+- Development environment (user 2027-01-02): `npm run test:all` and VS Code task *Test: All*; `.nvmrc` (24); CI unit tests on Windows and macOS (AD-08); `.vscode/launch.json` — *Chrome (Manifest V3)* and *Chrome (watcher)* removed (their tasks did not exist), *Browser Tests (Playwright UI)* and *Firefox Tests (Selenium)* repaired; Playwright extension recommended.
+- New `docs/dev/`: `project-overview.md`, `commands.md`, `guidelines.md`, `improvement-plan.md`. New Claude Code agent `.claude/agents/test-runner.md`.
 - Firefox browser tests (user 2027-01-01, AD-16): new command `npm run test:e2e:firefox` — `tests/e2e/firefox/smoke.js`, dev dependency `selenium-webdriver`, VS Code task *Test: Firefox*. `docs/QA/quick-start.md` rewritten: every test command on its own.
 - Browser tests: QA-O3 (every Options toggle survives a reload) and QA-R3 (Phishing category OFF / ON) automated (`tests/e2e/options.spec.js`); the Firefox toolbar click is no longer a ✋ check (`qa` skill §4).
 - Dev docs sorted (user 2026-12-31): `docs/QA/TODO.md` in working order, finished steps removed; `.agents/HANDOFF.md` §1, §3, §5 shortened, its e2e fixture note moved to the `qa` skill §4. *(Changed: TODO versions newest-first → working order Now → Next → Then → Later. Reason: the current work stood in the middle of the file.)*

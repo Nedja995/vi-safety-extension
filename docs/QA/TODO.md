@@ -30,8 +30,12 @@ All code steps are done, and the browser checks passed on Chrome, Edge and Firef
 
 ## Then — Bugs, Clean-up & QA Tooling
 
+Development tools, tests, packages: `docs/dev/improvement-plan.md`.
+
 ### Bugs and clean-up
 
+- [ ] Settings switches Adult, Gambling, Violence have no lists yet: add the lists (AD-14). Keep the switches and the store text (user 2027-01-02: delete nothing because of the store description).
+- [ ] `minimum_chrome_version` in the Chrome and Edge manifests: find the lowest version that runs every used API, then set it.
 - [ ] Clean-up: 11 unused texts in `src/_locales/en/messages.json` (`status*`, `btnAllow`, `btnBlock`, `btnSettings`, `overlay*`); messages `BLOCK_SITE`, `UPDATE_CATEGORIES` have no sender, `SITE_BLOCKED` no use; setting `vi_theme` is stored but unused. Suggestions, not approved: *No entries yet.* and the input hints in Settings are faint in both themes (`src/options/options.css`); long site names are cut off in the popup; overlay always dark, shield emoji instead of the logo (little value since B-34).
 
 ### QA tooling (after Small Fixes; user 2026-12-31: no more checking every browser by hand for every change)

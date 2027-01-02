@@ -26,6 +26,7 @@
     "test:coverage": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage",
     "test:e2e": "npm run build:chrome && playwright test",
     "test:e2e:firefox": "npm run build:firefox && node --test tests/e2e/firefox/smoke.js",
+    "test:all": "npm run verify && npm run test:e2e && npm run test:e2e:firefox",
     "test:e2e:install": "playwright install chromium",
     "verify": "npm run lint && npm run format:check && npm test && npm run build:all",
     "lint": "eslint \"src/**/*.js\" \"scripts/**/*.js\" \"tests/**/*.js\"",

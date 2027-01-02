@@ -153,6 +153,17 @@
       "problemMatcher": []
     },
     {
+      "label": "Test: All",
+      "type": "shell",
+      "command": "npm run test:all",
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "Test: Browsers",
       "type": "shell",
       "command": "npm run test:e2e",

@@ -32,6 +32,7 @@
   - Test: `npm test` (summary and failures only; full output `npm test -- --verbose --silent=false`) · Coverage: `npm run test:coverage`
   - Lint: `npm run lint` · Format: `npm run format:check` (CI gate; fix with `npm run format`)
   - Build: `npm run build:all` (one target: `npm run build:chrome`) · Firefox run: `npm run fx:run`
+  - Everything: `npm run test:all` (`verify` + both browser tests, about 4 min); in Claude Code: `test-runner` agent (`.claude/agents/test-runner.md`)
   - Browser tests: `npm run test:e2e` (builds Chrome first; once per Playwright version `npm run test:e2e:install`) — which checks a change needs: `qa` skill §1
   - Browser tests, Firefox: `npm run test:e2e:firefox` (builds Firefox first; separate from `test:e2e` and `verify`)
   - Filter lists: `npm run rules:update` (AD-11)
@@ -62,10 +63,12 @@ vi-safety-extension/
 │   └── _locales/en/     # messages.json — the only i18n source
 ├── tests/unit/          # Jest (*.test.js, AD-07)
 ├── tests/e2e/           # Playwright (*.spec.js, AD-16)
+├── .claude/agents/      # test-runner.md — runs all tests, changes nothing
 ├── .agents/             # HANDOFF.md, architecture.md (ADRs), skills/ (qa, session-env, README.md)
 └── docs/
     ├── product_specification.md  # every user-visible feature, screen, text and setting
     ├── QA/              # TODO.md (roadmap, open bugs), CHECKS.md (browser checks), data/, tools/
+    ├── dev/             # for the user: project-overview, commands, guidelines, improvement-plan
     └── archive/         # old versions of every doc — never edited (§4)
 ```
 
@@ -134,6 +137,7 @@ Update the owner of every affected fact **in the same change**. Other files refe
 | Rules for browser checks (which, who, safety) | `.agents/skills/qa/SKILL.md` | — |
 | Browser check list, baseline, release checklist | `docs/QA/CHECKS.md` | — |
 | Repeatable procedures | `.agents/skills/<name>/SKILL.md` | < 200 lines |
+| Map of all commands, tasks, hooks, CI; working-with-AI guide; tool and test improvements | `docs/dev/` (`commands.md`, `guidelines.md`, `improvement-plan.md`) | read only for that topic |
 | Old versions of any doc | `docs/archive/<doc>/` | never edited |
 | Human setup, VS Code tasks, Safari Xcode, store submission | `README.md` | not loaded in AI chats |
 

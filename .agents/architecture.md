@@ -123,7 +123,7 @@ Permanent decisions for **vi-safety-extension**. Follow every ADR even where the
 
 ## AD-08: Node.js Toolchain Baseline
 
-- **Decision:** Node.js ≥ 22, npm ≥ 10.5.1 (`package.json` `engines`); CI runs Node 22.x and 24.x.
+- **Decision:** Node.js ≥ 22, npm ≥ 10.5.1 (`package.json` `engines`); CI runs the unit tests with Node 22.x and 24.x on Linux, and 24.x on Windows and macOS; `.nvmrc` = 24.
 - **Why:** `cross-env@10` needs Node ≥ 20; Node 18 and 20 are end-of-life; Babel 8 / `babel-loader` 10 match this minimum.
 - **Status:** Implemented — `.github/workflows/ci.yml`: lint, tests, build of all four targets, `web-ext lint`.
 - **Refs:** History `docs/archive/architecture/AD-08.md`.

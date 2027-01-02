@@ -16,34 +16,6 @@
       "webRoot": "${workspaceFolder}/src"
     },
     {
-      "name": "Debug: Chrome Extension (Manifest V3)",
-      "type": "chrome",
-      "request": "launch",
-      "url": "chrome://extensions/",
-      "userDataDir": "${workspaceFolder}/.vscode/.chrome-profile",
-      "runtimeArgs": [
-        "--load-extension=${workspaceFolder}/dist/chrome-v3",
-        "--auto-open-devtools-for-tabs"
-      ],
-      "preLaunchTask": "Build: Chrome (Manifest V3)",
-      "sourceMaps": true,
-      "webRoot": "${workspaceFolder}/src"
-    },
-    {
-      "name": "Launch: Chrome (watcher)",
-      "type": "chrome",
-      "request": "launch",
-      "url": "http://localhost:3000",
-      "userDataDir": "${workspaceFolder}/.vscode/.chrome-profile",
-      "preLaunchTask": "Start: Watcher",
-      "sourceMaps": true,
-      "webRoot": "${workspaceFolder}/src",
-      "console": "integratedTerminal",
-      "runtimeArgs": [
-        "%(echo cd /d F:\\__STORAGE\\__PROJECTS_F\\vi-safety-extension && npm run clean && npm ci && npm run build:chrome)"
-      ]
-    },
-    {
       "name": "Debug: Edge Extension",
       "type": "msedge",
       "request": "launch",
@@ -96,22 +68,25 @@
       "internalConsoleOptions": "neverOpen"
     },
     {
-      "name": "Debug: Node Tests (Playwright) - Watch",
+      "name": "Debug: Browser Tests (Playwright UI)",
       "type": "node",
       "request": "launch",
       "preLaunchTask": "Build: Chrome",
       "program": "${workspaceFolder}/node_modules/@playwright/test/cli.js",
-      "args": ["test", "--headed", "--project=node", "--watch"],
+      "args": ["test", "--ui"],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen"
     },
     {
-      "name": "Run Selenium Firefox (Node)",
+      "name": "Debug: Firefox Tests (Selenium)",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/tests/firefox.test.js",
-      "console": "integratedTerminal"
+      "preLaunchTask": "Build: Firefox",
+      "program": "${workspaceFolder}/tests/e2e/firefox/smoke.js",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
     }
   ]
 }

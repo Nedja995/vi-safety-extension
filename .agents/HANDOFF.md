@@ -15,17 +15,18 @@
 
 ---
 
-## 2. Last Measured Verification Baseline (2027-01-01, Node 22, VM)
+## 2. Last Measured Verification Baseline (2027-01-02, Node 22, VM)
 
 | Check | Command (`cmd.exe`) | Measured result |
 | :--- | :--- | :--- |
+| All | `npm run test:all` | passed (2027-01-02, cloud container, `5f1cd68` + this script); Windows passed (2027-01-02, Node 24.23.0, `5f1cd68` + uncommitted changes) |
 | Tests | `npm test` | 12 suites, **394 passed**, no `test.failing` left (cloud container) |
 | Coverage | `npm run test:coverage` | threshold met: 99.57 % lines, 98.83 % branches, 100 % functions (`src/shared/` only, AD-07) |
 | Lint | `npm run lint` | 0 errors, 2 warnings (`options.js`: unused `MSG`, `api`) |
 | Format | `npm run format:check` | clean |
 | Build | `npm run build:all` | all 4 targets built (cloud container, inside `npm run verify`, exit 0); `web-ext lint` (2026-12-17): 0 errors, 1 known AD-11 warning. Windows build of all targets not recorded |
-| Browser tests | `npm run test:e2e` | **30 passed** (cloud container, Chromium 161 headless shell). Windows (user, 2026-12-31 20:42, `c2433b0`, before B-34, B-36 and step 5): passed |
-| Browser tests, Firefox | `npm run test:e2e:firefox` | **2 passed**, four runs (2027-01-01, cloud container, headless); Windows not run |
+| Browser tests | `npm run test:e2e` | **30 passed** (cloud container, Chromium 161 headless shell). Windows (2027-01-02, Node 24.23.0): **30 passed**, 16 screenshots |
+| Browser tests, Firefox | `npm run test:e2e:firefox` | **2 passed**, four runs (2027-01-01, cloud container, headless); Windows (2027-01-02): **2 passed** |
 | Browser checks | `docs/QA/CHECKS.md` **Auto** checks (Claude, cloud) | all passed on Chrome 159, Edge 159, Firefox 162 (2027-01-01, `9805441`); `edition.cnn.com` refused the test computer; Safari not tested |
 
 ---
@@ -48,6 +49,8 @@
   - The git `origin` URL embeds a GitHub token — keep it; the repo is public, the token is only in the local `.git/config` (user, 2026-12-05, re-confirmed).
   - The overlay keeps **Allow This Site** (user, 2026-12-31) — never remove it.
   - B-04 won't fix (user, 2026-12-04).
+  - Store description, AMO reviewer note, switches without lists (Adult, Gambling, Violence): all in `docs/QA/TODO.md`. Delete no feature because of them, and mention them only when the task is *Publishing* (user, 2027-01-02).
+  - Safari stays as it is; improvements separately on the Mac (user, 2027-01-02).
   - Keep the detailed `README.md` (VS Code tasks, Safari Xcode packaging, store submission); fix only factual errors (user, 2026-12-04).
 
 ---

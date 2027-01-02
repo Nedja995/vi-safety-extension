@@ -147,7 +147,7 @@ Planned: all shared modules import from `shared/browser-polyfill.js` (AD-04). To
 
 | Tool    | Version | Notes                |
 | ------- | ------- | -------------------- |
-| Node.js | ≥ 22.0  | CI: 22, 24           |
+| Node.js | ≥ 22.0  | CI: 22, 24; `.nvmrc`: 24 |
 | npm     | ≥ 10.5.1| Bundled with Node    |
 | VS Code | ≥ 1.85  | Recommended          |
 
@@ -196,6 +196,7 @@ npm run icons
 | :--- | :--- |
 | `npm run verify` | all gates before a commit: lint, format check, unit tests, all four builds (no browser tests) |
 | `npm test` · `npm run test:watch` · `npm run test:coverage` | unit tests (Jest) — once, on every change, with coverage |
+| `npm run test:all` | everything: `verify` and both browser tests, about 4 minutes |
 | `npm run test:e2e` | builds Chrome, then the browser tests in Chromium (Playwright, AD-16); screenshots in `test-results/` |
 | `npm run test:e2e:firefox` | builds Firefox, then the smoke tests in Firefox (selenium-webdriver, AD-16) |
 | `npm run test:e2e:install` | downloads Playwright's Chromium — once per Playwright version |
@@ -243,6 +244,7 @@ A task is a saved terminal command from `.vscode/tasks.json`: start it with `Ctr
 | Watch: Chrome (webpack)   | `npm run watch`                      |                                |
 | Run: Firefox (web-ext)    | builds, then starts Firefox with it  |                                |
 | Test                      | `npm test`                           | `Ctrl+Shift+P` → Run Test Task |
+| Test: All                 | `npm run test:all`                   |                                |
 | Test: Browsers            | `npm run test:e2e`                   |                                |
 | Test: Firefox             | `npm run test:e2e:firefox`           |                                |
 | Test: Install Browser     | `npm run test:e2e:install`           |                                |
@@ -451,10 +453,12 @@ Archive and submit the Xcode project via Xcode → Product → Archive → Distr
 
 | Config                       | Notes                                                                      |
 | ---------------------------- | -------------------------------------------------------------------------- |
-| **Debug: Chrome Extension**  | Launches Chrome with `dist/chrome/` loaded; triggers `Build: Chrome` first |
+| **Debug: Chrome Extension**  | Builds, then starts Chrome with its own profile. First time: load `dist/chrome` by hand (normal Chrome ignores the load flag) |
 | **Debug: Edge Extension**    | Same for Edge                                                              |
 | **Debug: Firefox Extension** | Requires `Debugger for Firefox` extension; opens `about:debugging`         |
 | **Debug: Jest Tests**        | Node debug with `--experimental-vm-modules`; set breakpoints in test files |
+| **Debug: Browser Tests (Playwright)** / **(Playwright UI)** | Browser tests in a visible window / in Playwright's UI mode |
+| **Debug: Firefox Tests (Selenium)** | `tests/e2e/firefox/smoke.js` with breakpoints |
 
 ### Recommended Workflow
 
